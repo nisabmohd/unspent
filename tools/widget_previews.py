@@ -45,8 +45,7 @@ def icon(name, colour, size):
 
 
 def mark(colour, size):
-    s, tx, ty = bm.group(512, 512 * 0.8)
-    return f'<svg width="{size}" height="{size}" viewBox="0 0 512 512">{bm.mark_svg(colour, s, tx, ty)}</svg>'
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 512 512">{bm.mark_svg(colour, bm.small(512))}</svg>'
 
 
 CSS = """

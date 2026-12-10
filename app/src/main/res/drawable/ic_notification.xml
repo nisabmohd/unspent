@@ -4,9 +4,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.07042" android:scaleY="0.07042" android:translateX="-6.0282" android:translateY="-7.2007">
-        <path android:pathData="M128 338H384" android:strokeColor="#FFFFFFFF" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round" />
-        <path android:pathData="M150 338C176 236 236 196 290 210C330 222 352 270 362 338" android:strokeColor="#FFFFFFFF" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round" />
-        <path android:pathData="M264 338V306A27 27 0 0 1 318 306V338" android:strokeColor="#FFFFFFFF" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <group android:scaleX="0.059793" android:scaleY="0.059793" android:translateX="-3.3071" android:translateY="-3.2473">
+        <path android:pathData="M146 236C146 164 366 164 366 236Q256 258 146 236Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="43.901" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M256 172C256 150 268 134 292 128" android:strokeColor="#FFFFFFFF" android:strokeWidth="43.901" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M180 246C186 318 224 358 256 382C288 358 326 318 332 246" android:strokeColor="#FFFFFFFF" android:strokeWidth="43.901" android:strokeLineCap="round" android:strokeLineJoin="round" />
     </group>
 </vector>

@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.5.0
-- A new logo, "Mound and door": a low hill with a small door, over a ground line. It replaces the three arches everywhere: app icon, themed icon, notifications, About, widgets and the store.
+- A new name and logo: Burrow is now **Unspent**, and its mark is an acorn, money put away for later. It replaces the three arches everywhere: app icon, themed icon, notifications, About, widgets and the store. Your data, backups and updates carry on as before.
 - Google Drive backup (Google Play and GitHub builds): connect your own Google account and Unspent keeps an encrypted copy in a hidden app folder in your Drive, made with your backup password before it leaves the phone. Restore picks a backup to bring back. The F-Droid build has no Google code and no Drive.
 - New expense: typing a Paid to name no longer closes the keyboard and jumps to the amount on phones with a tall keyboard (Samsung). Closing the keyboard leaves only the amount's cursor blinking, not one in Paid to as well.
 - Edit account has Fix balance: the same row and sheet as the account page, with Undo. It replaces the Opening balance line that only pointed there.

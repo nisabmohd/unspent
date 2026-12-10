@@ -3,9 +3,9 @@
 Unspent is an open-source Android expense tracker. It records payments by itself from bank messages,
 reminds you of bills and shows what is left. **It never sends your data anywhere.**
 Package `app.burrow.money` · by **mid apps** (developer mark in `design/logo/mid-apps/`) · GNU GPL v3 · Play title "Unspent: Expense Tracker".
-**Logo** ("Mound and door", `burrow-logo-mound.zip`, 2026-12-10; it replaced the three arches, which read as NotebookLM): a low hill with a small door over a ground line, white on burgundy `#A3294A`. **One geometry,
+**Logo** ("Acorn, all line", `unspent-logo-acorn.zip`, 2026-12-10: money put away for later; it replaced the three arches, which read as NotebookLM, and the burrow "Mound and door"): a line-drawn acorn, white on burgundy `#A3294A`, drawn to Asusual's rule (stroke 36 of 512, 232 of 512 tall on a tile; heavier when small). **One geometry,
 `tools/unspent_mark.py`, writes every copy, each centred exactly on its canvas (as Weft's):** launcher foreground and
-monochrome (42 dp of the 108 dp canvas: 15 dp each side of the 72 dp that show, the same padding as Unpeep and Asusual), `ic_notification` (20 of 24; also tinted in `UnspentLogo`, the widget and the
+monochrome (the tile rule on the 72 dp that show of the 108 dp canvas, as Unpeep and Asusual), `ic_notification` (the small rule, 17.8 of 24 tall; also tinted in `UnspentLogo`, the widget and the
 quick-settings tile), the store icon (`release/`, fastlane, `design/logo/`), the wordmark and SVGs. Store shots and the feature
 graphic (`tools/store_shots.py`, `tools/feature_graphic.py`, run by `tools/capture.py`) are laid out as Asusual's: a plain
 headline that says what the feature does, key phrase in pale rose, the screen running off the bottom on burgundy (user, 10 Dec).
