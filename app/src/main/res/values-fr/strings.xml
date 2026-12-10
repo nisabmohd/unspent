@@ -1610,5 +1610,8 @@
     <string name="pick_type_first">Choisissez d’abord Dépense, Revenu, Remboursement ou Virement</string>
     <string name="missed_hint">Burrow ne connaît pas encore ces messages. Vérifiez-en un une fois et les semblables seront lus pour vous.</string>
     <string name="read_marked_right">Burrow a lu les parties surlignées. C’est juste ?</string>
+    <string name="password_hint_row">%1$s · touchez pour le changer</string>
+    <string name="password_change_line">Actuellement %1$s. Les nouvelles sauvegardes utilisent le nouveau ; les anciennes s’ouvrent toujours avec l’ancien.</string>
     <string name="rate_line">Sur le Play Store</string>
+    <string name="change_password">Changer le mot de passe</string>
 </resources>

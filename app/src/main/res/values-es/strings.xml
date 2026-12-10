@@ -1610,5 +1610,8 @@
     <string name="pick_type_first">Primero elige Gasto, Ingreso, Reembolso o Transferencia</string>
     <string name="missed_hint">Burrow no conoce estos tipos de mensaje. Revisa uno una vez y los demás parecidos se leerán solos.</string>
     <string name="read_marked_right">Burrow leyó las partes marcadas. ¿Correcto?</string>
+    <string name="password_hint_row">%1$s · toca para cambiarla</string>
+    <string name="password_change_line">Ahora %1$s. Las copias nuevas usan la nueva contraseña; las anteriores se abren con la antigua.</string>
     <string name="rate_line">En Play Store</string>
+    <string name="change_password">Cambiar contraseña</string>
 </resources>

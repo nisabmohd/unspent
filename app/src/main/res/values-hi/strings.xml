@@ -1526,5 +1526,8 @@
     <string name="pick_type_first">पहले खर्च, आय, रिफ़ंड या ट्रांसफ़र चुनें</string>
     <string name="missed_hint">Burrow ने ऐसे संदेश पहले नहीं देखे। एक बार जाँचें, फिर ऐसे बाकी आपके लिए पढ़े जाएँगे।</string>
     <string name="read_marked_right">Burrow ने चिह्नित हिस्से पढ़े। सही है?</string>
+    <string name="password_hint_row">%1$s · बदलने के लिए टैप करें</string>
+    <string name="password_change_line">अभी %1$s। अब से बने बैकअप नए पासवर्ड से खुलेंगे; पुराने बैकअप पुराने पासवर्ड से ही खुलेंगे।</string>
     <string name="rate_line">Play Store पर</string>
+    <string name="change_password">पासवर्ड बदलें</string>
 </resources>

@@ -1553,5 +1553,8 @@
     <string name="pick_type_first">Wähle zuerst Ausgabe, Einnahme, Erstattung oder Umbuchung</string>
     <string name="missed_hint">Burrow kennt diese Art Nachricht noch nicht. Prüfe eine einmal, dann werden ähnliche für dich gelesen.</string>
     <string name="read_marked_right">Burrow hat die markierten Teile gelesen. Stimmt das?</string>
+    <string name="password_hint_row">%1$s · zum Ändern tippen</string>
+    <string name="password_change_line">Jetzt %1$s. Neue Backups nutzen das neue Passwort; ältere öffnen sich weiter mit dem alten.</string>
     <string name="rate_line">Im Play Store</string>
+    <string name="change_password">Passwort ändern</string>
 </resources>

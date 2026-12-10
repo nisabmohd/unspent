@@ -30,6 +30,7 @@ import app.burrow.money.data.BackupData
 import app.burrow.money.data.BackupFile
 import app.burrow.money.data.Settings
 import app.burrow.money.domain.NotABackup
+import app.burrow.money.data.passwordHint
 import app.burrow.money.domain.WrongPassword
 import app.burrow.money.ui.components.BurrowButton
 import app.burrow.money.ui.components.BurrowSheet
@@ -74,6 +75,10 @@ fun BackupScreen(app: AppContainer, settings: Settings, onBack: () -> Unit) {
         scope.launch { app.settings.setBackupFolder(uri.toString()) }
     }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(restore) }
+    // "••••d123" once a password is set, read from the Keystore-sealed copy the scheduled backup uses.
+    val hint by androidx.compose.runtime.produceState<String?>(null, settings.hasBackupPassword) {
+        value = if (settings.hasBackupPassword) app.backup.savedPassword()?.let(::passwordHint) else null
+    }
 
     DetailFrame(onBack, stringResource(R.string.backup_and_restore)) {
         val ready = settings.backupFolder != null && settings.hasBackupPassword
@@ -112,7 +117,8 @@ fun BackupScreen(app: AppContainer, settings: Settings, onBack: () -> Unit) {
             )
             ListRow(
                 stringResource(if (settings.hasBackupPassword) R.string.password_set else R.string.set_password), 1, 4,
-                supporting = stringResource(R.string.needed_to_restore), lead = { IconCircle(painterResource(R.drawable.ic_key_duotone)) },
+                supporting = hint?.let { stringResource(R.string.password_hint_row, it) } ?: stringResource(R.string.needed_to_restore),
+                lead = { IconCircle(painterResource(R.drawable.ic_key_duotone)) },
                 onClick = { sheet = BackupSheet.PASSWORD },
             )
             ListRow(
@@ -147,7 +153,10 @@ fun BackupScreen(app: AppContainer, settings: Settings, onBack: () -> Unit) {
     }
 
     when (sheet) {
-        BackupSheet.PASSWORD -> PasswordSheet(stringResource(R.string.backup_password), stringResource(R.string.backup_password_line), confirm = true, button = stringResource(R.string.save), onDismiss = { sheet = null }) { pw ->
+        BackupSheet.PASSWORD -> PasswordSheet(
+            stringResource(if (hint != null) R.string.change_password else R.string.backup_password),
+            // Changing it: what it is now, and that older backups keep the old one.
+            hint?.let { stringResource(R.string.password_change_line, it) } ?: stringResource(R.string.backup_password_line), confirm = true, button = stringResource(R.string.save), onDismiss = { sheet = null }) { pw ->
             sheet = null
             scope.launch { app.backup.setPassword(pw); snackbar.show(context.getString(R.string.password_saved)) }
         }

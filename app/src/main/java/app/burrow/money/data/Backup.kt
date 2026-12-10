@@ -345,3 +345,9 @@ object PasswordVault {
         return String(cipher.doFinal(bytes, 12, bytes.size - 12))
     }
 }
+
+/**
+ * The backup password as Backup shows it once set (user, 10 Dec): "••••d123". Always four dots, so the
+ * length doesn't show, then the last 4 characters (the last 2 under 8, as the shortest allowed is 6).
+ */
+fun passwordHint(password: String): String = "••••" + password.takeLast(if (password.length >= 8) 4 else 2)

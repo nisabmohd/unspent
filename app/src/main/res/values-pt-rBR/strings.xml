@@ -1610,5 +1610,8 @@
     <string name="pick_type_first">Escolha primeiro Gasto, Receita, Reembolso ou Transferência</string>
     <string name="missed_hint">O Burrow ainda não conhece esses tipos de mensagem. Confira uma vez e as parecidas serão lidas para você.</string>
     <string name="read_marked_right">O Burrow leu as partes marcadas. Certo?</string>
+    <string name="password_hint_row">%1$s · toque para mudar</string>
+    <string name="password_change_line">Agora %1$s. Os backups feitos daqui em diante usam a nova senha; os antigos ainda abrem com a antiga.</string>
     <string name="rate_line">Na Play Store</string>
+    <string name="change_password">Mudar senha</string>
 </resources>

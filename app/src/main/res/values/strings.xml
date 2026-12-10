@@ -1613,5 +1613,8 @@
     <string name="pick_type_first">Pick Expense, Income, Refund or Transfer first</string>
     <string name="missed_hint">Burrow hasn’t seen these kinds of messages. Check one once and the rest like it are read for you.</string>
     <string name="read_marked_right">Burrow read the marked parts. Right?</string>
+    <string name="password_hint_row">%1$s · tap to change</string>
+    <string name="password_change_line">Now %1$s. Backups made from now on use the new one; older backups still open with the old one.</string>
     <string name="rate_line">On the Play Store</string>
+    <string name="change_password">Change password</string>
 </resources>
