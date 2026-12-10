@@ -30,7 +30,7 @@ WHITE = (0xFF, 0xFF, 0xFF)
 PALE = (0xFC, 0xD4, 0xDE)
 
 SIDE = 72                               # text inset
-MARK_W = 40                             # the arches beside the name
+MARK_W = 48                             # the mound beside the name (wide and low)
 HEAD = ["Track spending.", "Pay bills on time."]
 HEAD_SIZE, HEAD_LINE = 54, 64
 SUB = "Reads your bank messages. Data stays on your phone."
@@ -46,7 +46,7 @@ def font(size, weight):
 
 
 def mark(px, color):
-    """The arches from release/icon-512.png, `px` wide, in [color], cropped to their own box."""
+    """The mark from release/icon-512.png, `px` wide, in [color], cropped to their own box."""
     icon = Image.open(os.path.join(ROOT, "release", "icon-512.png")).convert("L")
     lo, hi = icon.getpixel((4, 4)), icon.getextrema()[1]
     m = icon.point(lambda v: max(0, min(255, round((v - lo) * 255 / (hi - lo)))))
@@ -62,9 +62,9 @@ d = ImageDraw.Draw(img)
 
 # The mark and the name, small, on one line.
 name_f = font(30, 600)
-arches = mark(MARK_W * SS, WHITE)
+logo = mark(MARK_W * SS, WHITE)
 name_y = 96
-img.alpha_composite(arches, (SIDE * SS, name_y * SS - arches.height // 2))
+img.alpha_composite(logo, (SIDE * SS, name_y * SS - logo.height // 2))
 d.text(((SIDE + MARK_W + 14) * SS, name_y * SS), "Burrow", font=name_f, fill=WHITE, anchor="lm")
 
 # The line, large; it must stay clear of the screen.
