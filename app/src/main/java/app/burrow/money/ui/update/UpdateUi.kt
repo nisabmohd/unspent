@@ -127,24 +127,13 @@ private enum class CheckState { IDLE, CHECKING, LATEST, ERROR }
 
 /**
  * About's "Check for updates" row ([index] of [count]). github: Checking… → "You're on the latest
- * version" or the Update sheet. Play: opens the store listing once Burrow is listed there. F-Droid:
- * says where its updates come from. Null [count] means this build shows no row: see [updateRowShown].
+ * version" or the Update sheet. Play: no row, Rate Burrow leads the list (72). F-Droid: no row, a line
+ * under the version instead ([updatesLine]). See [updateRowShown].
  */
 @Composable
 fun UpdateRow(updates: UpdateManager, index: Int, count: Int) {
-    val context = LocalContext.current
     val lead: @Composable () -> Unit = { IconCircle(painterResource(R.drawable.ic_download_duotone)) }
-    when {
-        updates.enabled -> Unit
-        BuildConfig.PLAY_LISTED -> {
-            ListRow(stringResource(R.string.check_for_updates), index, count, lead = lead, onClick = { open(context, BuildConfig.PLAY_STORE_URL) })
-            return
-        }
-        else -> {
-            ListRow(stringResource(R.string.check_for_updates), index, count, supporting = stringResource(R.string.updates_from_fdroid), lead = lead)
-            return
-        }
-    }
+    if (!updates.enabled) return // Play: Rate Burrow leads instead (72); F-Droid: a line under the version (updatesLine)
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(CheckState.IDLE) }
     var found by remember { mutableStateOf<AppUpdate?>(null) }
@@ -178,8 +167,11 @@ fun UpdateRow(updates: UpdateManager, index: Int, count: Int) {
     }
 }
 
-/** False when this build has nothing to show in About (Play before it is listed). */
-fun updateRowShown(updates: UpdateManager): Boolean = updates.enabled || BuildConfig.PLAY_LISTED || !BuildConfig.PLAY_STORE
+/** Only the github build has a Check for updates row in About (72b); Play and F-Droid have none. */
+fun updateRowShown(updates: UpdateManager): Boolean = updates.enabled
+
+/** F-Droid: where updates come from, a line under the version in About (nothing to tap, so not a row; user, 10 Dec). */
+fun updatesLine(updates: UpdateManager): Int? = R.string.updates_from_fdroid.takeIf { !updates.enabled && !BuildConfig.PLAY_STORE }
 
 /** The automatic check on start (github build): at most once a day, silent on failure, never for a release put off. */
 @Composable

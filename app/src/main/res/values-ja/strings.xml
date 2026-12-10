@@ -727,7 +727,7 @@
     <string name="source_code_line">無料・オープンソース · GPL v3</string>
     <string name="data_stays">データはあなたのもの</string>
     <string name="data_stays_line">Burrow はどこにも送りません</string>
-    <string name="rate">Play ストアで評価</string>
+    <string name="rate">Burrow を評価</string>
     <string name="report_problem">問題を報告</string>
     <string name="licences">ライセンス</string>
 
@@ -1490,4 +1490,5 @@
     <string name="pick_type_first">先に支出・収入・返金・振替を選んでください</string>
     <string name="missed_hint">Burrow がまだ知らない種類のメッセージです。一度確認すると、同じようなものは自動で読み取ります。</string>
     <string name="read_marked_right">Burrow は印の部分を読み取りました。合っていますか?</string>
+    <string name="rate_line">Play ストアで</string>
 </resources>

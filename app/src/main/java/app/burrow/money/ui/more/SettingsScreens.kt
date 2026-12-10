@@ -257,15 +257,24 @@ fun AboutScreen(updates: app.burrow.money.data.update.UpdateManager, onBack: () 
             Text(stringResource(R.string.app_name), style = BurrowType.headline, color = c.onSurface)
             // "Version 0.2.1 · build 6" (72): the version without the build's suffix ("-github").
             Text(stringResource(R.string.version_build, BuildConfig.VERSION_NAME.substringBefore('-'), BuildConfig.VERSION_CODE), style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            // Things to know, not to tap (user, 10 Dec): lines under the version, never rows in the list.
+            Text(
+                stringResource(R.string.dot_join, stringResource(R.string.data_stays), stringResource(R.string.data_stays_line)),
+                style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = Space.small),
+            )
+            app.burrow.money.ui.update.updatesLine(updates)?.let {
+                Text(stringResource(it), style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
         }
         val rows = buildList<Triple<Int, Int?, Pair<Int, (() -> Unit)?>>> {
-            add(Triple(R.string.source_code, R.string.source_code_line, R.drawable.ic_code_duotone to { open(BuildConfig.REPO_URL) }))
-            add(Triple(R.string.data_stays, R.string.data_stays_line, R.drawable.ic_shield_check_duotone to null))
-            // Play's own rating card over the app (play build, as Weft); the store page when Play can't show it.
-            if (BuildConfig.PLAY_LISTED) add(Triple(R.string.rate, null, R.drawable.ic_star_duotone to {
+            // Play (72): Rate Burrow first, in place of Check for updates (Play updates the app itself). Play's own
+            // rating card over the app (as Weft); the store page when Play can't show it.
+            if (BuildConfig.PLAY_LISTED) add(Triple(R.string.rate, R.string.rate_line, R.drawable.ic_star_duotone to {
                 val activity = context.findActivity()
                 rateScope.launch { if (activity == null || !app.burrow.money.data.review.PlayReview.launch(activity)) open(BuildConfig.PLAY_STORE_URL) }
             }))
+            add(Triple(R.string.source_code, R.string.source_code_line, R.drawable.ic_code_duotone to { open(BuildConfig.REPO_URL) }))
             add(Triple(R.string.report_problem, null, R.drawable.ic_bug_report_duotone to { open(BuildConfig.REPO_URL + "/issues") }))
             add(Triple(R.string.licences, R.string.licences_line, R.drawable.ic_description_duotone to onLicences))
         }

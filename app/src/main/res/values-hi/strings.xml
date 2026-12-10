@@ -733,7 +733,7 @@
     <string name="source_code_line">मुफ़्त और ओपन सोर्स · GPL v3</string>
     <string name="data_stays">आपका डेटा आपका ही रहता है</string>
     <string name="data_stays_line">Burrow इसे कभी कहीं नहीं भेजता</string>
-    <string name="rate">Play Store पर रेटिंग दें</string>
+    <string name="rate">Burrow को रेटिंग दें</string>
     <string name="report_problem">समस्या बताएँ</string>
     <string name="licences">लाइसेंस</string>
     <string name="welcome_left">%1$s बचा</string>
@@ -1526,4 +1526,5 @@
     <string name="pick_type_first">पहले खर्च, आय, रिफ़ंड या ट्रांसफ़र चुनें</string>
     <string name="missed_hint">Burrow ने ऐसे संदेश पहले नहीं देखे। एक बार जाँचें, फिर ऐसे बाकी आपके लिए पढ़े जाएँगे।</string>
     <string name="read_marked_right">Burrow ने चिह्नित हिस्से पढ़े। सही है?</string>
+    <string name="rate_line">Play Store पर</string>
 </resources>

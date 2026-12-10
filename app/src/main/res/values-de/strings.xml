@@ -762,7 +762,7 @@
     <string name="source_code_line">Kostenlos und Open Source · GPL v3</string>
     <string name="data_stays">Deine Daten bleiben deine</string>
     <string name="data_stays_line">Burrow sendet sie nirgendwohin</string>
-    <string name="rate">Im Play Store bewerten</string>
+    <string name="rate">Burrow bewerten</string>
     <string name="report_problem">Problem melden</string>
     <string name="licences">Lizenzen</string>
 
@@ -1553,4 +1553,5 @@
     <string name="pick_type_first">Wähle zuerst Ausgabe, Einnahme, Erstattung oder Umbuchung</string>
     <string name="missed_hint">Burrow kennt diese Art Nachricht noch nicht. Prüfe eine einmal, dann werden ähnliche für dich gelesen.</string>
     <string name="read_marked_right">Burrow hat die markierten Teile gelesen. Stimmt das?</string>
+    <string name="rate_line">Im Play Store</string>
 </resources>

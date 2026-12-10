@@ -795,7 +795,7 @@
     <string name="source_code_line">Gratis y de código abierto · GPL v3</string>
     <string name="data_stays">Tus datos son tuyos</string>
     <string name="data_stays_line">Burrow nunca los envía a ningún sitio</string>
-    <string name="rate">Valorar en Play Store</string>
+    <string name="rate">Valorar Burrow</string>
     <string name="report_problem">Informar de un problema</string>
     <string name="licences">Licencias</string>
 
@@ -1610,4 +1610,5 @@
     <string name="pick_type_first">Primero elige Gasto, Ingreso, Reembolso o Transferencia</string>
     <string name="missed_hint">Burrow no conoce estos tipos de mensaje. Revisa uno una vez y los demás parecidos se leerán solos.</string>
     <string name="read_marked_right">Burrow leyó las partes marcadas. ¿Correcto?</string>
+    <string name="rate_line">En Play Store</string>
 </resources>
