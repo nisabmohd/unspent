@@ -45,8 +45,9 @@ Drive backup is on in play and github, and the app is now Unspent. The package i
 
 ## Design review (for Claude Design)
 UI built without a PNG, or changed from its PNG. Each needs a new or updated screen in `design/screens/`.
-- [ ] The rename: the PNGs still say "Burrow" and show the old mark (Welcome, About, lock screen, notification and
-      widget previews…). Redraw them with "Unspent" and the acorn (`design/logo/`)
+- [ ] The rename: only the screens that show the logo or the name need it, with "Unspent" and the acorn
+      (`design/logo/`): 01 Welcome, 72 / 72b / 124–127 About, 71 PIN, 66 and 100 / 115 notifications (the small
+      icon), 89 widget, 90 quick-settings tile, 105 brand logos; dark 66 and 89. The other screens stay as they are
 - [ ] Backup and restore (play, github): with Drive on, the note under the list now reads "Backups are encrypted with
       your password, then saved in a folder you pick or, if you connect it, your own Google Drive. Nothing else
       leaves the phone." (it said "never uploads anything", under Connect Google Drive)
