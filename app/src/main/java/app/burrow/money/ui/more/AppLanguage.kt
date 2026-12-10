@@ -10,7 +10,7 @@ import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
 
-/** One language Burrow ships: its tag, its name in its own script, and its English name. */
+/** One language Unspent ships: its tag, its name in its own script, and its English name. */
 data class Language(val tag: String, val nativeName: String, val englishName: String)
 
 /**

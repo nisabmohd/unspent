@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Burrow</string>
+    <string name="app_name" translatable="false">Unspent</string>
     <string name="tab_today">Today</string>
     <string name="tab_activity">Activity</string>
     <string name="tab_plan">Plan</string>
@@ -15,7 +15,7 @@
     <string name="dates">Dates</string>
     <string name="clear_all">Clear all</string>
     <string name="welcome_headline">Money that tracks itself</string>
-    <string name="welcome_line">Pay the way you always do. Burrow records it, reminds you of bills and shows what is left.</string>
+    <string name="welcome_line">Pay the way you always do. Unspent records it, reminds you of bills and shows what is left.</string>
     <string name="get_started">Get started</string>
     <string name="welcome_footer">Free and open source</string>
     <string name="restore_backup">Restore a backup</string>
@@ -144,7 +144,7 @@
     <string name="intro1_title">Payments record themselves</string>
     <string name="intro1_line">Pay like you always do. When your bank sends the SMS, one tap saves it.</string>
     <string name="intro2_title">It stays on this phone</string>
-    <string name="intro2_line">Burrow never sends your data anywhere. It keeps only the amount and who you paid.</string>
+    <string name="intro2_line">Unspent never sends your data anywhere. It keeps only the amount and who you paid.</string>
     <string name="intro3_title">Allow two things</string>
     <string name="intro3_line">Android will ask you. You can turn them off any time.</string>
     <string name="intro_sms_from">HDFC Bank · now</string>
@@ -192,11 +192,11 @@
     <string name="install">Install</string>
     <string name="downloading">Downloading…</string>
     <string name="downloading_percent">Downloading… %1$d%%</string>
-    <string name="allow_installs_hint">Allow Burrow to install apps, then tap Install.</string>
+    <string name="allow_installs_hint">Allow Unspent to install apps, then tap Install.</string>
     <string name="update_failed">The download didn\'t finish.</string>
     <string name="open_release_page">Open release page</string>
     <string name="restricted_title">Android is blocking access</string>
-    <string name="restricted_line">Burrow was installed from a file. Try the switch in Android\'s settings once, then in App info tap ⋮ › Allow restricted settings and turn it on here again</string>
+    <string name="restricted_line">Unspent was installed from a file. Try the switch in Android\'s settings once, then in App info tap ⋮ › Allow restricted settings and turn it on here again</string>
     <string name="app_info">App info</string>
     <string name="capture_off_line_apps">Turn on Payment apps to record payments by themselves</string>
     <string name="fix_it">Fix it</string>
@@ -679,7 +679,7 @@
     <string name="hide_amounts">Hide amounts</string>
     <string name="hide_amounts_line">Shows %1$s until you tap</string>
     <string name="show_amounts">Show amounts</string>
-    <string name="about_burrow">About Burrow</string>
+    <string name="about_unspent">About Unspent</string>
     <string name="about_line">Version %1$s · free and open source · private</string>
     <string name="delete_all">Delete all data</string>
     <string name="back_up_first">Back up first</string>
@@ -734,7 +734,7 @@
     <string name="n_budget_alerts_line">When a budget is 80% used, and when it runs out</string>
     <string name="n_monthly_summary">Monthly summary</string>
     <string name="n_monthly_summary_line">What you spent last month, on the 1st</string>
-    <string name="burrow_now">Burrow · now</string>
+    <string name="unspent_now">Unspent · now</string>
     <string name="preview_notification_title">%1$s to Third Wave Coffee</string>
     <string name="preview_notification_line">HDFC ••1234 · pick a category</string>
     <string name="summary_title">Your %1$s</string>
@@ -758,7 +758,7 @@
     <string name="pins_differ">The PINs didn\'t match. Try again.</string>
     <string name="wrong_pin">Wrong PIN</string>
     <string name="wait_seconds">Too many tries. Wait %1$d s.</string>
-    <string name="unlock_burrow">Unlock Burrow</string>
+    <string name="unlock_unspent">Unlock Unspent</string>
     <string name="use_pin">Use PIN</string>
     <string name="use_fingerprint">Use fingerprint</string>
     <string name="pin_saved">PIN set. App lock is on.</string>
@@ -782,8 +782,8 @@
     <string name="keep_last_7_line">Older backups are removed</string>
     <string name="restore">Restore</string>
     <plurals name="removes_n_backups">
-        <item quantity="one">Removes the %1$d Burrow backup</item>
-        <item quantity="other">Removes the %1$d Burrow backups</item>
+        <item quantity="one">Removes the %1$d Unspent backup</item>
+        <item quantity="other">Removes the %1$d Unspent backups</item>
     </plurals>
     <plurals name="n_backups">
         <item quantity="one">%1$d backup</item>
@@ -794,7 +794,7 @@
         <item quantity="other">%1$,d transactions</item>
     </plurals>
     <string name="restore_from_file">Restore from another file</string>
-    <string name="backup_explain">Backups are encrypted with your password and saved in a folder you pick, such as one your cloud app syncs. Burrow never uploads anything.</string>
+    <string name="backup_explain">Backups are encrypted with your password and saved in a folder you pick, such as one your cloud app syncs. Unspent never uploads anything.</string>
     <string name="backup_password">Backup password</string>
     <string name="backup_password_line">You need it to restore. It can\'t be recovered.</string>
     <string name="password">Password</string>
@@ -804,7 +804,7 @@
     <string name="password_saved">Password saved</string>
     <string name="enter_backup_password">The password you set for backups</string>
     <string name="try_again">Try again</string>
-    <string name="not_a_backup">That file isn\'t a Burrow backup</string>
+    <string name="not_a_backup">That file isn\'t an Unspent backup</string>
     <string name="replace_title">Replace everything?</string>
     <plurals name="replace_text">
         <item quantity="one">The data on this phone is replaced with the backup (%1$,d transaction).</item>
@@ -828,8 +828,8 @@
     <string name="source_code">Source code</string>
     <string name="source_code_line">Free and open source · GPL v3</string>
     <string name="data_stays">Your data stays yours</string>
-    <string name="data_stays_line">Burrow never sends it anywhere</string>
-    <string name="rate">Rate Burrow</string>
+    <string name="data_stays_line">Unspent never sends it anywhere</string>
+    <string name="rate">Rate Unspent</string>
     <string name="report_problem">Report a problem</string>
     <string name="licences">Licences</string>
 
@@ -923,7 +923,7 @@
     <string name="set_on">set %1$s</string>
     <string name="add_currency">Add a currency</string>
     <string name="rate_title">1 %1$s in %2$s</string>
-    <string name="rate_sheet_line">You type the rate; Burrow never looks it up</string>
+    <string name="rate_sheet_line">You type the rate; Unspent never looks it up</string>
     <string name="rate_note">Last set %1$s. Each transaction keeps the rate it used, so history never changes.</string>
     <string name="rate_note_new">Each transaction keeps the rate it used, so history never changes.</string>
     <string name="upcoming">Upcoming</string>
@@ -944,7 +944,7 @@
     <string name="choose_photo">Choose a photo</string>
     <string name="choose_file">Choose a file</string>
     <string name="pdf_or_image">PDF or image</string>
-    <string name="saved_in_burrow">%1$s · saved in Burrow</string>
+    <string name="saved_in_unspent">%1$s · saved in Unspent</string>
     <string name="remove_named">Remove %1$s</string>
     <plurals name="n_files">
         <item quantity="one">%1$d file</item>
@@ -995,7 +995,7 @@
     <string name="safe_today_line">%1$s safe to spend today</string>
     <!-- Home-screen widget, shortcuts, tile (02, 03) -->
     <string name="widget_dash">–</string>
-    <string name="widget_open_once">Open Burrow once to fill this in</string>
+    <string name="widget_open_once">Open Unspent once to fill this in</string>
     <string name="widget_left_line">%1$s left in %2$s · %3$s</string>
     <string name="widget_over_line">%1$s over in %2$s</string>
     <string name="widget_no_budget">Set a monthly budget for a daily number</string>
@@ -1090,7 +1090,7 @@
     <string name="bring_history">Bring your history</string>
     <string name="bring_history_line">Pick the file your old app exported. It is read on this phone.</string>
     <string name="from_another_app">From another app</string>
-    <string name="from_burrow">From Burrow</string>
+    <string name="from_unspent">From Unspent</string>
     <string name="app_cashew">Cashew</string>
     <string name="app_walnut">Walnut</string>
     <string name="app_money_manager">Money Manager</string>
@@ -1115,7 +1115,7 @@
     <string name="others_go_here">The rest go here</string>
     <string name="skip_already_here">Skip ones already here</string>
     <string name="nothing_to_import">Nothing to import</string>
-    <string name="nothing_to_import_line">This file has no payments Burrow can read. Check it is the CSV export from %1$s.</string>
+    <string name="nothing_to_import_line">This file has no payments Unspent can read. Check it is the CSV export from %1$s.</string>
     <string name="pick_another_file">Pick another file</string>
     <plurals name="import_n">
         <item quantity="one">Import %,d transaction</item>
@@ -1237,7 +1237,7 @@
     <string name="add_now">Add now</string>
     <string name="added_now">Added</string>
     <string name="upcoming_added_title">%1$s %2$s added today</string>
-    <string name="upcoming_added_line">It was due today · open Burrow to undo</string>
+    <string name="upcoming_added_line">It was due today · open Unspent to undo</string>
     <string name="upcoming_lowers_safe">Coming up lowers safe to spend</string>
     <string name="coming_up_this_week">%1$s coming up this week</string>
     <plurals name="n_payments">
@@ -1268,7 +1268,7 @@
     <string name="teach_once_line">Teach once and messages like it are read</string>
     <string name="not_understood_line">These looked like payments, but no rule could read them. Teach one and messages like it are read from then on.</string>
     <string name="nothing_to_check">Nothing to check</string>
-    <string name="nothing_to_check_line">Messages Burrow can’t read yet show up here.</string>
+    <string name="nothing_to_check_line">Messages Unspent can’t read yet show up here.</string>
     <string name="teach">Teach</string>
     <string name="paused">Paused</string>
     <string name="needs_access">Needs access</string>
@@ -1302,7 +1302,7 @@
     <string name="teach_fix">Tap the amount again so it reads back.</string>
     <string name="use_for_messages_like_this">Use for messages like this</string>
     <string name="test_help">Paste any message from %1$s; the parts it reads are highlighted.</string>
-    <string name="licences_line">Burrow and what it uses</string>
+    <string name="licences_line">Unspent and what it uses</string>
     <string name="mid_apps" translatable="false">mid apps</string>
     <string name="about_contact">Contact: %1$s</string>
     <string name="made_by">Made by Nisab Mohd &amp; Contributors</string>
@@ -1311,7 +1311,7 @@
     <string name="licences_icons_fonts">Icons and fonts</string>
     <string name="enter_backup_password_title">Enter backup password</string>
     <string name="wrong_password_again">Wrong password. Try again.</string>
-    <string name="add_currency_line">You type its rate; Burrow never looks it up</string>
+    <string name="add_currency_line">You type its rate; Unspent never looks it up</string>
     <string name="hour">Hour</string>
     <string name="minute">Minute</string>
     <string name="am_pm">AM or PM</string>
@@ -1355,15 +1355,15 @@
     <string name="disconnect_line">Backups stay in Drive</string>
     <string name="delete_drive_backups">Delete backups from Drive</string>
     <string name="delete_drive_backups_title">Delete backups from Drive?</string>
-    <string name="delete_drive_backups_text">Every Burrow backup in this Google account goes. This can\'t be undone.</string>
+    <string name="delete_drive_backups_text">Every Unspent backup in this Google account goes. This can\'t be undone.</string>
     <string name="loading">Loading…</string>
-    <string name="no_drive_backups">No Burrow backup in this Drive yet</string>
+    <string name="no_drive_backups">No Unspent backup in this Drive yet</string>
     <string name="drive_offline">No internet connection. Try again when you\'re online</string>
     <string name="drive_wifi_needed">Wi-Fi only is on. Connect to Wi-Fi, or turn Wi-Fi only off</string>
     <string name="drive_full">Your Google Drive is full. Free up space, then try again</string>
-    <string name="drive_allow_again">Google needs you to allow Burrow again</string>
+    <string name="drive_allow_again">Google needs you to allow Unspent again</string>
     <string name="drive_failed">Couldn\'t reach Google Drive. Try again</string>
-    <string name="drive_refused">Burrow needs Google Drive to keep your backups. Connect again and tick Google Drive</string>
+    <string name="drive_refused">Unspent needs Google Drive to keep your backups. Connect again and tick Google Drive</string>
     <string name="drive_backed_up">Backed up to Google Drive</string>
     <string name="drive_deleted">Backups deleted from Drive</string>
     <string name="drive_disconnected">Disconnected. Your backups stay in Drive</string>
@@ -1529,7 +1529,7 @@
     <string name="no_subscriptions">No subscriptions yet</string>
     <string name="no_subscriptions_line">Netflix, Spotify and anything else you pay for on repeat shows up here, with what it costs you in a year.</string>
     <string name="add_subscription">Add subscription</string>
-    <string name="account_empty_line">Payments from %1$s show up here, whether you add them or Burrow records them from your bank SMS.</string>
+    <string name="account_empty_line">Payments from %1$s show up here, whether you add them or Unspent records them from your bank SMS.</string>
     <string name="no_payments_yet">No payments yet</string>
     <string name="nothing_spent_yet">Nothing spent yet</string>
     <string name="budget_empty_line">Payments in %1$s show up here. You have %2$s for it this month.</string>
@@ -1576,8 +1576,8 @@
     <string name="ready_to_save">Ready to save</string>
     <string name="review_seen_before">Seen before</string>
     <string name="pick_a_category_header">Pick a category</string>
-    <string name="review_new">New to Burrow</string>
-    <string name="review_not_sure">Burrow isn’t sure · what was it for?</string>
+    <string name="review_new">New to Unspent</string>
+    <string name="review_not_sure">Unspent isn’t sure · what was it for?</string>
     <string name="pick_categories_first">Pick categories first</string>
     <plurals name="save_n_ready">
         <item quantity="one">Save %d ready</item>
@@ -1589,7 +1589,7 @@
     </plurals>
     <string name="check_a_message">Check a message</string>
     <string name="n_of_m">%1$d of %2$d</string>
-    <string name="burrow_read_it_as">Burrow read it as</string>
+    <string name="unspent_read_it_as">Unspent read it as</string>
     <string name="from_your_sms">From your SMS</string>
     <string name="is_this_right">Is this right?</string>
     <string name="no_fix_it">No, fix it</string>
@@ -1611,10 +1611,11 @@
     <string name="back_to_review">Back to Review</string>
     <string name="not_set">Not set</string>
     <string name="pick_type_first">Pick Expense, Income, Refund or Transfer first</string>
-    <string name="missed_hint">Burrow hasn’t seen these kinds of messages. Check one once and the rest like it are read for you.</string>
-    <string name="read_marked_right">Burrow read the marked parts. Right?</string>
+    <string name="missed_hint">Unspent hasn’t seen these kinds of messages. Check one once and the rest like it are read for you.</string>
+    <string name="read_marked_right">Unspent read the marked parts. Right?</string>
     <string name="password_hint_row">%1$s · tap to change</string>
     <string name="password_change_line">Now %1$s. Backups made from now on use the new one; older backups still open with the old one.</string>
     <string name="rate_line">On the Play Store</string>
     <string name="change_password">Change password</string>
+    <string name="backup_explain_drive">Backups are encrypted with your password, then saved in a folder you pick or, if you connect it, your own Google Drive. Nothing else leaves the phone.</string>
 </resources>

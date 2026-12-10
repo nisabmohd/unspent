@@ -16,9 +16,9 @@ import app.burrow.money.R
 import app.burrow.money.domain.keptPercent
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.Bar
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.DonutChart
 import app.burrow.money.ui.components.IconCircle
@@ -34,7 +34,7 @@ import app.burrow.money.ui.components.SplitBar
 import app.burrow.money.ui.components.Widget
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import app.burrow.money.ui.theme.categoryColors
@@ -184,7 +184,7 @@ private fun MoneyInOut(w: Widgets, month: String, modifier: Modifier) {
             SplitBar(w.wentOut, w.cameIn.coerceAtLeast(w.wentOut), Modifier.padding(vertical = Space.block))
             Text(
                 if (w.cameIn >= w.wentOut) stringResource(R.string.still_with_you, money.short(w.cameIn - w.wentOut)) else stringResource(R.string.more_out_than_in, money.short(w.wentOut - w.cameIn)),
-                style = BurrowType.body, color = c.onSurfaceVariant,
+                style = UnspentType.body, color = c.onSurfaceVariant,
             )
         },
     )
@@ -194,8 +194,8 @@ private fun MoneyInOut(w: Widgets, month: String, modifier: Modifier) {
 private fun Figure(label: String, value: String, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     Column(modifier) {
-        Text(label, style = BurrowType.label, color = c.onSurfaceVariant)
-        Text(value, style = BurrowType.title, color = c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(label, style = UnspentType.label, color = c.onSurfaceVariant)
+        Text(value, style = UnspentType.title, color = c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

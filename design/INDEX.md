@@ -1,4 +1,4 @@
-# Burrow design PNGs
+# Unspent design PNGs
 
 The current design (light): the source of truth for layout, sizes and colours. Dark mode follows the tokens and is checked in the app.
 `screens/` the screens, `logo/` logos and store art. What still needs designing: `DESIGN-REQUESTS.md`.
@@ -9,7 +9,7 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 
 | File | Screen | What it shows |
 |---|---|---|
-| `screens/01-welcome.png` | Welcome | logo + "Burrow" · rose preview panel (saved-payment card, budget ring widget, due-bill widget, slightly tilted) · "Money that tracks itself" · one line · **Get started** · "Free and open source · Restore a backup" |
+| `screens/01-welcome.png` | Welcome | logo + "Unspent" · rose preview panel (saved-payment card, budget ring widget, due-bill widget, slightly tilted) · "Money that tracks itself" · one line · **Get started** · "Free and open source · Restore a backup" |
 | `screens/02-welcome-currency.png` | Step 1 of 2 | main currency rows (region first, ✓ on selected) · Continue |
 | `screens/03-welcome-accounts.png` | Step 2 of 2 | "Where is your money?" · account rows with remove · chips Bank / Card / Wallet / Loan · Skip / Done |
 | `screens/04-today.png` | normal | title "Today" + date · accounts + add buttons · hero (October budget · days left · ₹13,644 · "left of ₹30,000 · ₹1,050 a day" · wavy progress) · review note "3 payments to review" → Review · widgets |
@@ -60,8 +60,8 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/50-rule.png` | Message rules / Rule / Add rule sheet | see `docs/CAPTURE.md`. A built-in pack row opens its rules listed like yours (name · sender · payments read) → the same Rule screen, read-only. Your rules have a pencil in the top bar: Rename rule sheet |
 | `screens/51-add-rule-sheet.png` | Message rules / Rule / Add rule sheet | see `docs/CAPTURE.md`. A built-in pack row opens its rules listed like yours (name · sender · payments read) → the same Rule screen, read-only. Your rules have a pencil in the top bar: Rename rule sheet |
 | `screens/52-teach-message.png` | Teach | "Tap the amount in the message" · SMS with tappable parts · Amount / Paid to / Account / Money in or out rows fill as you tap (tap "credited" or "debited" like the payee; skip to guess) · picked rows show a check · Save |
-| `screens/53-more.png` | More | 4 equal status tiles · Money (Accounts, Categories) · Customise (Today screen, New expense form, Transactions, Language and region, Currency — all open the one Customise screen on that tab) · App (Font and text size, Notifications, Hide amounts, Export or import CSV) · About (About Burrow, Delete all data) |
-| `screens/54-more-settings.png` | More | 4 equal status tiles · Money (Accounts, Categories) · Customise (Today screen, New expense form, Transactions, Language and region, Currency — all open the one Customise screen on that tab) · App (Font and text size, Notifications, Hide amounts, Export or import CSV) · About (About Burrow, Delete all data) |
+| `screens/53-more.png` | More | 4 equal status tiles · Money (Accounts, Categories) · Customise (Today screen, New expense form, Transactions, Language and region, Currency — all open the one Customise screen on that tab) · App (Font and text size, Notifications, Hide amounts, Export or import CSV) · About (About Unspent, Delete all data) |
+| `screens/54-more-settings.png` | More | 4 equal status tiles · Money (Accounts, Categories) · Customise (Today screen, New expense form, Transactions, Language and region, Currency — all open the one Customise screen on that tab) · App (Font and text size, Notifications, Hide amounts, Export or import CSV) · About (About Unspent, Delete all data) |
 | `screens/55-accounts.png` | Accounts / bank / card / loan / deposit | centred headers; card: statement amount, due date, Since statement / Available rows, Pay bill; loan: left to pay, EMIs paid, Next EMIs, Prepay; deposit: maturity amount, reminder |
 | `screens/56-account-bank.png` | Accounts / bank / card / loan / deposit | centred headers; card: statement amount, due date, Since statement / Available rows, Pay bill; loan: left to pay, EMIs paid, Next EMIs, Prepay; deposit: maturity amount, reminder |
 | `screens/57-account-card.png` | Accounts / bank / card / loan / deposit | centred headers; card: statement amount, due date, Since statement / Available rows, Pay bill; loan: left to pay, EMIs paid, Next EMIs, Prepay; deposit: maturity amount, reminder |
@@ -93,7 +93,7 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/86-account-card-net-worth.png` | Card detail | "Count in net worth" switch (off by default for cards and loans); Accounts header says what is excluded; "Lent and borrowed" section lists people |
 | `screens/87-payee-typing.png` | Paid to | a **free-text field** right under the amount ("Paid to" / "Received from"): type anything. Up to 4 quiet outlined suggestion chips (frequent payees; payers for income) show below and filter as you type; tapping one fills the text and sets its usual category. Typing a known payee exactly also sets it. Clear with ✕ |
 | `screens/89-home-screen-widget.png` | Launcher | Glance widget 4×2: mark + "Safe to spend today", 44 sp amount, "₹13.6k left in October · 13 days", thin bar, 56 dp + (New expense); 2×2 Add expense and Next bill widgets; icon long-press shortcuts: New expense, New income, Review N payments, Search |
-| `screens/90-quick-settings-tile.png` | Quick settings | "Add expense · Burrow" tile opens New expense; Sunday review + capture notifications below |
+| `screens/90-quick-settings-tile.png` | Quick settings | "Add expense · Unspent" tile opens New expense; Sunday review + capture notifications below |
 | `screens/92-favourites.png` | Favourites | centred header (count), rows: ⠿ drag handle, category circle, "Chai · ₹20", category · account, remove |
 | `screens/93-long-press-sheet.png` | Transaction long-press | 450 ms on any transaction row: Change category, Duplicate to today, Split, Add a refund, Save as favourite; Delete in its own group |
 | `screens/94-transaction-split-refund.png` | Transaction | rows "Split across categories" and "Add a refund" / "Refunded ₹X · counts as ₹Y spent"; split parts listed when split |
@@ -107,7 +107,7 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/102-auto-capture-trust.png` | Auto-capture | 112 dp ring "92%", "Recorded by itself", "131 of 142 payments this month · you typed 11"; "Teach it N messages it missed" |
 | `screens/103-customise-drag-reorder.png` | Customise › Today | widgets: ⠿ handle (drag to reorder, row lifts) · icon · name · switch. No arrows anywhere |
 | `screens/104-notifications-settings.png` | Notifications | adds "Sunday review" switch (on) |
-| `screens/105-brand-logos.png` | Brand | Burrow icon (full, round, dark, themed, notification) and the developer mark "mid apps" |
+| `screens/105-brand-logos.png` | Brand | Unspent icon (full, round, dark, themed, notification) and the developer mark "mid apps" |
 | `screens/106-edit-account.png` | Edit account | header preview (icon + colour), Name, Last digits (helps match SMS), Colour (12 hues), Icon (12), Count in net worth, Opening balance, Archive |
 | `screens/107-edit-account-colour.png` | Edit account (scrolled) | colour and icon pickers, same blocks as Edit category |
 | `screens/108-new-expense-keypad-open.png` | New expense, typing | keypad open, caret after the amount, list fades above it |
@@ -116,7 +116,7 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/112-repeat-or-lend-sheet.png` | Repeat or lend | rows Once · Repeat · Subscription · Lent · Borrowed; How often (Weekly/Monthly/Yearly) or a name field; Done |
 | `screens/113-coming-up-later.png` | Coming up (scrolled) | Later group, swipe hint, "Every month": Subscriptions and EMIs rows |
 | `screens/114-upcoming-one-off.png` | Upcoming payment | centred header "Upcoming · added on Saturday, 24 Oct"; Category, Account, Change date; Delete row; bottom "Add now" |
-| `screens/115-upcoming-added-notification.png` | Notification | "Rent ₹18,000 added today · It was due today · open Burrow to undo" |
+| `screens/115-upcoming-added-notification.png` | Notification | "Rent ₹18,000 added today · It was due today · open Unspent to undo" |
 | `screens/116-not-understood.png` | Messages not understood | cards like To review: sender + time, ✕ ignore, message, full-width tonal **Teach** button (no swipe, C2); empty "Nothing to teach" |
 | `screens/117-not-understood-empty.png` | Messages not understood | cards like To review: sender + time, ✕ ignore, message, full-width tonal **Teach** button (no swipe, C2); empty "Nothing to teach" |
 | `screens/118-builtin-pack.png` | Built-in pack (India) | centred header (globe, count, "rules · built in · read-only"), "Use this pack" switch, "Rules in this pack" rows (sender · N payments · chevron) |
@@ -160,8 +160,8 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 
 ## Logos and store art (7)
 
-- `logo/burrow-icon-512.png`
-- `logo/burrow-wordmark.png`
+- `logo/unspent-icon-512.png`
+- `logo/unspent-wordmark.png`
 - `logo/mid-apps/mid-icon-512.png`
 - `logo/mid-apps/mid-play-header-4096x2304.png`
 - `logo/mid-apps/mid-play-icon-512.png`

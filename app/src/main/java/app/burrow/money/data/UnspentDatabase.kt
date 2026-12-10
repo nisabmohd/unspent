@@ -316,8 +316,8 @@ data class FavouriteEntity(
 )
 
 /**
- * v5: how another app's names map onto Burrow's (Import, 11), remembered for the next import.
- * [kind] is CATEGORY or ACCOUNT; [targetId] the Burrow category or account.
+ * v5: how another app's names map onto Unspent's (Import, 11), remembered for the next import.
+ * [kind] is CATEGORY or ACCOUNT; [targetId] the Unspent category or account.
  */
 @kotlinx.serialization.Serializable
 @Entity(primaryKeys = ["source", "kind", "theirName"])
@@ -366,7 +366,7 @@ const val CARDS_FROM_ACCOUNTS =
         AutoMigration(from = 10, to = 11), // captures: categoryPicked (To review sorted, 12 Nov)
     ],
 )
-abstract class BurrowDatabase : RoomDatabase() {
+abstract class UnspentDatabase : RoomDatabase() {
     abstract fun accounts(): AccountDao
     abstract fun categories(): CategoryDao
     abstract fun txns(): TxnDao
@@ -383,7 +383,7 @@ abstract class BurrowDatabase : RoomDatabase() {
     abstract fun savings(): SavingsDao
 
     companion object {
-        fun create(context: Context): BurrowDatabase =
-            Room.databaseBuilder(context, BurrowDatabase::class.java, "burrow.db").build()
+        fun create(context: Context): UnspentDatabase =
+            Room.databaseBuilder(context, UnspentDatabase::class.java, "burrow.db").build()
     }
 }

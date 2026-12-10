@@ -68,7 +68,7 @@ data class ImportPlan(
  * The next round (burrow-next): splits, refunds, favourites, import, trust in capture. Uses the
  * same database and saves through [MoneyRepository] so samples go and budgets are checked.
  */
-class NextRepository(private val db: BurrowDatabase, private val money: MoneyRepository) {
+class NextRepository(private val db: UnspentDatabase, private val money: MoneyRepository) {
     private val zone = ZoneId.systemDefault()
     private fun <T> seeded(source: () -> Flow<T>): Flow<T> = flow { money.ensureSeeded(); emitAll(source()) }
 
@@ -216,7 +216,7 @@ class NextRepository(private val db: BurrowDatabase, private val money: MoneyRep
                 val type = when { r.refund -> TxnType.REFUND; r.income -> TxnType.INCOME; else -> TxnType.EXPENSE }
                 base(r, type, accountId).copy(categoryId = cat, excludeFromStats = r.excluded)
             }
-            // Burrow's own transfers ("HDFC → Kotak"): both accounts named on one row.
+            // Unspent's own transfers ("HDFC → Kotak"): both accounts named on one row.
             val ownTransfers = rows.filter { it.toAccount != null }.mapNotNull { r ->
                 val from = accountOf(r) ?: return@mapNotNull null
                 val to = accountFor[r.toAccount] ?: return@mapNotNull null

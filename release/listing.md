@@ -1,19 +1,19 @@
 # Play Store listing
 
-**Title (≤ 30):** Burrow: Expense Tracker
+**Title (≤ 30):** Unspent: Expense Tracker
 
 **Short description (≤ 80):** Money that tracks itself. Payments record from your bank SMS. Your data stays.
 
 **Full description (≤ 4000):**
 
-Pay the way you always do. Burrow records it, reminds you of bills and shows what is left.
+Pay the way you always do. Unspent records it, reminds you of bills and shows what is left.
 
 RECORDS ITSELF
 • When your bank or payment app tells you about a payment, one tap saves it with the right category.
 • Not the right category? Tap Edit on the notification to open it filled in.
 • Learns the category you usually pick for each payee.
 • Payments that match a due bill mark it paid.
-• Message rules work for any bank, region and language; teach a new format with three taps, and Burrow tells expenses, income, refunds and transfers apart by the bank's own words.
+• Message rules work for any bank, region and language; teach a new format with three taps, and Unspent tells expenses, income, refunds and transfers apart by the bank's own words.
 
 KNOW WHAT IS LEFT
 • One calm Today screen: what is left of your monthly budget, and how much you can spend a day.
@@ -29,7 +29,7 @@ YOUR WAY
 • Light and dark themes, colours from your wallpaper, four fonts, in English, Hindi, Spanish, German, French, Portuguese and Japanese.
 
 PRIVATE BY DESIGN
-• Burrow never sends your data anywhere. Everything stays on your phone unless you back it up.
+• Unspent never sends your data anywhere. Everything stays on your phone unless you back it up.
 • No account, no ads, no analytics.
 • Encrypted backups to a folder you choose. App lock with PIN or fingerprint.
 

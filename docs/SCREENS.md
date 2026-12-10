@@ -6,7 +6,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 ## First open
 | PNG | Screen | Layout |
 |---|---|---|
-| 01-welcome | Welcome | logo + "Burrow" · rose preview panel (saved-payment card, budget ring widget, due-bill widget, slightly tilted) · "Money that tracks itself" · one line · **Get started** · "Free and open source · Restore a backup" |
+| 01-welcome | Welcome | logo + "Unspent" · rose preview panel (saved-payment card, budget ring widget, due-bill widget, slightly tilted) · "Money that tracks itself" · one line · **Get started** · "Free and open source · Restore a backup" |
 | 02-welcome-currency | Step 1 of 2 | main currency rows (region first, ✓ on selected) · Continue |
 | 03-welcome-accounts | Step 2 of 2 | "Where is your money?" · account rows with remove · chips Bank / Card / Wallet / Loan · Skip / Done |
 | 45–47 capture-intro | Turn on auto-capture (3 steps) | dots · rose panel illustrating the step · headline · one line · Not now / Next (Allow) → system permission dialogs |
@@ -70,15 +70,15 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | PNG | Screen | Layout |
 |---|---|---|
 | 43-capture-notification | notification (retired 12 Nov, `_retired/`) | "₹240 to Third Wave Coffee · HDFC ••1234 · pick a category" · two category pills · Ignore · Edit (opens New expense filled in) |
-| 44-review | Review (To review tab) | **One screen, two tabs (final 12 Nov, 241/242):** app bar "Review"; `PillTabs` **To review · 3** · **Not understood · 2** (count hidden at 0). To review is **sorted**: **Ready to save** · "Seen before" (category circle · payee · "Food & drinks · 8:05 AM" · amount; tap → Review sheet 234; `SwipeRow` right Save / left Ignore), then **Pick a category** · "New to Burrow" (a ? circle · payee · "Burrow isn't sure · tap to pick" in primary · amount; tap → **What was it for?** 241). Bottom: **Save 2 ready**; once nothing is unsure **Save all 3** (242); nothing ready: off. Empty (170): the Ghost "All caught up" and one tonal button: "Teach 2 messages it missed" (opens the Not understood tab) when there are some, else Back to Today |
+| 44-review | Review (To review tab) | **One screen, two tabs (final 12 Nov, 241/242):** app bar "Review"; `PillTabs` **To review · 3** · **Not understood · 2** (count hidden at 0). To review is **sorted**: **Ready to save** · "Seen before" (category circle · payee · "Food & drinks · 8:05 AM" · amount; tap → Review sheet 234; `SwipeRow` right Save / left Ignore), then **Pick a category** · "New to Unspent" (a ? circle · payee · "Unspent isn't sure · tap to pick" in primary · amount; tap → **What was it for?** 241). Bottom: **Save 2 ready**; once nothing is unsure **Save all 3** (242); nothing ready: off. Empty (170): the Ghost "All caught up" and one tonal button: "Teach 2 messages it missed" (opens the Not understood tab) when there are some, else Back to Today |
 | 48-auto-capture | Auto-capture | centred status (142 payments recorded) · Bank SMS ("Reads payment SMS from your bank", always) / Payment apps switches · "2 messages not understood" → Teach · Message rules · Try it / How it works |
 | 49 / 50 / 51 | Message rules / Rule / Add rule sheet | see `docs/CAPTURE.md`. A built-in pack row opens its rules listed like yours (name · sender · payments read) → the same Rule screen, read-only. Your rules have a pencil in the top bar: Rename rule sheet |
-| 52-teach-message / 149-teach-saved | **Check a message** (was Teach; final 12 Nov) | ✕ · "Check a message" · "1 of 2". **Burrow read it as**: 64 dp `primaryContainer` circle with the type icon, the signed amount in `display` ("−₹2,350"), "Expense · to Zomato", "from Kotak ••4471 · Sat, 18 Oct" (muted). **From your SMS**: the parts it read as `primaryContainer` pills, the type word ("debited") `secondaryContainer`. **Is this right?** footer: **No, fix it** (tonal) · **Yes, save** (filled). Fix it → 235 / 239; in or out unknown → 240; Type → 236. Yes, save: rule saved, snackbar "Saved · messages like this are read from now on", next message. None left (149): the Ghost "All checked" · **Back to Review** |
+| 52-teach-message / 149-teach-saved | **Check a message** (was Teach; final 12 Nov) | ✕ · "Check a message" · "1 of 2". **Unspent read it as**: 64 dp `primaryContainer` circle with the type icon, the signed amount in `display` ("−₹2,350"), "Expense · to Zomato", "from Kotak ••4471 · Sat, 18 Oct" (muted). **From your SMS**: the parts it read as `primaryContainer` pills, the type word ("debited") `secondaryContainer`. **Is this right?** footer: **No, fix it** (tonal) · **Yes, save** (filled). Fix it → 235 / 239; in or out unknown → 240; Type → 236. Yes, save: rule saved, snackbar "Saved · messages like this are read from now on", next message. None left (149): the Ghost "All checked" · **Back to Review** |
 
 ## More and settings
 | PNG | Screen | Layout |
 |---|---|---|
-| 53 / 54 | More | 4 equal status tiles · Money (Accounts, Categories) · Customise (Today screen, New expense form, Transactions, Language and region, Currency — all open the one Customise screen on that tab) · App (Font and text size, Notifications, Hide amounts, Export or import CSV) · About (About Burrow, Delete all data) |
+| 53 / 54 | More | 4 equal status tiles · Money (Accounts, Categories) · Customise (Today screen, New expense form, Transactions, Language and region, Currency — all open the one Customise screen on that tab) · App (Font and text size, Notifications, Hide amounts, Export or import CSV) · About (About Unspent, Delete all data) |
 | 55–59 | Accounts / bank / card / loan / deposit | centred headers; card (57): statement amount, due date, Since statement / Available rows ("₹1.38L available · 8% of ₹1.5L used · shared with HDFC Regalia" on a shared line), Pay bill (141: chips "Statement ₹8,120" · "Since statement ₹10k", no minimum due); Edit card (177): "Credit limit" row when another card exists → sheet (174) Its own limit / Same limit as HDFC Regalia, round check; sharing hides the Limit field; loan: left to pay, EMIs paid, Next EMIs, Prepay; deposit: maturity amount, reminder ("Remind me a week before": one notification 7 days before maturity, at the reminder time in Notifications, under the Bills switch; 166: "Fixed deposit matures in a week · ₹1,12,000 goes to HDFC Savings on Mon, 26 Oct" → Accounts) |
 | 60 / 61 / 62 | Categories list / grid / edit | centred header (13 · spent this month) · list sorted by spend with % (or 3-column tiles via header toggle) · FAB "New category" · edit: name, colour circles, icon circles in a card, Delete |
 | 63 / 64 / 65 | Appearance / Font / Language | Light/Dark group, **Dynamic colour switch above the colour circles** (Android 12+ only; on: "On · colours come from your wallpaper", the circles stay with none checked; user 2026-11-12, not 237's hidden section) · font rows with preview card + Text size group · language rows with native names |
@@ -95,8 +95,8 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 |---|---|---|
 | 04-today (was 88) | Today | hero line ends "₹X safe to spend today"; no Customise button on Today (Customise stays optional, in More) |
 | 89-home-screen-widget | Launcher (light + dark, 15 Nov) | RemoteViews widgets, system font. 4×2: mark + "Safe to spend today", 44 sp amount, "₹13.6k left in October · 13 days", thin bar, 56 dp + (New expense). 2×2 Add expense: + row with "Add expense", then the first 2 favourites as pills ("₹20 Chai"), one tap saves ("Saved · tap to undo", 4 s); no favourites = + and the label only. 2×2 Next bill: the bill's category circle, ✓ ring = Mark paid (toast), "Netflix ₹649", "Due today · 2 more this week"; nothing due this week = calendar circle, "Nothing due" / "This week" → Coming up. Icon long-press shortcuts: New expense, New income, Review N payments, Search |
-| 90-quick-settings-tile | Quick settings | "Add expense · Burrow" tile opens New expense; Sunday review + capture notifications below |
-| 17-new-expense (was 91) | New expense | final layout (burrow-new-expense, 24 Oct): amount · **favourites as filled quick-add pills right under it** (surfaceContainerHigh, "₹20 Chai" amount first in bold, no icon; empty form only; one tap saves with Undo) then up to 4 **Recent** pills (175, 238: **the same look as favourites**, filled surfaceContainerHigh, amount first in bold, no circle; one tap fills the form (178) to check and Save; no label; Income shows only recents) · Paid to (payee matches under it while typing) · category chips · "HDFC Savings · Today" · extras Note · **Time ("9:30 AM")** · Receipt · Repeat or lend · docked keypad |
+| 90-quick-settings-tile | Quick settings | "Add expense · Unspent" tile opens New expense; Sunday review + capture notifications below |
+| 17-new-expense (was 91) | New expense | final layout (unspent-new-expense, 24 Oct): amount · **favourites as filled quick-add pills right under it** (surfaceContainerHigh, "₹20 Chai" amount first in bold, no icon; empty form only; one tap saves with Undo) then up to 4 **Recent** pills (175, 238: **the same look as favourites**, filled surfaceContainerHigh, amount first in bold, no circle; one tap fills the form (178) to check and Save; no label; Income shows only recents) · Paid to (payee matches under it while typing) · category chips · "HDFC Savings · Today" · extras Note · **Time ("9:30 AM")** · Receipt · Repeat or lend · docked keypad |
 | 92-favourites | Favourites | centred header (count), rows: ⠿ drag handle, category circle, "Chai · ₹20", category · account, remove |
 | 93-long-press-sheet | Transaction long-press | 450 ms on any transaction row: Change category, Duplicate to today, Split, Add a refund, Save as favourite; Delete in its own group |
 | 94-transaction-split-refund | Transaction | rows "Split across categories" and "Add a refund" / "Refunded ₹X · counts as ₹Y spent"; split parts listed when split |
@@ -118,17 +118,17 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 112-repeat-or-lend-sheet | Repeat or lend | expense: Once · Repeat · Subscription · Lent; income: Once · Repeat · Borrowed (user 12 Nov); How often (Weekly/Monthly/Yearly) or a name field; Done |
 | 113-coming-up-later | Coming up (scrolled) | Later group, swipe hint, "Every month": Subscriptions and EMIs rows |
 | 114-upcoming-one-off | Upcoming payment | centred header "Upcoming · added on Saturday, 24 Oct"; Category, Account, Change date; Delete row; bottom "Add now" |
-| 115-upcoming-added-notification | Notification | "Rent ₹18,000 added today · It was due today · open Burrow to undo" |
+| 115-upcoming-added-notification | Notification | "Rent ₹18,000 added today · It was due today · open Unspent to undo" |
 
 ## 2026-10-23 design update (kit screens 105–109)
 | PNG | Screen | Layout |
 |---|---|---|
-| 105-brand-logos | Brand | Burrow icon (full, round, dark, themed, notification) and the developer mark "mid apps" |
+| 105-brand-logos | Brand | Unspent icon (full, round, dark, themed, notification) and the developer mark "mid apps" |
 | 106-edit-account | Edit account | header preview (icon + colour), Name, Last digits (helps match SMS), Colour (12 hues), Icon (12), Count in net worth, Fix balance (the account page's row and sheet, user 10 Dec), Archive |
 | 107-edit-account-colour | Edit account (scrolled) | colour and icon pickers, same blocks as Edit category |
 | 108-new-expense-keypad-open | New expense, typing | keypad open, caret after the amount, list fades above it |
 
-## Calm pass (2026-10-23) — PNGs from burrow-ui-changes
+## Calm pass (2026-10-23) — PNGs from unspent-ui-changes
 | PNG | Screen | Layout |
 |---|---|---|
 | 110-activity-chart-open | Activity, chart open | the summary row expanded into the 14-day pill chart; ⌃ in its header folds it |
@@ -136,18 +136,18 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 112-repeat-or-lend-sheet | Repeat or lend | expense: Once · Repeat · Subscription · Lent; income: Once · Repeat · Borrowed (user 12 Nov); How often (Weekly/Monthly/Yearly) or a name field; Done |
 | 113-coming-up-later | Coming up (scrolled) | Later group, swipe hint, "Every month": Subscriptions and EMIs rows |
 | 114-upcoming-one-off | Upcoming payment | centred header "Upcoming · added on Saturday, 24 Oct"; Category, Account, Change date; Delete row; bottom "Add now" |
-| 115-upcoming-added-notification | Notification | "Rent ₹18,000 added today · It was due today · open Burrow to undo" |
+| 115-upcoming-added-notification | Notification | "Rent ₹18,000 added today · It was due today · open Unspent to undo" |
 
 ## Design requests (24 Oct) — 116–159 (light, in screens/)
 | PNG | Screen | Notes |
 |---|---|---|
-| 116 / 117 | Not understood tab (final 12 Nov) | **Step through:** 64 dp `primaryContainer` circle with the SMS icon, "2 messages to check", line "Burrow couldn't read these. Check each one once and messages like them are read after that."; rows: SMS circle · bank name ("Kotak Bank", never the sender id AX-KOTAKB) · date · chevron; swipe left Ignore. Bottom: **Check them one by one** → Check a message (52). Empty (117) "Nothing to check" |
+| 116 / 117 | Not understood tab (final 12 Nov) | **Step through:** 64 dp `primaryContainer` circle with the SMS icon, "2 messages to check", line "Unspent couldn't read these. Check each one once and messages like them are read after that."; rows: SMS circle · bank name ("Kotak Bank", never the sender id AX-KOTAKB) · date · chevron; swipe left Ignore. Bottom: **Check them one by one** → Check a message (52). Empty (117) "Nothing to check" |
 | 118-builtin-pack | Built-in pack (India) | centred header (globe, count, "rules · built in · read-only"), "Use this pack" switch, "Rules in this pack" rows (sender · N payments · chevron) |
 | 50-rule / 120-rule-builtin | Rule yours / built-in | yours: pencil in the bar (→ 119), "Use this rule", Delete rule; built-in: no pencil, no switch, footer "Built-in · India" |
 | 119-rename-rule-sheet | Rename rule | one pill field (pencil, ✕ clear), Save off while empty |
 | 121-paste-message-sheet | Paste a message | message field (tall pill) + "Who sent it" field, Continue off until text |
 | 122 / 123 | Licences / licence text | grouped rows App · Libraries · Icons and fonts (name · licence · chevron); text screen: name as small title, paragraphs body muted |
-| 72, 72b, 124–127 | About + update row | under the version, centred lines (nothing to tap, so not rows): "Your data stays yours · Burrow never sends it anywhere", and on F-Droid "Updates come from F-Droid" (127). The list holds only rows you can tap: first Rate Burrow · On the Play Store (Play, 72) or Check for updates (GitHub, 72b; none on F-Droid), then Source code · Report a problem · Licences. Update row line: From GitHub Releases / Checking… / You're on the latest version / Couldn't check (error) (review 10 Dec) |
+| 72, 72b, 124–127 | About + update row | under the version, centred lines (nothing to tap, so not rows): "Your data stays yours · Unspent never sends it anywhere", and on F-Droid "Updates come from F-Droid" (127). The list holds only rows you can tap: first Rate Unspent · On the Play Store (Play, 72) or Check for updates (GitHub, 72b; none on F-Droid), then Source code · Report a problem · Licences. Update row line: From GitHub Releases / Checking… / You're on the latest version / Couldn't check (error) (review 10 Dec) |
 | 128–132 | Update sheet | ready · downloading (wavy + "Downloading… 42%", Update off) · needs permission (Install) · downloaded (Install) · failed (error line, "Open release page"); What's new block with primary dots; Later + main button |
 | 133 / 134 | New goal | Name, Target, By when (sheet), Icon card 2×4 coloured circles, chosen = primary ring; error "Add a name and a target to save" |
 | 135 / 160 | Time wheel | every time is the **TimeWheelSheet**: hour · minute (5s) · AM/PM columns on a pill band. New expense time (135); More › Notifications › Bill reminders → "Bill reminder time · A day before it is due" (160); Sunday review → "Sunday review time · Every Sunday". Rows read "A day before each bill is due, at 9:00 AM" / "Your week in 30 seconds · Sundays, 6:00 PM" (104; reworded 10 Dec: a subtext says what you get, not only when); the switch still turns each on or off |
@@ -155,11 +155,11 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 48, 145, 146 | Auto-capture on / off / blocked | switches on only when Android allows; off: info note + the two switches + How it works only; blocked: warning note "Android is blocking access …" + App info |
 | 53, 147, 148 | More tile | On "92% by itself" · Needs access "Tap to fix" · Not set up "Tap to turn on" |
 | 44-review | Review | see Auto-capture above (two tabs, rows, sheet 234; no cards, no buttons in rows) |
-| 52 / 149 | Teach | see Auto-capture above (Amount · Paid to · Account tapped, Type filled by Burrow, 235/236) |
+| 52 / 149 | Teach | see Auto-capture above (Amount · Paid to · Account tapped, Type filled by Unspent, 235/236) |
 | 22, 23, 80, 83 | Tabs | **pill tabs**: Plan equal width, centred, no check, selected = primary; Customise same pills, own width, scroll |
 | 83-currencies | Decimal tiles | check on the title line only; value full width, never "1,240…." |
 | 12 / 110 | Activity day | "All days" plain primary text in the header next to ⌃; small days are round dots |
-| 46 | Capture intro 2 | "Nothing sent" (shield); "Burrow never sends your data anywhere…" |
+| 46 | Capture intro 2 | "Nothing sent" (shield); "Unspent never sends your data anywhere…" |
 | 06, 07, 150–152 | Large text (1.3× / 2×) | wrapped note titles stay one tight block above their line; nav shows only the selected label; widgets and tiles go one per row; rows wrap; the FAB goes icon-only; display amounts shrink to fit |
 | 158 / 159 | Wide 840 dp | side **nav rail** (same five tabs, same pill), widgets three across |
 
@@ -181,7 +181,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 179-backup-drive-connect | Backup › Google Drive (not connected) | own section "Google Drive" after Settings: one row "Connect Google Drive · Encrypted copy in your own Drive" (cloud) |
 | 180-backup-drive-connected | Backup › Google Drive (connected) | one group: Back up to Drive now (last time) · Restore from Drive (N backups) · Wi-Fi only (switch, "Never uses mobile data") · account row (letter circle, email, "Google account", chevron) |
 | 181-restore-from-drive-sheet | Restore from Drive | sheet "Replaces what is on this phone"; backups as rows (cloud-down, date, "1,236 transactions · 412 KB", chevron) → the same Replace your data? dialog |
-| 182-google-account-sheet | Google account | sheet titled with the email, "Google account for Drive backups": Switch account · Disconnect ("Backups stay in Drive"); separate group with the red Delete backups from Drive ("Removes the 3 Burrow backups"), like the actions sheet (06) |
+| 182-google-account-sheet | Google account | sheet titled with the email, "Google account for Drive backups": Switch account · Disconnect ("Backups stay in Drive"); separate group with the red Delete backups from Drive ("Removes the 3 Unspent backups"), like the actions sheet (06) |
 | 183-delete-drive-backups-dialog | Delete backups from Drive? | the one dialog style (icon, title, line, Cancel · Delete) |
 | 184-category-search | Category sheet search | pill search field right under the header from 9 categories; filters by name; groups that empty out disappear |
 | 185-category-search-no-results | No match | the shared empty state (cookie, search-off) "No results for “pets”", line, Clear search (tonal) · New category (filled) |
@@ -234,7 +234,7 @@ Rule: same bill → add the card to the existing account; own bill → a new car
 | 229 | Subscriptions, none | Ghost (repeat icon, neutral) "No subscriptions yet" · "Netflix, Spotify and anything else…" · tonal + Add subscription |
 | 230 | Category budget, no spending | header as 31; Ghost (the category) "Nothing spent yet" · "Payments in Education show up here. You have ₹2,000 for it this month." · no button |
 | 231 | Insights › category, nothing in the dates | calendar header button (as 42); no chart; Ghost "No Education in these dates" · tonal Change dates |
-| 232 | Account, no payments | Ghost (the account) "No payments yet" · "…whether you add them or Burrow records them from your bank SMS." · no button |
+| 232 | Account, no payments | Ghost (the account) "No payments yet" · "…whether you add them or Unspent records them from your bank SMS." · no button |
 | 233 | Goal, nothing added | Ghost (the goal) "Nothing added yet" + "Adding ₹10,000 a month gets you there by April 2027." · tonal Add money replaces the docked button |
 | 227 / 228 | Sunday review, 2+ investments | "Update 2 investments · Index fund, Gold · oldest from 1 Oct" → Update values sheet → Update value (212); updated rows drop off |
 
@@ -245,7 +245,7 @@ Every PNG in `design/screens/` was re-captured with Solar Linear icons in this r
 
 | # | Screen | Notes |
 |---|---|---|
-| 234 | Review sheet | `BurrowSheet`: title = payee, sub "−₹180 · HDFC Savings · 8:05 AM", close ✕ · the SMS (`MessageBox`, amount/payee/account highlighted) · "Category" chips (guess + 2 + More) · one row "Edit details" (Amount, payee, account, date → New expense prefilled) · footer **Ignore** (tonal) · **Save** (filled, ✓) |
+| 234 | Review sheet | `UnspentSheet`: title = payee, sub "−₹180 · HDFC Savings · 8:05 AM", close ✕ · the SMS (`MessageBox`, amount/payee/account highlighted) · "Category" chips (guess + 2 + More) · one row "Edit details" (Amount, payee, account, date → New expense prefilled) · footer **Ignore** (tonal) · **Save** (filled, ✓) |
 | 236 | Type sheet | round check list: Expense (Money out) · Income (Money in) · Refund (Money back for something you bought) · Transfer (Between your own accounts) · Not a payment (Skip messages like this); then "Words that mean Expense" outline `Chip`s sized to their word (✕ leading; never `ChipRow`'s equal-width ones) and **Add a word** (tap a word in the message) |
 | 237 | Appearance, dynamic colour on | Dynamic colour above the circles, on. The user kept the circles showing (2026-11-12) |
 | 238 | New income, recents | recent pills only (no favourites), same look as 175 |
@@ -265,7 +265,7 @@ stays as it is (labels, two steps and calmer variants were tried and not kept). 
 | 241 | What was it for? | **dropped (user, 12 Nov):** a new shop opens the Review sheet (234) like every row, no chip picked; Save waits for one. One sheet, one way |
 | 242 | To review, all ready | nothing unsure: one group, bottom **Save all 3** |
 | 116 / 117 | Not understood | header circle + "2 messages to check" + line; bank-name rows; **Check them one by one**; empty "Nothing to check" |
-| 52 | Check a message | Burrow read it as · From your SMS · Is this right? · No, fix it / Yes, save |
+| 52 | Check a message | Unspent read it as · From your SMS · Is this right? · No, fix it / Yes, save |
 | 235 | Fix it | "What's wrong?" rows: Amount · Paid to · Account · Type |
 | 239 | Fix it › amount | title "Tap the right amount"; the parts it could be are **ringed** in the message (1.5 dp primary, `Size.markRing`); tap one to pick it |
 | 240 | In or out unknown | "Type unknown" in red; the question becomes "Did money go out or in?"; chips Expense · Income · Refund · Transfer; Yes, save waits for a pick |
@@ -285,9 +285,9 @@ Not understood, and the type picked there adds its word.
 | # | Screen | What we built (rules win: CLAUDE.md § Hard rules, DESIGN.md rule 4) |
 |---|---|---|
 | 09 · 16 · 41 · 117 · 170 · 185 · 222 · 223 · 229–233 | Empty states, light | **Built as drawn:** a white front ghost card and a surfaceContainerLow back one, each with a 1 dp surfaceContainer hairline and a soft two-layer shadow, so they no longer melt into the page. The neutral icon has no visible circle |
-| 44 · 242 · 116 · 244 | Review as CheckCards (final kit, third zip) | **Built.** To review: no hint; a card per payment: circle ("?" for a new payee) · payee · account · time · amount · ✕; the whole SMS with the bank's name; "Burrow isn’t sure · what was it for?" when new; chips that wrap (full names, as New expense; the guess picked) + More (the category list, 241); Edit · Save, equal. Bottom filled Save 2 ready / Save 3 payments. Not understood: hint "Burrow hasn’t seen these kinds of messages…", a card per message with Burrow's reading, "Burrow read the marked parts. Right?" or "Did money go out or in?" + type chips (✓ when picked, 244), ✕, Edit (Fix it) · Yes, save (Undo). The SMS keeps the app's one message text (the transaction's), not the kit's 14 px |
+| 44 · 242 · 116 · 244 | Review as CheckCards (final kit, third zip) | **Built.** To review: no hint; a card per payment: circle ("?" for a new payee) · payee · account · time · amount · ✕; the whole SMS with the bank's name; "Unspent isn’t sure · what was it for?" when new; chips that wrap (full names, as New expense; the guess picked) + More (the category list, 241); Edit · Save, equal. Bottom filled Save 2 ready / Save 3 payments. Not understood: hint "Unspent hasn’t seen these kinds of messages…", a card per message with Unspent's reading, "Unspent read the marked parts. Right?" or "Did money go out or in?" + type chips (✓ when picked, 244), ✕, Edit (Fix it) · Yes, save (Undo). The SMS keeps the app's one message text (the transaction's), not the kit's 14 px |
 | 241 | Category sheet from More | **Built:** the app's usual Category sheet (search + list with round checks), as New expense |
-| 44 | Copy | "Burrow isn’t sure · what was it for?" under a new payee; Not understood empty: "Nothing to check" · "Messages Burrow can’t read yet show up here." Section hints stay "Seen before" / "New to Burrow" (user: payments aren’t only shops) |
+| 44 | Copy | "Unspent isn’t sure · what was it for?" under a new payee; Not understood empty: "Nothing to check" · "Messages Unspent can’t read yet show up here." Section hints stay "Seen before" / "New to Unspent" (user: payments aren’t only shops) |
 
 ## Widgets (15 Nov) — 89 redrawn, light and dark (`burrow-widgets-1115.zip`)
 | # | Screen | What we built |

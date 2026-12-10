@@ -188,8 +188,8 @@ class ImportTest {
         assertNull(Importer.guessIcon("Other stuff", false))
     }
 
-    /** Burrow's own export comes back as it was (QA 12 Nov): refunds, transfers, fixes, lent money. */
-    @Test fun burrowsOwnExportRoundTrips() {
+    /** Unspent's own export comes back as it was (QA 12 Nov): refunds, transfers, fixes, lent money. */
+    @Test fun unspentsOwnExportRoundTrips() {
         val csv = """
             date,type,payee,amount,currency,category,account,note,excluded
             2026-11-01 10:00,EXPENSE,Croma,2000.00,INR,Shopping,HDFC Savings,,

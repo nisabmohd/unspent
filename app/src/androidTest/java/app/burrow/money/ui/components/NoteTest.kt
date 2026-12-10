@@ -40,7 +40,7 @@ class NoteTest(private val widthDp: Float, private val fontScale: Float) {
     }
 
     @Test fun longTextGrowsTheNoteInsteadOfClipping() {
-        val long = "Burrow was installed from a file. In App info tap ⋮ › Allow restricted settings, then turn it on here again"
+        val long = "Unspent was installed from a file. In App info tap ⋮ › Allow restricted settings, then turn it on here again"
         rule.show(width, fontScale) { Note(NoteKind.WARN, painterResource(R.drawable.ic_info_regular), "Android is blocking access", line = long, action = "App info", onAction = {}) }
         rule.onNodeWithText(long, useUnmergedTree = true).assertNotClipped().assertTextFits()
         rule.onNodeWithText("App info", useUnmergedTree = true).assertIsDisplayed().assertNotClipped()

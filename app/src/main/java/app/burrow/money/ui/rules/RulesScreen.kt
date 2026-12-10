@@ -28,9 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
 import app.burrow.money.capture.Rule
 import app.burrow.money.ui.components.AddFab
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.HeaderIcon
 import app.burrow.money.ui.components.IconCircle
@@ -99,7 +99,7 @@ fun RulesScreen(vm: RulesViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                             r.name, i, s.mine.size,
                             supporting = (s.uses[r.id] ?: 0).let { n -> pluralStringResource(R.plurals.rule_line, n, senderLabel(r), n) },
                             lead = { IconCircle(painterResource(R.drawable.ic_sms_duotone)) },
-                            trailing = { BurrowSwitch(r.enabled, { vm.setEnabled(r.id, it) }) },
+                            trailing = { UnspentSwitch(r.enabled, { vm.setEnabled(r.id, it) }) },
                             onClick = { onOpen(r.id) },
                         )
                     }
@@ -111,7 +111,7 @@ fun RulesScreen(vm: RulesViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                             packName(p.id), i, s.packs.size,
                             supporting = pluralStringResource(R.plurals.pack_rules, p.ruleCount, p.ruleCount),
                             lead = { IconCircle(painterResource(R.drawable.ic_public_duotone)) },
-                            trailing = { BurrowSwitch(p.on, { vm.setPack(p.id, it) }) },
+                            trailing = { UnspentSwitch(p.on, { vm.setPack(p.id, it) }) },
                             onClick = { onOpenPack(p.id) }, // its rules, listed like yours
                         )
                     }
@@ -126,7 +126,7 @@ fun RulesScreen(vm: RulesViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                     ListRow(
                         stringResource(R.string.share_rules), 1, 2, supporting = stringResource(R.string.share_rules_line),
                         lead = { IconCircle(painterResource(R.drawable.ic_ios_share_duotone)) },
-                        onClick = { saveFile.launch("my-rules.burrow-rules.json") },
+                        onClick = { saveFile.launch("my-rules.unspent-rules.json") },
                     )
                 }
             }
@@ -137,7 +137,7 @@ fun RulesScreen(vm: RulesViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
     }
 
     when (sheet) {
-        RulesSheet.ADD -> BurrowSheet({ sheet = null }) {
+        RulesSheet.ADD -> UnspentSheet({ sheet = null }) {
             SheetHeader(stringResource(R.string.add_a_rule), { sheet = null }, stringResource(R.string.add_a_rule_line))
             SheetBody {
                 ListGroup {
@@ -188,7 +188,7 @@ fun PackRulesScreen(vm: RulesViewModel, packId: String, onBack: () -> Unit, onOp
                 ListRow(
                     stringResource(R.string.use_this_pack), 0, 1,
                     lead = { IconCircle(painterResource(R.drawable.ic_rule_duotone)) },
-                    trailing = { BurrowSwitch(pack.on, { vm.setPack(pack.id, it) }) },
+                    trailing = { UnspentSwitch(pack.on, { vm.setPack(pack.id, it) }) },
                 )
             }
             SectionHeader(stringResource(R.string.rules_in_pack))
@@ -212,7 +212,7 @@ fun PackRulesScreen(vm: RulesViewModel, packId: String, onBack: () -> Unit, onOp
 private fun PasteSheet(onDismiss: () -> Unit, onContinue: (String, String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     var sender by rememberSaveable { mutableStateOf("") }
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.paste_message), onDismiss, stringResource(R.string.paste_message_line))
         SheetBody {
             app.burrow.money.ui.components.LabeledField(stringResource(R.string.message)) {
@@ -223,7 +223,7 @@ private fun PasteSheet(onDismiss: () -> Unit, onContinue: (String, String) -> Un
             }
         }
         SheetFooter {
-            BurrowButton(
+            UnspentButton(
                 stringResource(R.string.continue_), { if (text.isNotBlank()) onContinue(sender.trim(), text.trim()) },
                 Modifier.fillMaxWidth(), kind = if (text.isNotBlank()) app.burrow.money.ui.components.ButtonKind.FILLED else app.burrow.money.ui.components.ButtonKind.OFF,
                 height = Size.buttonBottom,

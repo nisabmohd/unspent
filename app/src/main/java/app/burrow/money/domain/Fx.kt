@@ -4,7 +4,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**
- * Typed-in exchange rates (Customise › Currency, 83–84). Burrow never fetches rates: the user types
+ * Typed-in exchange rates (Customise › Currency, 83–84). Unspent never fetches rates: the user types
  * 1 USD = ₹84.10 and each transaction keeps the rate it used, so history never changes.
  */
 object Fx {

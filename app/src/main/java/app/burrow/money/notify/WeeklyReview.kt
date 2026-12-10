@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Immutable
 import app.burrow.money.AppContainer
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.R
 import app.burrow.money.data.CategoryEntity
 import app.burrow.money.data.OccurrenceStatus
@@ -156,7 +156,7 @@ suspend fun AppContainer.scheduleWeeklyReview(now: LocalDateTime = LocalDateTime
 /** The Sunday alarm went off (or the app was asked to check, from the smoke test). */
 class WeeklyReviewReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = (context.applicationContext as BurrowApp).container
+        val app = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         app.appScope.launch {
             try {

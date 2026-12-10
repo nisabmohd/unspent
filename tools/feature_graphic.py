@@ -7,7 +7,7 @@ bottom edge with round top corners. No frame, shadow or tilt.
 usage: python3 tools/feature_graphic.py <folder with the raw shots> [out file]
 Takes today.png from the raw shots (`python3 tools/capture.py`, build/shots/). Writes
 release/feature-graphic-1024x500.png, the fastlane copy and design/logo/play-feature-graphic-1024x500.png.
-Needs Pillow; the mark is taken from release/icon-512.png (tools/burrow_mark.py), so it is the store
+Needs Pillow; the mark is taken from release/icon-512.png (tools/unspent_mark.py), so it is the store
 icon's drawing."""
 import os
 import sys
@@ -65,7 +65,7 @@ name_f = font(30, 600)
 logo = mark(MARK_W * SS, WHITE)
 name_y = 96
 img.alpha_composite(logo, (SIDE * SS, name_y * SS - logo.height // 2))
-d.text(((SIDE + MARK_W + 14) * SS, name_y * SS), "Burrow", font=name_f, fill=WHITE, anchor="lm")
+d.text(((SIDE + MARK_W + 14) * SS, name_y * SS), "Unspent", font=name_f, fill=WHITE, anchor="lm")
 
 # The line, large; it must stay clear of the screen.
 y = 170

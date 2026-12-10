@@ -36,7 +36,7 @@ import app.burrow.money.ui.filters.DatesSheet
 import app.burrow.money.ui.filters.FilterSheet
 import app.burrow.money.ui.filters.Filters
 import app.burrow.money.ui.filters.range
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.EmptyState
 import app.burrow.money.ui.components.FilterHeaderButtons
@@ -124,13 +124,13 @@ fun ActivityScreen(vm: ActivityViewModel, onAdd: () -> Unit, onOpen: (Long) -> U
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_filter_alt_off_regular)) },
                     title = stringResource(R.string.nothing_matches),
                     line = stringResource(R.string.nothing_matches_line),
-                    button = { BurrowButton(stringResource(R.string.clear_filters), { vm.setFilters(Filters()) }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.clear_filters), { vm.setFilters(Filters()) }, kind = ButtonKind.TONAL) },
                 )
                 s.groups.isEmpty() && query.isNotBlank() -> EmptyState(
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_search_off_regular)) },
                     title = stringResource(R.string.no_results, query.trim()),
                     line = stringResource(R.string.no_results_line),
-                    button = { BurrowButton(stringResource(R.string.clear_search), { vm.search("") }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.clear_search), { vm.search("") }, kind = ButtonKind.TONAL) },
                 )
                 else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
                     if (query.isBlank() && s.comingThisWeek.isNotEmpty()) item(key = "coming", contentType = "row") {

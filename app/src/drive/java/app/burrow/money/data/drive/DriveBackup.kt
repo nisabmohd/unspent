@@ -59,8 +59,8 @@ import kotlinx.serialization.json.putJsonObject
 /**
  * Backup to the user's own Google Drive (play and github builds; ported from Weft 1.5.0). Each backup
  * is the same encrypted file as a folder backup (sealed with the backup password, so Google can't read
- * it), as `burrow-backup-<time>.burrow` in Drive's hidden app folder (`drive.appdata`, which only
- * Burrow can see), with the phone's name and the transaction count in its `appProperties`. The last
+ * it), as `unspent-backup-<time>.unspent` in Drive's hidden app folder (`drive.appdata`, which only
+ * Unspent can see), with the phone's name and the transaction count in its `appProperties`. The last
  * [KEEP] are kept. Google's AuthorizationClient picks the account and asks for consent; the Drive calls
  * are plain HTTPS, with no Google API client library.
  *
@@ -97,10 +97,10 @@ class DriveBackup(
         return cm.getNetworkCapabilities(cm.activeNetwork)
     }
 
-    /** Connect or Switch account: Google's account picker, then consent if the account hasn't allowed Burrow yet. */
+    /** Connect or Switch account: Google's account picker, then consent if the account hasn't allowed Unspent yet. */
     suspend fun connect(): DriveAuth = authorize(pickAccount = true)
 
-    /** A token for the connected account: silently if it still allows Burrow, else its consent screen. */
+    /** A token for the connected account: silently if it still allows Unspent, else its consent screen. */
     suspend fun authorize(): DriveAuth = authorize(pickAccount = false)
 
     private suspend fun authorize(pickAccount: Boolean): DriveAuth {
@@ -117,7 +117,7 @@ class DriveBackup(
     fun tokenFrom(data: Intent?): String? =
         runCatching { client.getAuthorizationResultFromIntent(data) }.getOrNull()?.takeIf { it.allowsDrive() }?.accessToken
 
-    /** Google's screen ended with a token but Google Drive unticked: Burrow can see the email but not keep backups. */
+    /** Google's screen ended with a token but Google Drive unticked: Unspent can see the email but not keep backups. */
     fun driveRefused(data: Intent?): Boolean =
         runCatching { client.getAuthorizationResultFromIntent(data) }.getOrNull()?.let { it.accessToken != null && !it.allowsDrive() } == true
 
@@ -181,13 +181,13 @@ class DriveBackup(
         withDrive(token) { t -> request("GET", "$API/files/$id?alt=media", t) }
     }
 
-    /** Deletes every Burrow backup in the connected account's Drive. */
+    /** Deletes every Unspent backup in the connected account's Drive. */
     suspend fun deleteAll(token: String): DriveResult = oneAtATime.withLock {
         withDrive(token) { t -> listFiles(t).forEach { request("DELETE", "$API/files/${it.id}", t) } }.first
             .also { if (it == DriveResult.DONE) settings.setDriveBackupsDeleted() }
     }
 
-    /** Stops backing up: the schedule is cancelled and Burrow's access removed. The backups stay in Drive. */
+    /** Stops backing up: the schedule is cancelled and Unspent's access removed. The backups stay in Drive. */
     suspend fun disconnect() {
         val account = settings.settings.first().driveAccount
         settings.setDriveAccount(null)
@@ -251,7 +251,7 @@ class DriveBackup(
         DriveResult.FAILED to null
     }
 
-    /** Burrow's backups in the app folder, newest first. */
+    /** Unspent's backups in the app folder, newest first. */
     private fun listFiles(token: String): List<DriveBackupInfo> {
         val q = URLEncoder.encode("name contains '$FILE_PREFIX' and trashed = false", "UTF-8")
         val fields = URLEncoder.encode("files(id,createdTime,size,appProperties)", "UTF-8")
@@ -273,7 +273,7 @@ class DriveBackup(
 
     private fun create(token: String, body: ByteArray, txns: Int) {
         val metadata = buildJsonObject {
-            put("name", "$FILE_PREFIX${Instant.now().truncatedTo(ChronoUnit.SECONDS)}.burrow")
+            put("name", "$FILE_PREFIX${Instant.now().truncatedTo(ChronoUnit.SECONDS)}.unspent")
             put("mimeType", "application/octet-stream")
             putJsonArray("parents") { add(JsonPrimitive("appDataFolder")) }
             putJsonObject("appProperties") {
@@ -281,7 +281,7 @@ class DriveBackup(
                 put(PROP_TXNS, txns.toString())
             }
         }.toString()
-        val boundary = "burrow-${System.nanoTime()}"
+        val boundary = "unspent-${System.nanoTime()}"
         val multipart = ByteArrayOutputStream().apply {
             write("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$metadata\r\n".toByteArray())
             write("--$boundary\r\nContent-Type: application/octet-stream\r\n\r\n".toByteArray())
@@ -345,18 +345,18 @@ class DriveBackup(
     private class DriveHttpException(val code: Int, val body: String) : IOException("Drive answered $code")
 
     companion object {
-        /** Burrow has no WorkManager, so no other JobScheduler ids to stay clear of. */
+        /** Unspent has no WorkManager, so no other JobScheduler ids to stay clear of. */
         const val JOB_ID = 3101
         /** Backups kept in Drive; older ones are deleted after each upload. */
         const val KEEP = 10
-        private const val TAG = "BurrowDrive"
+        private const val TAG = "UnspentDrive"
         private const val SCOPE_APPDATA = "https://www.googleapis.com/auth/drive.appdata"
         private const val SCOPE_EMAIL = "email"
         private const val ACCOUNT_TYPE = "com.google"
         private const val API = "https://www.googleapis.com/drive/v3"
         private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
         private const val USERINFO = "https://www.googleapis.com/oauth2/v3/userinfo"
-        private const val FILE_PREFIX = "burrow-backup-"
+        private const val FILE_PREFIX = "unspent-backup-"
         private const val PROP_DEVICE = "device"
         private const val PROP_TXNS = "txns"
         private const val TIMEOUT_MS = 20_000L

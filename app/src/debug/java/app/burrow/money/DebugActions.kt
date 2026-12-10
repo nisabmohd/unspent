@@ -29,7 +29,7 @@ import java.time.temporal.TemporalAdjusters
  */
 class DebugActions : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = (context.applicationContext as BurrowApp).container
+        val app = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         app.appScope.launch {
             try {

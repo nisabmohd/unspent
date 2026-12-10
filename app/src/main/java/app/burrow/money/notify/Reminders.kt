@@ -6,7 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import app.burrow.money.AppContainer
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.R
 import app.burrow.money.data.AccountEntity
 import app.burrow.money.data.AccountType
@@ -155,7 +155,7 @@ private val RESCHEDULE_ACTIONS = setOf(
 )
 
 private fun BroadcastReceiver.runInBackground(context: Context, work: suspend AppContainer.() -> Unit) {
-    val container = (context.applicationContext as BurrowApp).container
+    val container = (context.applicationContext as UnspentApp).container
     val pending = goAsync()
     container.appScope.launch {
         try {

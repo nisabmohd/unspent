@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import app.burrow.money.R
 import app.burrow.money.capture.CaptureAccess
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.IntroCard
@@ -53,7 +53,7 @@ import app.burrow.money.ui.components.MarkStyle
 import app.burrow.money.ui.components.MessageText
 import app.burrow.money.ui.components.ScreenTopBar
 import app.burrow.money.ui.pickers.CategoryCircle
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -91,15 +91,15 @@ fun CaptureIntroScreen(onClose: () -> Unit, onAllowed: (sms: Boolean) -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(Space.introGap))
-                Text(stringResource(TITLES[s]), style = BurrowType.intro, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                Text(stringResource(TITLES[s]), style = UnspentType.intro, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(Space.block))
-                Text(stringResource(LINES[s]), style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.sheet))
+                Text(stringResource(LINES[s]), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.sheet))
             }
         }
         Row(Modifier.fillMaxWidth().padding(Space.screen), horizontalArrangement = Arrangement.spacedBy(Space.inline)) {
-            BurrowButton(stringResource(R.string.not_now), onClose, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-            if (step < STEPS - 1) BurrowButton(stringResource(R.string.next), { step++ }, Modifier.weight(1f), height = Size.buttonBottom)
-            else BurrowButton(stringResource(R.string.allow), { ask.launch(CaptureAccess.permissionsToAsk()) }, Modifier.weight(1f), height = Size.buttonBottom)
+            UnspentButton(stringResource(R.string.not_now), onClose, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+            if (step < STEPS - 1) UnspentButton(stringResource(R.string.next), { step++ }, Modifier.weight(1f), height = Size.buttonBottom)
+            else UnspentButton(stringResource(R.string.allow), { ask.launch(CaptureAccess.permissionsToAsk()) }, Modifier.weight(1f), height = Size.buttonBottom)
         }
     }
 }
@@ -115,7 +115,7 @@ private fun SmsCard(marks: List<Mark>) {
     IntroCard(Modifier.fillMaxWidth(), tilt = -1.5f) {
         IconCircle(painterResource(R.drawable.ic_sms_duotone))
         Column {
-            Text(stringResource(R.string.intro_sms_from), style = BurrowType.label, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.intro_sms_from), style = UnspentType.label, color = c.onSurfaceVariant)
             MessageText(SAMPLE_SMS, marks)
         }
     }
@@ -130,8 +130,8 @@ private fun PanelRecords() {
     IntroCard(Modifier.fillMaxWidth(), tilt = 1f) {
         CategoryCircle("restaurant", 28f)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.intro_saved_title, money.plain(240_00)), style = BurrowType.titleSmall, color = c.onSurface)
-            Text(stringResource(R.string.intro_saved_line), style = BurrowType.body, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.intro_saved_title, money.plain(240_00)), style = UnspentType.titleSmall, color = c.onSurface)
+            Text(stringResource(R.string.intro_saved_line), style = UnspentType.body, color = c.onSurfaceVariant)
         }
         IconCircle(painterResource(R.drawable.ic_check_regular), container = c.primary, content = c.onPrimary)
     }
@@ -153,7 +153,7 @@ private fun SmallIntroCard(icon: Int, text: Int, modifier: Modifier, tilt: Float
     val c = MaterialTheme.colorScheme
     IntroTile(modifier, tilt) {
         Icon(painterResource(icon), null, tint = c.primary, modifier = Modifier.size(Size.icon))
-        Text(stringResource(text), style = BurrowType.titleSmall, color = c.onSurface)
+        Text(stringResource(text), style = UnspentType.titleSmall, color = c.onSurface)
     }
 }
 
@@ -167,7 +167,7 @@ private fun PanelAllow() {
     rows.forEach { (icon, text) ->
         IntroCard(Modifier.fillMaxWidth()) {
             IconCircle(painterResource(icon), content = c.primary)
-            Text(stringResource(text), style = BurrowType.titleSmall, color = c.onSurface)
+            Text(stringResource(text), style = UnspentType.titleSmall, color = c.onSurface)
         }
     }
 }

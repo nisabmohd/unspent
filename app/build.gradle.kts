@@ -22,7 +22,7 @@ android {
         versionName = "0.4.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // About screen links. They open in the browser.
-        buildConfigField("String", "REPO_URL", "\"https://github.com/nisabmohd/burrow\"")
+        buildConfigField("String", "REPO_URL", "\"https://github.com/nisabmohd/unspent\"")
         buildConfigField("String", "CONTACT_EMAIL", "\"hello.midapps@gmail.com\"")
         buildConfigField("String", "PLAY_STORE_URL", "\"https://play.google.com/store/apps/details?id=app.burrow.money\"")
     }
@@ -80,14 +80,14 @@ android {
 
     signingConfigs {
         // CI sets the env vars; locally the gitignored keystore/keystore.properties. Otherwise debug key.
-        val keystore = System.getenv("BURROW_KEYSTORE_PATH")
+        val keystore = System.getenv("UNSPENT_KEYSTORE_PATH")
         val local = rootProject.file("keystore/keystore.properties")
         if (keystore != null) {
             create("release") {
                 storeFile = file(keystore)
-                storePassword = System.getenv("BURROW_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("BURROW_KEY_ALIAS")
-                keyPassword = System.getenv("BURROW_KEY_PASSWORD")
+                storePassword = System.getenv("UNSPENT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("UNSPENT_KEY_ALIAS")
+                keyPassword = System.getenv("UNSPENT_KEY_PASSWORD")
             }
         } else if (local.exists()) {
             val props = Properties().apply { local.inputStream().use { load(it) } }

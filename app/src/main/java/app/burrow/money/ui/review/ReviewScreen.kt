@@ -44,8 +44,8 @@ import app.burrow.money.data.CaptureEntity
 import app.burrow.money.data.tidyPayee
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.AmountTrailing
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.Chip
@@ -72,7 +72,7 @@ import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.rememberDateText
 import app.burrow.money.ui.teach.MissedViewModel
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -85,7 +85,7 @@ enum class ReviewTab { TO_REVIEW, NOT_UNDERSTOOD }
  * Review (44, 243, 241, 242, 116, 244, 117, 170; final 12 Nov, the design's CheckCards): one screen, `PillTabs`
  * To review · N | Not understood · N (no count at 0). Both tabs are a list of [CheckCard]s, each approved right there.
  * To review: the payment, its SMS, category chips (the guess picked; a new payee "?" with none) · Ignore · Edit · Save,
- * and the tonal "Save 2 ready" / "Save all 3". Not understood: what Burrow read · "Is this right?" (or out / in chips)
+ * and the tonal "Save 2 ready" / "Save all 3". Not understood: what Unspent read · "Is this right?" (or out / in chips)
  * · Ignore · Edit (Fix it) · Yes, save.
  */
 @Composable
@@ -151,7 +151,7 @@ fun ReviewScreen(
             // The tonal "Save 2 ready" while some wait for a category; "Save all 3" once none do (44, 242).
             val ready = items.count { it.sure }
             val unsure = items.size - ready
-            BurrowButton(
+            UnspentButton(
                 when {
                     unsure > 0 && ready == 0 -> stringResource(R.string.pick_categories_first)
                     unsure > 0 -> pluralStringResource(R.plurals.save_n_ready, ready, ready)
@@ -196,8 +196,8 @@ private fun ToReviewTab(
             line = stringResource(R.string.all_caught_up_line),
             // The one next step (170, user 13 Nov): the messages it missed when there are some, else back to Today.
             button = {
-                if (missed > 0) BurrowButton(pluralStringResource(R.plurals.teach_n_missed, missed, missed), onMissed, kind = ButtonKind.TONAL)
-                else BurrowButton(stringResource(R.string.back_to_today), onBack, kind = ButtonKind.TONAL)
+                if (missed > 0) UnspentButton(pluralStringResource(R.plurals.teach_n_missed, missed, missed), onMissed, kind = ButtonKind.TONAL)
+                else UnspentButton(stringResource(R.string.back_to_today), onBack, kind = ButtonKind.TONAL)
             },
         )
         return
@@ -251,8 +251,8 @@ private fun ToReviewTab(
 }
 
 /**
- * Not understood (116, 244): each message as a CheckCard with what Burrow read in it: the type's circle, who and
- * where from, the signed amount, the SMS with those parts marked, then "Burrow read it as expense. Is this right?" (or
+ * Not understood (116, 244): each message as a CheckCard with what Unspent read in it: the type's circle, who and
+ * where from, the signed amount, the SMS with those parts marked, then "Unspent read it as expense. Is this right?" (or
  * "Did money go out or in?" with type chips; Yes, save waits) · Ignore · Edit (Fix it) · Yes, save. Empty (117): Nothing to check.
  */
 @Composable
@@ -270,7 +270,7 @@ private fun NotUnderstoodTab(
             shape = { Ghost(painterResource(R.drawable.ic_check_regular)) },
             title = stringResource(R.string.nothing_to_check),
             line = stringResource(R.string.nothing_to_check_line),
-            button = { BurrowButton(stringResource(R.string.done), onBack, kind = ButtonKind.TONAL) },
+            button = { UnspentButton(stringResource(R.string.done), onBack, kind = ButtonKind.TONAL) },
         )
         return
     }
@@ -316,7 +316,7 @@ private fun NotUnderstoodTab(
 @Composable
 private fun Hint(text: String) {
     Text(
-        text, style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        text, style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Space.headingInset),
     )
 }

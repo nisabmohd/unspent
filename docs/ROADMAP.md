@@ -11,7 +11,7 @@ plan as tick boxes.
 `fossDebug`. Run `RuleEngineTest`. Check the merged manifest has no INTERNET. First commit, push to GitHub.
 
 ## Week 1 — the bones: money in and out
-- **Day 1. Theme + shell.** `BurrowTheme` from DataStore settings, edge-to-edge, bottom nav (5 tabs,
+- **Day 1. Theme + shell.** `UnspentTheme` from DataStore settings, edge-to-edge, bottom nav (5 tabs,
   fade through), empty tab screens, top bars. Check fonts, colours, dark mode against 04/11/22/36/53.
 - **Day 2. Data layer.** Room DAOs (accounts, categories, txns), repositories in `AppContainer`, default
   categories + sample data seeding, `Money.kt` formatting per locale. Unit tests for balances.

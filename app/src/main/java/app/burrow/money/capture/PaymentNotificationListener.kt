@@ -3,7 +3,7 @@ package app.burrow.money.capture
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -25,7 +25,7 @@ class PaymentNotificationListener : NotificationListenerService() {
             seen.addLast(key)
             if (seen.size > 50) seen.removeFirst()
         }
-        val container = (applicationContext as BurrowApp).container
+        val container = (applicationContext as UnspentApp).container
         container.appScope.launch {
             if (container.settings.settings.first().notificationCapture) container.onMessage("NOTIFICATION", sbn.packageName, text, sbn.postTime)
         }

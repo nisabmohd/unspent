@@ -61,11 +61,11 @@ class AutoCaptureViewModel(private val app: AppContainer, monthStartDay: Int) : 
     suspend fun firstNotUnderstood(): Long? = app.capture.notUnderstood.first().firstOrNull()?.id
 }
 
-private const val SAMPLE_SENDER = "BURROW"
+private const val SAMPLE_SENDER = "UNSPENT"
 
 /** Reads only Try it's own sample; never part of the saved rules. */
 private val SAMPLE_RULE = app.burrow.money.capture.Rule(
-    id = "sample", name = "Burrow", sender = "^$SAMPLE_SENDER$",
+    id = "sample", name = "Unspent", sender = "^$SAMPLE_SENDER$",
     pattern = "Card [Xx]*(?<account>\\d{2,}) paid (?<amount>\\d+) at (?<payee>.+?)\\.$",
 )
 

@@ -16,7 +16,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import app.burrow.money.AppContainer
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.MainActivity
 import app.burrow.money.R
 import app.burrow.money.data.FavouriteView
@@ -138,7 +138,7 @@ object HomeSurfaces {
     }
 
     /** A tap that the widget itself handles (a favourite, Mark paid): a broadcast to [widget]. */
-    private fun act(context: Context, widget: Class<out BurrowWidget>, action: String, request: Int, id: Long): PendingIntent {
+    private fun act(context: Context, widget: Class<out UnspentWidget>, action: String, request: Int, id: Long): PendingIntent {
         val intent = Intent(context, widget).setAction(action).putExtra(MainActivity.EXTRA_ID, id)
         return PendingIntent.getBroadcast(context, request, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
@@ -315,7 +315,7 @@ const val ACTION_SPEND_FAVOURITE = "app.burrow.money.widget.SPEND_FAVOURITE"
 const val ACTION_MARK_PAID = "app.burrow.money.widget.MARK_PAID"
 
 /** Every widget redraws the same way: read the numbers off the main thread, then draw. */
-abstract class BurrowWidget : AppWidgetProvider() {
+abstract class UnspentWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = work(context) { HomeSurfaces.refresh(it) }
 
     /** Resized: Add expense shows as many favourites as now fit. */
@@ -332,7 +332,7 @@ abstract class BurrowWidget : AppWidgetProvider() {
     }
 
     private fun work(context: Context, block: suspend (AppContainer) -> Unit) {
-        val app = (context.applicationContext as BurrowApp).container
+        val app = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         app.appScope.launch {
             try { block(app) } finally { pending.finish() }
@@ -341,10 +341,10 @@ abstract class BurrowWidget : AppWidgetProvider() {
 }
 
 /** 4×2 "Safe to spend today" with the + button. */
-class SafeToSpendWidget : BurrowWidget()
+class SafeToSpendWidget : UnspentWidget()
 
 /** 2×2 "Add expense", with the first two favourites (one tap saves). */
-class AddExpenseWidget : BurrowWidget()
+class AddExpenseWidget : UnspentWidget()
 
 /** 2×2 next bill, with ✓ Mark paid. */
-class NextBillWidget : BurrowWidget()
+class NextBillWidget : UnspentWidget()

@@ -71,12 +71,12 @@ fun IntroTile(modifier: Modifier = Modifier, tilt: Float = 0f, content: @Composa
     )
 }
 
-/** The Burrow mark on a rounded square (Welcome, About). */
+/** The Unspent mark on a rounded square (Welcome, About). */
 @Composable
-fun BurrowLogo(size: Dp, modifier: Modifier = Modifier) {
+fun UnspentLogo(size: Dp, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     Box(modifier.size(size).clip(app.burrow.money.ui.theme.Shapes.logo(size)).background(c.primary), contentAlignment = Alignment.Center) {
-        // The mark takes the launcher icon's share of the tile (44 of 72 dp; tools/burrow_mark.py): 0.733 × 20/24.
+        // The mark takes the launcher icon's share of the tile (44 of 72 dp; tools/unspent_mark.py): 0.733 × 20/24.
         Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.733f))
     }
 }

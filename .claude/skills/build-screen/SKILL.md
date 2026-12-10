@@ -1,6 +1,6 @@
 ---
 name: build-screen
-description: Build one Burrow screen from its design PNG so it matches exactly. Use when implementing or redoing any screen listed in docs/SCREENS.md.
+description: Build one Unspent screen from its design PNG so it matches exactly. Use when implementing or redoing any screen listed in docs/SCREENS.md.
 ---
 
 # Build a screen from its PNG

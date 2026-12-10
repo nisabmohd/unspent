@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import device as d  # noqa: E402
 import smoke as s  # noqa: E402
 
-PASSWORD = "burrow123"
+PASSWORD = "unspent123"
 
 
 def labels():
@@ -124,7 +124,7 @@ def check_backup():
     time.sleep(4)
     assert in_activity("777"), "restore didn't bring the expense back"
     # A new phone: wiped app, Welcome › Restore a backup, wrong password first.
-    name = next(l for l in d.shell("ls /sdcard/Documents").split() if l.endswith(".burrow"))
+    name = next(l for l in d.shell("ls /sdcard/Documents").split() if l.endswith(".unspent"))
     wipe_and_onboard()
     d.tap("Restore a backup")
     s.pick_file(name)
@@ -147,8 +147,8 @@ def check_csv():
     d.tap("Food & drinks")
     d.tap("Save")
     time.sleep(3)
-    # Earlier runs' exports would make the picker save as "burrow-… (1).csv".
-    d.shell("rm -f /sdcard/Documents/burrow-2*.csv /sdcard/Download/burrow-2*.csv")
+    # Earlier runs' exports would make the picker save as "unspent-… (1).csv".
+    d.shell("rm -f /sdcard/Documents/unspent-2*.csv /sdcard/Download/unspent-2*.csv")
     s.open_more_row("Import or export")
     d.scroll_to("Export")
     d.tap("Export")
@@ -156,7 +156,7 @@ def check_csv():
     d.tap("SAVE")
     time.sleep(3)
     # The picker opens in whichever folder was used last.
-    path = d.shell("ls -t /sdcard/Documents/burrow-2*.csv /sdcard/Download/burrow-2*.csv 2>/dev/null").split("\n")[0].strip()
+    path = d.shell("ls -t /sdcard/Documents/unspent-2*.csv /sdcard/Download/unspent-2*.csv 2>/dev/null").split("\n")[0].strip()
     assert path, "no file saved"
     name = path.rsplit("/", 1)[1]
     exported = d.shell(f"cat '{path}'")
@@ -249,14 +249,14 @@ def check_words():
 def check_restricted():
     # Package installer from the Files app: the same "local file" install a downloaded APK gets.
     apk = s.APK
-    d.adb("push", apk, "/sdcard/Download/burrow.apk")
+    d.adb("push", apk, "/sdcard/Download/unspent.apk")
     d.shell(f"pm uninstall {d.PACKAGE}")
     # Open it in Files like a person would: an intent from adb can't hand the installer the file.
     d.shell("am start -a android.intent.action.VIEW -t vnd.android.document/root "
             "-d content://com.android.externalstorage.documents/root/primary")
-    if not d.exists("burrow.apk", timeout=4):  # Files may reopen in Download already
+    if not d.exists("unspent.apk", timeout=4):  # Files may reopen in Download already
         d.tap("Download", timeout=6)
-    d.tap("burrow.apk", timeout=6)
+    d.tap("unspent.apk", timeout=6)
     for label in ("Settings", "SETTINGS"):  # first time: allow Files to install apps
         if d.exists(label, timeout=2):
             d.tap(label)
@@ -272,7 +272,7 @@ def check_restricted():
     s.finish_welcome()
     s.open_more_row("Auto-capture")
     # Bank SMS's switch: Android refuses SMS to an app installed from a file ("App was denied access
-    # to SMS"), and Burrow then shows its note.
+    # to SMS"), and Unspent then shows its note.
     switch = [n for n in d.dump() if n.checkable][0]
     s.tap_node(switch)
     assert d.exists("App was denied access to SMS", timeout=5), f"Android didn't restrict SMS: {labels()}"
@@ -324,11 +324,11 @@ def check_perf():
         k = rnd.randrange(len(payees))
         at = start + timedelta(minutes=rnd.randrange(730 * 24 * 60))
         lines.append(f"{at:%Y-%m-%d %H:%M},EXPENSE,{payees[k]},{rnd.randrange(20, 3000)}.00,INR,{cats[k]},HDFC Savings,")
-    s.push_file("burrow-20k.csv", "\n".join(lines) + "\n")
+    s.push_file("unspent-20k.csv", "\n".join(lines) + "\n")
     s.open_more_row("Import or export")
     d.scroll_to("Any spreadsheet (CSV)")
     d.tap("Any spreadsheet (CSV)")
-    s.pick_file("burrow-20k.csv")
+    s.pick_file("unspent-20k.csv")
     t0 = time.time()
     d.tap(f"Import {n:,} transactions", timeout=60)
     s.recover()

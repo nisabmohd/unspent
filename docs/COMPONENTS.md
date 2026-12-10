@@ -32,8 +32,8 @@ if something is missing, add a component here first.
 | Status tiles (More) | 2 equal columns (`minmax(0,1fr)`), 24 dp, icon top-left, status top-right, title, one line | screen code |
 | Category tiles | 3 columns, 56 dp circle + one-word name; dashed "New" tile | screen code |
 | `PillBarChart` | 16 dp pill bars, 104 dp tall (40 in widgets), labels, dots for empty, dashed average; one tap area over the chart picks the bar, TalkBack gets a summary and an action per bar | Charts.kt |
-| `BurrowNavRail` | the bottom nav's tabs as a side rail on wide screens (tablets, unfolded) | Bars.kt |
-| `BurrowSnackbarHost` | where the Undo snackbar shows; the FAB moves up with it | Snackbar.kt |
+| `UnspentNavRail` | the bottom nav's tabs as a side rail on wide screens (tablets, unfolded) | Bars.kt |
+| `UnspentSnackbarHost` | where the Undo snackbar shows; the FAB moves up with it | Snackbar.kt |
 | `CappedFontScale` | caps font scaling (1.3×) for text inside fixed shapes only: nav labels, keypad digits, ring numbers | CappedFontScale.kt |
 | `ThinBar` | a thin progress bar (budget and goal rows) | Blocks.kt |
 | `ChartCard` / `AverageLegend` / `ChartHeaderLink` | card with icon + label (+ legend, or "All days" as a `ChartHeaderLink`: plain primary text, never a TextButton in the 24 dp row), the big number, one line, then the chart | ChartCard.kt |
@@ -45,11 +45,11 @@ if something is missing, add a component here first.
 | `ButtonGroup` | settings choices only (theme, text size, week start, Recent 3 / 5 / 10, Bill / Subscription, Repeat every): 2–3 options, 48 dp pills 4 dp apart; selected = primary **with a check**, check + label centred together. Labels shrink to 10 sp; when one still can't fit beside the check (a long translation, a small phone, large text) they wrap as `ChoiceChips`, never a stack of full-width pills. Never tabs | Controls.kt |
 | `PillTabs` | **tabs** (§ Pill tabs): Plan (22–24) fixed = equal widths, 44 dp; Customise (80–85) `scrolling` = own widths, 40 dp, open tab scrolled into view. Fixed labels shrink to 10 sp on one line; only a label that can't fit even then takes two lines ("Coming / up"), the tabs growing together, a word never split. 8 dp apart, selected primary / onPrimary, others `surfaceContainerHigh` / onSurfaceVariant, label centred, no check | Controls.kt |
 | `Chip` / `ChipWrap` / `ChoiceChips` | 36 dp pills; `ChoiceChips` = pick one (Filter › Type, a `ButtonGroup` that can't fit); selected `secondaryContainer` + check, else outline; optional icon ("More", ✕ on Teach › Type words); always sized to its label (`check = false` is for `ChipRow` only: it stretches the label); `ChipWrap` wraps in sheets | Controls.kt |
-| `BurrowButton` | filled (primary), tonal (secondaryContainer), danger (errorContainer), off (looks disabled, still taps), outlined (a quiet second action beside a filled one: a CheckCard's Edit); 48 dp, 56 dp at the bottom | Controls.kt |
+| `UnspentButton` | filled (primary), tonal (secondaryContainer), danger (errorContainer), off (looks disabled, still taps), outlined (a quiet second action beside a filled one: a CheckCard's Edit); 48 dp, 56 dp at the bottom | Controls.kt |
 | `AddFab` | `primaryContainer`, 56 dp, pill, icon + label; moves up over the snackbar; **icon only at large text** (150–152) | Bars.kt |
 | `TypeSheet` / `RepeatOrLendSheet` | from "New expense ▾" (111): Expense · Income · Transfer; Repeat or lend (112): Once · Repeat · Subscription · Lent · Borrowed, then How often or who, Done | ui/add/ExtrasSheets.kt |
 | `ComingRow` + `comingUp()` | Plan › Coming up (22): bills and future-dated payments in one list grouped Overdue · This week · This month · Later; circle · name · ↻/📅 "in 5 days · ICICI" · amount over date; swipe right Paid / Add now (green), left Skip (grey) / Delete (red) (on `SwipeRow`) | ui/plan/PlanScreen.kt, ComingUp.kt |
-| `BurrowSheet` + `SheetHeader` / `SheetBody` / `SheetFooter` | every bottom sheet; title + one line + close button; body scrolls; footer buttons pinned | BurrowSheet.kt |
+| `UnspentSheet` + `SheetHeader` / `SheetBody` / `SheetFooter` | every bottom sheet; title + one line + close button; body scrolls; footer buttons pinned | UnspentSheet.kt |
 | Pickers | `CategorySheet` (both kinds: Expense group then Income group; **New category** last, from `LocalNewCategory`, 167), `AccountSheet`, `DateSheet`, `TextSheet`: shared by every form | ui/pickers/Pickers.kt |
 | `CheckCard` | Review (44, 116; final 12 Nov kit): the one card with buttons (DESIGN rule 4's exception). `surfaceContainerLow`, 24 dp: 40 dp lead circle · title (`bodyLarge`) / line (`body`, muted) · amount (`titleSmall`) · ✕ (`TonalIconButton`, Ignore); the whole SMS with its bank's name (`MessageBox` inCard: page colour, 16 dp corner; the one message text); optional question (`body`, muted); chips that wrap (New expense's `FormChip`s, or `Chip`s with ✓ for a type); two equal buttons: Edit (outlined, pencil) · Save / Yes, save (tonal, ✓, off until it can), 40 dp | ui/components/CheckCard.kt |
 | `LabeledField` | a form field with its label above (New bill, New goal, New account) | Fields.kt |
@@ -66,9 +66,9 @@ if something is missing, add a component here first.
 | `EmptyState` + `Ghost` / `Cookie` | every empty list or no-results state: `Ghost` (two tilted ghost rows, § Empty state), title, one line, one tonal button. Status screens (deleted, import failed) keep the 128 dp `Cookie`; To review and Not understood use the `Ghost` too | Blocks.kt |
 | `UndoSnackbar` (`LocalSnackbar`) | after every change, ~4 s, Undo runs in the app scope; above the nav bar | Snackbar.kt |
 | `ConfirmDialog` | delete and replace data only (a wrong password shows inside the password sheet, 144) | Dialogs.kt |
-| `BurrowSwitch` | Material 3 switch, primary track, toggle haptic | Controls.kt |
+| `UnspentSwitch` | Material 3 switch, primary track, toggle haptic | Controls.kt |
 | `Chevron` | trailing arrow of a row that opens a screen; mirrors in RTL (back/forward/chevron/backspace drawables are `autoMirrored`) | Controls.kt |
-| `BurrowNavBar` | 5 items, 80 dp on `surfaceContainerLow`, selected icon fill + `secondaryContainer` pill; labels shrink to 10 sp, capped at 1.3×; **at large text only the selected tab shows its label** (150–152) | Bars.kt |
+| `UnspentNavBar` | 5 items, 80 dp on `surfaceContainerLow`, selected icon fill + `secondaryContainer` pill; labels shrink to 10 sp, capped at 1.3×; **at large text only the selected tab shows its label** (150–152) | Bars.kt |
 | `FormChip` / `FormChipRow` | New expense's one chip (17): 36 dp pill in a 48 dp target; outlined (a choice), selected (`secondaryContainer`), tonal (an extra: Note · Time · Receipt · Repeat or lend), filled (a favourite: `surfaceContainerHigh`, amount first in bold, then the name, no icon); optional 24 dp category circle and a quieter trailing amount (favourites "Chai ₹20"); the row scrolls sideways | PayeeField.kt |
 | `PayeeField` | Paid to: 56 dp pill, storefront or the category circle, 2 dp primary ring while typing, ✕ clears; payee matches show as `FormChip`s under it | PayeeField.kt |
 | `ChoiceTiles` (`Choice`) | pick one: equal tiles (`columns` per row; a line shows big as the value, "₹1,240"), or full-width rows when options have icons; selected = `primaryContainer` + `CheckBadge`; tiles in a row share one height | Customise.kt |
@@ -82,7 +82,7 @@ if something is missing, add a component here first.
 | `StatusTile` | More's four tiles: icon circle (category hue), status top-right, title, one line; "on" tiles tinted `secondaryContainer` | Blocks.kt |
 | `SwipeRow` (`SwipeAction`, `SwipeTone`) | a row with a swipe each way (Coming up; Activity when set in Customise › Transactions). Like Sprout: the action's colour, icon and label show from the first pixel of the drag (icon + label going right, label + icon going left). Tones: SUCCESS green (Mark paid, Add now), PRIMARY (Edit, Duplicate), NEUTRAL grey (Skip), DESTRUCTIVE red (Delete). Past `Space.swipeTrigger` (96 dp) it arms with one threshold haptic; let go there and it runs, let go sooner (even a flick) and it springs back; TalkBack gets the same as custom actions | SwipeRow.kt |
 | `StepDots` / `IntroPanel` / `IntroCard` / `IntroTile` | Welcome and Auto-capture intro: step dots (current = 24 dp pill), the rose panel, tilted white cards | Intro.kt |
-| `BurrowLogo` | the Burrow mark on a primary rounded square (Welcome 40 dp, About 112 dp) | Intro.kt |
+| `UnspentLogo` | the Unspent mark on a primary rounded square (Welcome 40 dp, About 112 dp) | Intro.kt |
 | `PinScreen` | lock in a cookie, title, four dots, 3 × 4 pad of 72 dp round keys (fingerprint, 0, ⌫) | ui/more/LockScreens.kt |
 
 ## Haptics (`Haptics.kt`)
@@ -110,7 +110,7 @@ Large text: fixed labels shrink on one line first; a label that can't fit at 10 
 24 dp ring (outline) → filled primary with a 14 dp ✓. Used by every pick-one list, sheet or screen, and by Teach rows (C1).
 
 ## Update sheet
-BurrowSheet: title, "Version x · you have y", What's new block (surfaceContainerLow, 24 dp, primary 6 dp dots), state line (wavy
+UnspentSheet: title, "Version x · you have y", What's new block (surfaceContainerLow, 24 dp, primary 6 dp dots), state line (wavy
 progress / hint / error), footer Later (tonal) + main (filled). States 128–132; About's row states 124–127.
 
 ## Value sheet (one pattern for every number, user 2026-10-24)
@@ -133,7 +133,7 @@ Week start day, 8 dp above and below. Circle `Size.weekdayCircle` (44 dp; smalle
 share of the width and 48 dp tall; TalkBack reads the full day name and its selected state.
 
 ## Buttons grow with the text
-`BurrowButton` is 48 dp (56 dp at the bottom) **at least**: at large text the label scales and the pill grows; never cap it.
+`UnspentButton` is 48 dp (56 dp at the bottom) **at least**: at large text the label scales and the pill grows; never cap it.
 
 ## Swatch grid (`SwatchGrid.kt`)
 `SwatchGrid` lays round choices in six equal columns, rows filled from the start (12 colours = two

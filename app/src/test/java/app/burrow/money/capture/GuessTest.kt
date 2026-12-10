@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Check a message (52, final 12 Nov): Burrow reads a message no rule could, before the user taps anything.
+ * Check a message (52, final 12 Nov): Unspent reads a message no rule could, before the user taps anything.
  * Its guesses must be right on the shapes banks send, and Fix it rings the words a part could be (239).
  */
 class GuessTest {

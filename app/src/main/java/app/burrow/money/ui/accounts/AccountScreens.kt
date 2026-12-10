@@ -37,9 +37,9 @@ import app.burrow.money.data.CardEntity
 import androidx.compose.ui.focus.focusRequester
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.AmountTrailing
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.ChipWrap
@@ -94,7 +94,7 @@ private fun AddAccountSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
         Triple(AccountType.LOAN, R.string.account_loan, R.string.add_loan_line) to R.drawable.ic_real_estate_agent_duotone,
         Triple(AccountType.SAVINGS, R.string.account_savings, R.string.add_savings_line) to R.drawable.ic_savings_duotone,
     )
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.add_account), onDismiss)
         SheetBody {
             ListGroup {
@@ -127,7 +127,7 @@ fun CardSheet(
     var digits by rememberSaveable { mutableStateOf(start?.number.orEmpty()) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val ok = name.isNotBlank() && digits.length == 4
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss, line)
         SheetBody {
             LabeledField(stringResource(R.string.card_name)) {
@@ -145,7 +145,7 @@ fun CardSheet(
             }
         }
         app.burrow.money.ui.components.SheetFooter {
-            BurrowButton(
+            UnspentButton(
                 confirm, { if (ok) onSave(name.trim(), digits) }, Modifier.fillMaxWidth(),
                 kind = if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )
@@ -286,7 +286,7 @@ fun AccountScreen(vm: AccountViewModel, onBack: () -> Unit, onEdit: (Long) -> Un
                     },
                 ),
                 lead = { IconCircle(painterResource(R.drawable.ic_scales_duotone)) },
-                trailing = { BurrowSwitch(a.includeInNetWorth, vm::setInNetWorth) },
+                trailing = { UnspentSwitch(a.includeInNetWorth, vm::setInNetWorth) },
             )
         }
         when {
@@ -313,7 +313,7 @@ fun AccountScreen(vm: AccountViewModel, onBack: () -> Unit, onEdit: (Long) -> Un
                         lead = { IconCircle(painterResource(R.drawable.ic_account_balance_wallet_duotone)) },
                     )
                 }
-                BurrowButton(
+                UnspentButton(
                     stringResource(R.string.pay_bill), { sheet = AccountSheet.PAY },
                     Modifier.fillMaxWidth().padding(top = Space.block), icon = painterResource(R.drawable.ic_payments_regular),
                 )
@@ -352,7 +352,7 @@ fun AccountScreen(vm: AccountViewModel, onBack: () -> Unit, onEdit: (Long) -> Un
                     )
                 }
                 // Pay EMI (58, 142): the card page's Pay bill, for a loan.
-                if (loan.emi > 0) BurrowButton(
+                if (loan.emi > 0) UnspentButton(
                     stringResource(R.string.pay_emi), { sheet = AccountSheet.PAY_EMI },
                     Modifier.fillMaxWidth().padding(top = Space.block), icon = painterResource(R.drawable.ic_payments_regular),
                 )
@@ -622,7 +622,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 else -> stringResource(R.string.new_account)
             },
         ) {
-            BurrowButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (vm.canSave(f)) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (vm.canSave(f)) ButtonKind.FILLED else ButtonKind.OFF)
         }
         // A card's statement and due days, and its limit (own, or another card's).
         val cardDays: @Composable () -> Unit = {
@@ -658,9 +658,9 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     Spacer(Modifier.height(Space.block))
                     Text(
                         listOfNotNull(f.name.ifBlank { stringResource(R.string.new_account) }, f.number.takeIf { it.isNotBlank() }?.let { "••$it" }).joinToString(" "),
-                        style = app.burrow.money.ui.theme.BurrowType.titleSmall, color = c.onSurface,
+                        style = app.burrow.money.ui.theme.UnspentType.titleSmall, color = c.onSurface,
                     )
-                    Text(if (savings) savingsModeLabel(f.savingsMode) else typeLabels.getValue(f.type), style = app.burrow.money.ui.theme.BurrowType.body, color = c.onSurfaceVariant)
+                    Text(if (savings) savingsModeLabel(f.savingsMode) else typeLabels.getValue(f.type), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant)
                 }
             }
             val colourAndIcon: @Composable () -> Unit = {
@@ -716,7 +716,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 }
                 if (sameBill) {
                     Text(
-                        stringResource(R.string.same_bill_note, joins!!.name), style = app.burrow.money.ui.theme.BurrowType.body, color = c.onSurfaceVariant,
+                        stringResource(R.string.same_bill_note, joins!!.name), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Space.headingInset),
                     )
                     return@BlockColumn
@@ -843,7 +843,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         },
                     ),
                     lead = { IconCircle(painterResource(if (savings) R.drawable.ic_scales_duotone else R.drawable.ic_account_balance_duotone)) },
-                    trailing = { app.burrow.money.ui.components.BurrowSwitch(f.countsInNetWorth, { on -> vm.edit { it.copy(inNetWorth = on) } }) },
+                    trailing = { app.burrow.money.ui.components.UnspentSwitch(f.countsInNetWorth, { on -> vm.edit { it.copy(inNetWorth = on) } }) },
                 )
                 if (rows == 2) {
                     // The account page's Fix balance row (user, 10 Dec): the same row, sheet and Undo.
@@ -857,7 +857,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 // Money still in it: say what happens first (user, 2026-11-12); an empty one goes with Undo.
                 val held by vm.balance.collectAsStateWithLifecycle()
                 var confirmArchive by remember { mutableStateOf(false) }
-                BurrowButton(
+                UnspentButton(
                     stringResource(R.string.archive_account), { if (held != 0L) confirmArchive = true else vm.archive(onArchived) },
                     Modifier.fillMaxWidth(), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular),
                 )
@@ -869,7 +869,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     onConfirm = { confirmArchive = false; vm.archive(onArchived) }, onDismiss = { confirmArchive = false },
                 )
             }
-            if (f.tried && !vm.canSave(f)) Text(stringResource(R.string.account_cant_save), style = app.burrow.money.ui.theme.BurrowType.body, color = c.error)
+            if (f.tried && !vm.canSave(f)) Text(stringResource(R.string.account_cant_save), style = app.burrow.money.ui.theme.UnspentType.body, color = c.error)
         }
     }
     when (sheet) {
@@ -890,7 +890,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 result = { d -> stringResource(R.string.every_month_on, dates.ordinal(d)) },
             )
         }
-        FormSheet.LIMIT -> BurrowSheet({ sheet = null }) {
+        FormSheet.LIMIT -> UnspentSheet({ sheet = null }) {
             SheetHeader(stringResource(R.string.credit_limit), { sheet = null }, stringResource(R.string.shared_limit_line))
             SheetBody {
                 ListGroup {
@@ -971,7 +971,7 @@ private fun BankSheet(banks: List<String>, accountNames: List<String>, selected:
     }
     val mine = app.burrow.money.capture.yourBanks(all, accountNames)
     val rest = all - mine.toSet()
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.bank), onDismiss, stringResource(R.string.bank_sheet_line))
         PillTextField(
             query, { query = it }, stringResource(R.string.search_banks),
@@ -993,7 +993,7 @@ private fun BankSheet(banks: List<String>, accountNames: List<String>, selected:
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_search_off_regular)) },
                     title = stringResource(R.string.no_results, q),
                     line = stringResource(R.string.bank_no_match_line),
-                    button = { BurrowButton(stringResource(R.string.use_typed, q), { onPick(q) }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.use_typed, q), { onPick(q) }, kind = ButtonKind.TONAL) },
                 )
             }
         }
@@ -1006,7 +1006,7 @@ private fun CardNameSheet(card: CardDraft, accountName: String, onDismiss: () ->
     var name by rememberSaveable { mutableStateOf(card.name) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val ok = name.isNotBlank()
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.card_name), onDismiss, stringResource(R.string.card_name_line, card.number, accountName))
         SheetBody {
             PillTextField(
@@ -1016,7 +1016,7 @@ private fun CardNameSheet(card: CardDraft, accountName: String, onDismiss: () ->
             )
         }
         app.burrow.money.ui.components.SheetFooter {
-            BurrowButton(
+            UnspentButton(
                 stringResource(R.string.save), { if (ok) onSave(name.trim()) }, Modifier.fillMaxWidth(),
                 kind = if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )

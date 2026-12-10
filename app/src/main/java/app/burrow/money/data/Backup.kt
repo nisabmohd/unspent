@@ -12,7 +12,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.room.withTransaction
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.domain.BackupCrypto
 import app.burrow.money.notify.runBillReminders
 import app.burrow.money.notify.runMonthlySummary
@@ -134,14 +134,15 @@ data class BackupData(
 @Serializable
 data class BackupBlob(val path: String, val data: String)
 
-/** A backup in the folder: "burrow-2026-10-18-1204.burrow" (date and transaction count in the name). */
+/** A backup in the folder: "unspent-2026-10-18-1204.unspent" (date and transaction count in the name); one made
+ *  before the rename to Unspent (0.5.0) is "burrow-2026-10-18-1204.burrow" and still lists and restores. */
 data class BackupFile(val uri: Uri, val name: String, val date: LocalDate?, val txns: Int?)
 
 /**
  * Encrypted backups (Day 23, docs/DATA.md § Backup): one file in a folder the user picks (Storage
  * Access Framework), by hand or on a schedule, the last 7 kept. Restore replaces everything.
  */
-class BackupManager(private val context: Context, private val db: BurrowDatabase, private val settings: SettingsRepository) {
+class BackupManager(private val context: Context, private val db: UnspentDatabase, private val settings: SettingsRepository) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     suspend fun snapshot(): BackupData = withContext(Dispatchers.IO) {
@@ -167,11 +168,11 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
         val folder = s.backupFolder?.let(Uri::parse) ?: error("no folder")
         val password = settings.sealedBackupPassword()?.let(PasswordVault::open) ?: error("no password")
         val data = snapshot()
-        val name = "burrow-${LocalDate.now()}-${data.txns.count { !it.isSample }}.burrow"
+        val name = "unspent-${LocalDate.now()}-${data.txns.count { !it.isSample }}.unspent"
         val sealed = BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray())
         val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
         // Today's backup replaces an earlier one from today.
-        list().filter { it.name.startsWith("burrow-${LocalDate.now()}") }.forEach { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.uri) } }
+        list().filter { it.date == LocalDate.now() }.forEach { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.uri) } }
         val file = DocumentsContract.createDocument(context.contentResolver, parent, "application/octet-stream", name) ?: error("can't create file")
         context.contentResolver.openOutputStream(file)?.use { it.write(sealed) } ?: error("can't write file")
         list().drop(KEEP).forEach { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.uri) } }
@@ -209,8 +210,8 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
         out.sortedByDescending { it.name }
     }
 
-    /** "Documents/Burrow" from the folder the user picked. */
-    /** The folder's name as the system shows it ("Download", "Burrow"); some document IDs are only numbers. */
+    /** "Documents/Unspent" from the folder the user picked. */
+    /** The folder's name as the system shows it ("Download", "Unspent"); some document IDs are only numbers. */
     fun folderLabel(uri: String): String = runCatching {
         val tree = uri.toUri()
         val id = DocumentsContract.getTreeDocumentId(tree)
@@ -260,7 +261,7 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
         settings.setSamplesDone()
         settings.setOnboarded()
         // Restored reminder times and switches take effect now, not at the next app start.
-        (context.applicationContext as? BurrowApp)?.container?.let { c ->
+        (context.applicationContext as? UnspentApp)?.container?.let { c ->
             runCatching { c.capture.repairShortSenders() }
             runCatching { c.runBillReminders() }
             runCatching { c.scheduleWeeklyReview() }
@@ -294,14 +295,15 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
 
     private companion object {
         const val KEEP = 7
-        val NAME = Regex("burrow-(\\d{4}-\\d{2}-\\d{2})(?:-(\\d+))?\\.burrow")
+        // "unspent-2026-10-18-1204.unspent", and "burrow-….burrow" from before the rename to Unspent (0.5.0).
+        val NAME = Regex("(?:unspent|burrow)-(\\d{4}-\\d{2}-\\d{2})(?:-(\\d+))?\\.(?:unspent|burrow)")
     }
 }
 
 /** The daily backup check. */
 class BackupAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val container = (context.applicationContext as BurrowApp).container
+        val container = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         container.appScope.launch {
             try {

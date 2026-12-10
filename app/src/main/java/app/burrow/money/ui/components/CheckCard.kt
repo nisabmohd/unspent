@@ -21,13 +21,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.burrow.money.R
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 
 /**
- * One card for every message Burrow wants you to confirm (To review 44, Not understood 116; final 12 Nov kit): the
+ * One card for every message Unspent wants you to confirm (To review 44, Not understood 116; final 12 Nov kit): the
  * lead circle, title, line, amount and ✕ (ignore); the whole SMS with its bank's name ([MessageBox] inCard: the one
  * message text); an optional question; chips that wrap (category chips as New expense, or type chips); then two
  * equal buttons, [secondary] (outlined, pencil) and [primary] (tonal, ✓, off until [primaryEnabled]).
@@ -71,18 +71,18 @@ fun CheckCard(
             // Large text: the amount goes under the name, so the name and its line keep the row (rows wrap, CLAUDE.md).
             val large = isLargeText()
             Column(Modifier.weight(1f)) {
-                Text(title, style = BurrowType.bodyLarge, color = c.onSurface, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
-                Text(line, style = BurrowType.body, color = c.onSurfaceVariant, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
-                if (large) Text(amount, style = BurrowType.titleSmall, color = c.onSurface, maxLines = 1, softWrap = false)
+                Text(title, style = UnspentType.bodyLarge, color = c.onSurface, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
+                Text(line, style = UnspentType.body, color = c.onSurfaceVariant, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
+                if (large) Text(amount, style = UnspentType.titleSmall, color = c.onSurface, maxLines = 1, softWrap = false)
             }
-            if (!large) Text(amount, style = BurrowType.titleSmall, color = c.onSurface, maxLines = 1, softWrap = false)
+            if (!large) Text(amount, style = UnspentType.titleSmall, color = c.onSurface, maxLines = 1, softWrap = false)
             TonalIconButton(painterResource(R.drawable.ic_close_regular), stringResource(R.string.ignore), onIgnore)
         }
         Spacer(Modifier.height(Space.small))
         MessageBox(messageFrom, message, marks, inCard = true)
         if (question != null) {
             Spacer(Modifier.height(Space.block))
-            Text(question, style = BurrowType.body, color = questionColor, modifier = Modifier.padding(horizontal = Space.grid))
+            Text(question, style = UnspentType.body, color = questionColor, modifier = Modifier.padding(horizontal = Space.grid))
         }
         if (chips != null) {
             Spacer(Modifier.height(if (question != null) questionToChips else toChips))
@@ -97,11 +97,11 @@ fun CheckCard(
             Spacer(Modifier.height(if (question != null) questionToButtons else toButtons))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-            BurrowButton(
+            UnspentButton(
                 secondary, onSecondary, Modifier.weight(1f), ButtonKind.OUTLINED,
                 icon = painterResource(R.drawable.ic_edit_regular), height = Size.buttonSmall,
             )
-            BurrowButton(
+            UnspentButton(
                 primary, onPrimary, Modifier.weight(1f), if (primaryEnabled) ButtonKind.TONAL else ButtonKind.OFF,
                 icon = painterResource(R.drawable.ic_check_regular), height = Size.buttonSmall,
             )

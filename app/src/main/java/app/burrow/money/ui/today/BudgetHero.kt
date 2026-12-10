@@ -25,7 +25,7 @@ import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.WavyProgress
 import app.burrow.money.ui.components.rememberCountUp
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -79,10 +79,10 @@ fun BudgetHero(hero: HeroState, modifier: Modifier = Modifier, topCard: String =
                 painterResource(when { kind == app.burrow.money.data.TopCard.BALANCE -> R.drawable.ic_account_balance_duotone; hero.over -> R.drawable.ic_error_duotone; else -> R.drawable.ic_donut_large_duotone }),
                 null, tint = fg, modifier = Modifier.size(Size.iconButton20),
             )
-            Text(label, style = BurrowType.button, color = fg, modifier = Modifier.padding(start = Space.small))
+            Text(label, style = UnspentType.button, color = fg, modifier = Modifier.padding(start = Space.small))
         }
-        Text(if (amount < 0 && kind == app.burrow.money.data.TopCard.BALANCE) money.balance(shown) else money.plain(shown), style = BurrowType.display, color = fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        Text(line, style = BurrowType.body, color = fg.copy(alpha = app.burrow.money.ui.theme.Alpha.onTintLine))
+        Text(if (amount < 0 && kind == app.burrow.money.data.TopCard.BALANCE) money.balance(shown) else money.plain(shown), style = UnspentType.display, color = fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(line, style = UnspentType.body, color = fg.copy(alpha = app.burrow.money.ui.theme.Alpha.onTintLine))
         if (hero.budget != null && kind != app.burrow.money.data.TopCard.BALANCE) WavyProgress(hero.progress, fg, Modifier.padding(top = Space.block))
     }
 }

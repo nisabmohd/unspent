@@ -23,8 +23,8 @@ import app.burrow.money.BuildConfig
 import app.burrow.money.R
 import app.burrow.money.domain.BudgetPeriod
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.ConfirmDialog
 import app.burrow.money.ui.components.IconCircle
@@ -48,7 +48,7 @@ enum class MoreDest { CAPTURE, BACKUP, LOCK, APPEARANCE, CATEGORIES, ACCOUNTS, C
 /**
  * More (53, 54): four status tiles (Auto-capture, Backup, App lock, Appearance); Money (Categories,
  * Accounts, Main currency, Month starts on); App (Language, Font and text size, Notifications,
- * Hide amounts, Export or import CSV); About (About Burrow, Delete all data). Plain lists.
+ * Hide amounts, Export or import CSV); About (About Unspent, Delete all data). Plain lists.
  */
 @Composable
 fun MoreScreen(vm: MoreViewModel, onOpen: (MoreDest) -> Unit) {
@@ -121,13 +121,13 @@ fun MoreScreen(vm: MoreViewModel, onOpen: (MoreDest) -> Unit) {
             SectionHeader(stringResource(R.string.app))
             ListGroup {
                 ListRow(stringResource(R.string.notifications), 0, 3, supporting = stringResource(R.string.notifications_line), lead = { IconCircle(painterResource(R.drawable.ic_notifications_duotone), hue = 10f) }, onClick = { onOpen(MoreDest.NOTIFICATIONS) })
-                ListRow(stringResource(R.string.hide_amounts), 1, 3, supporting = stringResource(R.string.hide_amounts_line, money.withHidden(true).plain(0)), lead = { IconCircle(painterResource(R.drawable.ic_visibility_off_duotone), hue = 318f) }, trailing = { BurrowSwitch(st.hideAmounts, vm::setHideAmounts) })
+                ListRow(stringResource(R.string.hide_amounts), 1, 3, supporting = stringResource(R.string.hide_amounts_line, money.withHidden(true).plain(0)), lead = { IconCircle(painterResource(R.drawable.ic_visibility_off_duotone), hue = 318f) }, trailing = { UnspentSwitch(st.hideAmounts, vm::setHideAmounts) })
                 ListRow(stringResource(R.string.import_export), 2, 3, supporting = stringResource(R.string.import_export_line), lead = { IconCircle(painterResource(R.drawable.ic_import_duotone), hue = 168f) }, onClick = { onOpen(MoreDest.CSV) })
             }
             SectionHeader(stringResource(R.string.about))
             ListGroup {
                 ListRow(
-                    stringResource(R.string.about_burrow), 0, 2, supporting = stringResource(R.string.about_line, BuildConfig.VERSION_NAME),
+                    stringResource(R.string.about_unspent), 0, 2, supporting = stringResource(R.string.about_line, BuildConfig.VERSION_NAME),
                     lead = { IconCircle(painterResource(R.drawable.ic_notification), container = MaterialTheme.colorScheme.primary, content = MaterialTheme.colorScheme.onPrimary) },
                     onClick = { onOpen(MoreDest.ABOUT) },
                 )

@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.burrow.money.R
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Space
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -65,7 +65,7 @@ private val DRAG_HANDLE = app.burrow.money.ui.theme.Size.handleArea
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun BurrowSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun UnspentSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val density = LocalDensity.current
     val screen = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
     val navBar = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
@@ -134,8 +134,8 @@ fun SheetHeader(title: String, onClose: () -> Unit, line: String? = null) {
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f).padding(top = Space.small)) {
-            Text(title, style = BurrowType.title, color = c.onSurface, modifier = Modifier.semantics { heading() })
-            if (line != null) Text(line, style = BurrowType.body, color = c.onSurfaceVariant)
+            Text(title, style = UnspentType.title, color = c.onSurface, modifier = Modifier.semantics { heading() })
+            if (line != null) Text(line, style = UnspentType.body, color = c.onSurfaceVariant)
         }
         TonalIconButton(painterResource(R.drawable.ic_close_regular), stringResource(R.string.close), onClose)
     }

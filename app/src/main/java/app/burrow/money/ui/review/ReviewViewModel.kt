@@ -36,8 +36,8 @@ data class ReviewItem(
     val from: String,
     val spans: Map<Part, IntRange>,
     /**
-     * Ready to save (44): Burrow knows this shop (its usual category, or the message's words), the user picked a
-     * category, or it needs none (a transfer). Otherwise it waits under Pick a category ("Burrow isn't sure").
+     * Ready to save (44): Unspent knows this shop (its usual category, or the message's words), the user picked a
+     * category, or it needs none (a transfer). Otherwise it waits under Pick a category ("Unspent isn't sure").
      */
     val sure: Boolean = true,
 ) {
@@ -108,7 +108,7 @@ class ReviewViewModel(
         }
     }
 
-    /** Ready to save: no category needed, picked by the user, or the one Burrow knows for this shop. */
+    /** Ready to save: no category needed, picked by the user, or the one Unspent knows for this shop. */
     private suspend fun isSure(c: CaptureEntity, type: String?): Boolean = when {
         type == null || c.categoryPicked -> true
         c.categoryId == null -> false
@@ -116,7 +116,7 @@ class ReviewViewModel(
         else -> capture.knownCategory(c.payee, type, c.body) == c.categoryId
     }
 
-    /** "Save 2 ready" / "Save all 3" (44, 242): every payment that is ready, never one Burrow isn't sure of. */
+    /** "Save 2 ready" / "Save all 3" (44, 242): every payment that is ready, never one Unspent isn't sure of. */
     fun saveReady(onDone: (Int, suspend () -> Unit) -> Unit) {
         viewModelScope.launch {
             // Read the list fresh (the screen's copy may lag a save a moment ago); count only what saved.

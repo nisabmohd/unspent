@@ -49,8 +49,8 @@ import app.burrow.money.ui.txn.TxnViewModel
 import app.burrow.money.ui.add.AddScreen
 import app.burrow.money.ui.add.AddViewModel
 import app.burrow.money.ui.add.savedMessage
-import app.burrow.money.ui.components.BurrowNavBar
-import app.burrow.money.ui.components.BurrowSnackbarHost
+import app.burrow.money.ui.components.UnspentNavBar
+import app.burrow.money.ui.components.UnspentSnackbarHost
 import app.burrow.money.ui.components.LocalSnackbar
 import app.burrow.money.ui.components.NavItem
 import app.burrow.money.ui.components.UndoSnackbar
@@ -171,7 +171,7 @@ private fun NavHostController.openTab(route: Any) {
  * manifest). The bottom nav shows on tabs only. The Undo snackbar sits above the nav, for every screen.
  */
 @Composable
-fun BurrowNavHost(container: AppContainer, settings: Settings, open: OpenFromNotification? = null, onOpened: () -> Unit = {}) {
+fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNotification? = null, onOpened: () -> Unit = {}) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination.tab()
@@ -247,7 +247,7 @@ fun BurrowNavHost(container: AppContainer, settings: Settings, open: OpenFromNot
             ),
         ) {
         if (rail && current != null) {
-            app.burrow.money.ui.components.BurrowNavRail(items, selected = current.ordinal, onSelect = selectTab, modifier = Modifier.fillMaxHeight())
+            app.burrow.money.ui.components.UnspentNavRail(items, selected = current.ordinal, onSelect = selectTab, modifier = Modifier.fillMaxHeight())
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -612,14 +612,14 @@ fun BurrowNavHost(container: AppContainer, settings: Settings, open: OpenFromNot
                 }
                 app.burrow.money.ui.txn.TxnActionsHost(txnActions)
                 // Above the nav bar on tabs; above the gesture bar elsewhere.
-                BurrowSnackbarHost(
+                UnspentSnackbarHost(
                     snackbar,
                     Modifier.align(Alignment.BottomCenter).padding(horizontal = Space.screen)
                         .then(if (current == null) Modifier.navigationBarsPadding() else Modifier),
                 )
             }
             if (current != null && !rail) {
-                BurrowNavBar(items, selected = current.ordinal, onSelect = selectTab)
+                UnspentNavBar(items, selected = current.ordinal, onSelect = selectTab)
             }
         }
         }

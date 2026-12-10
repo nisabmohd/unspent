@@ -13,7 +13,7 @@ enum class TextSize(val scale: Float) { SMALL(0.92f), DEFAULT(1f), LARGE(1.12f) 
 @Immutable
 data class ThemeSettings(
     val mode: ThemeMode = ThemeMode.SYSTEM,
-    /** Off by default: Burrow's own Rose look. Opt-in on Android 12+. */
+    /** Off by default: Unspent's own Rose look. Opt-in on Android 12+. */
     val dynamicColor: Boolean = false,
     val accentHue: Float = DEFAULT_ACCENT_HUE,
     val font: BodyFont = BodyFont.LEXEND,

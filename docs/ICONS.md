@@ -247,7 +247,7 @@ Solar has no rupee or pound glyph: those use banknotes.
 | `wifi_off` | wi-fi-router |
 
 `ic_shortcut_*`: layer-list, a white glyph on the rose circle (app shortcuts; launchers draw them as they are).
-`ic_notification`, `ic_launcher_*`, `ic_mid_apps`: the Burrow and mid apps marks, not icons from the set.
+`ic_notification`, `ic_launcher_*`, `ic_mid_apps`: the Unspent and mid apps marks, not icons from the set.
 
 The Edit category picker (62) lists 60 icons grouped by kind of spending; order lives in `CATEGORY_ICONS`
 (`ui/components/AppIcons.kt`).

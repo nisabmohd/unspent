@@ -20,7 +20,7 @@ class TypeScaleTest {
 
     @Test fun everyStyleInEveryFontAndSizeHasARatioLineHeight() {
         for (font in BodyFont.entries) for (size in TextSize.entries) {
-            for ((name, style) in styles(burrowTypography(font, size.scale))) {
+            for ((name, style) in styles(unspentTypography(font, size.scale))) {
                 val where = "$font/$size/$name"
                 assertTrue("$where: line height must be em, was ${style.lineHeight}", style.lineHeight.isEm)
                 assertTrue("$where: font size must be sp", style.fontSize.isSp)
@@ -31,8 +31,8 @@ class TypeScaleTest {
     }
 
     @Test fun textSizeSettingScalesFontsNotRatios() {
-        val small = burrowTypography(BodyFont.LEXEND, TextSize.SMALL.scale).bodyMedium
-        val large = burrowTypography(BodyFont.LEXEND, TextSize.LARGE.scale).bodyMedium
+        val small = unspentTypography(BodyFont.LEXEND, TextSize.SMALL.scale).bodyMedium
+        val large = unspentTypography(BodyFont.LEXEND, TextSize.LARGE.scale).bodyMedium
         assertTrue(large.fontSize.value > small.fontSize.value)
         assertTrue(large.lineHeight == small.lineHeight)
     }
@@ -40,8 +40,8 @@ class TypeScaleTest {
     @Test fun wrappedTitleLinesAreNoFurtherApartThanTheTitleIsFromItsLine() {
         // The note: titleSmall lines over a body line. The gap between two title lines (its leading)
         // must not be bigger than the gap from the title to the body line (half of each leading).
-        val t = burrowTypography(BodyFont.LEXEND, 1f)
-        val title = t.titleMedium // BurrowType.titleSmall
+        val t = unspentTypography(BodyFont.LEXEND, 1f)
+        val title = t.titleMedium // UnspentType.titleSmall
         val body = t.bodyMedium
         val titleLeading = title.lineHeight.value * title.fontSize.value - title.fontSize.value
         val bodyLeading = body.lineHeight.value * body.fontSize.value - body.fontSize.value

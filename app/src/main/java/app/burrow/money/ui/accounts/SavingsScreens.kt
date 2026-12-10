@@ -21,8 +21,8 @@ import app.burrow.money.data.SavingsMode
 import app.burrow.money.data.savingsModeOf
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.AmountTrailing
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.EmptyState
 import app.burrow.money.ui.components.Ghost
@@ -40,7 +40,7 @@ import app.burrow.money.ui.components.SheetBody
 import app.burrow.money.ui.components.SheetHeader
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import java.time.LocalDate
@@ -196,7 +196,7 @@ fun SavingsContent(
         EmptyState(
             shape = { Ghost(painterResource(duotoneIcon(a.icon)), a.colorHue) }, title = title, line = body,
             button = {
-                BurrowButton(
+                UnspentButton(
                     stringResource(button), onAdd, kind = ButtonKind.TONAL,
                     icon = painterResource(if (monthly) R.drawable.ic_payments_regular else R.drawable.ic_add_regular),
                 )
@@ -288,7 +288,7 @@ fun NewDepositSheet(
     onRate: () -> Unit, onYears: (Int) -> Unit, onMaturity: () -> Unit, onDone: () -> Unit,
 ) {
     val dates = rememberDateText()
-    BurrowSheet(onDone) {
+    UnspentSheet(onDone) {
         SheetHeader(stringResource(R.string.new_deposit), onDone, accountName)
         SheetBody {
             ListGroup {
@@ -309,7 +309,7 @@ fun NewDepositSheet(
             }
         }
         app.burrow.money.ui.components.SheetFooter {
-            BurrowButton(stringResource(R.string.done), onDone, Modifier.fillMaxWidth(), height = Size.buttonBottom)
+            UnspentButton(stringResource(R.string.done), onDone, Modifier.fillMaxWidth(), height = Size.buttonBottom)
         }
     }
 }
@@ -404,7 +404,7 @@ fun staleInvestments(accounts: List<AccountWithBalance>, now: Long = System.curr
 fun UpdateValuesSheet(list: List<AccountWithBalance>, onPick: (AccountWithBalance) -> Unit, onDismiss: () -> Unit) {
     val money = LocalMoney.current
     val dates = rememberDateText()
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.update_values), onDismiss, stringResource(R.string.update_values_line))
         SheetBody {
             ListGroup {

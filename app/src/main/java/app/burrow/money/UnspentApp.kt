@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 
-class BurrowApp : Application() {
+class UnspentApp : Application() {
     /** Created lazily; nothing heavy runs before the first frame. */
     val container by lazy { AppContainer(this) }
 

@@ -1,4 +1,4 @@
-"""Converts Solar icons (480 Design, CC BY 4.0) into Burrow's vector drawables (docs/ICONS.md).
+"""Converts Solar icons (480 Design, CC BY 4.0) into Unspent's vector drawables (docs/ICONS.md).
 
 Each meaning gets ic_<name>_regular.xml, ic_<name>_fill.xml and ic_<name>_duotone.xml, all the same Linear
 (outline) icon: the weight names stay so the code doesn't change, and a selected or tinted state comes from the

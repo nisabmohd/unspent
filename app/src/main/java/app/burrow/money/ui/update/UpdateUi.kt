@@ -37,8 +37,8 @@ import app.burrow.money.data.update.AppUpdate
 import app.burrow.money.data.update.DownloadState
 import app.burrow.money.data.update.UpdateCheck
 import app.burrow.money.data.update.UpdateManager
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.ListRow
@@ -46,7 +46,7 @@ import app.burrow.money.ui.components.SheetBody
 import app.burrow.money.ui.components.SheetFooter
 import app.burrow.money.ui.components.SheetHeader
 import app.burrow.money.ui.components.WavyProgress
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -76,7 +76,7 @@ fun UpdateSheet(update: AppUpdate, updates: UpdateManager, onLater: () -> Unit, 
     var canInstall by remember { mutableStateOf(updates.canInstall()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { canInstall = updates.canInstall() }
 
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.update_available), onDismiss, stringResource(R.string.update_version_line, update.version, currentVersion))
         // Long notes scroll; reaching the top again must not close the sheet.
         SheetBody(keepScroll = true) {
@@ -85,11 +85,11 @@ fun UpdateSheet(update: AppUpdate, updates: UpdateManager, onLater: () -> Unit, 
                     Modifier.fillMaxWidth().clip(Shapes.surface).background(c.surfaceContainerLow).padding(Space.card),
                     verticalArrangement = Arrangement.spacedBy(Space.small),
                 ) {
-                    Text(stringResource(R.string.whats_new), style = BurrowType.titleSmall, color = c.onSurface)
+                    Text(stringResource(R.string.whats_new), style = UnspentType.titleSmall, color = c.onSurface)
                     update.notes.forEach { line ->
                         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                             Box(Modifier.padding(top = Space.small).size(Size.bulletDot).clip(Shapes.pill).background(c.primary))
-                            Text(line, style = BurrowType.body, color = c.onSurface)
+                            Text(line, style = UnspentType.body, color = c.onSurface)
                         }
                     }
                 }
@@ -99,23 +99,23 @@ fun UpdateSheet(update: AppUpdate, updates: UpdateManager, onLater: () -> Unit, 
                     WavyProgress(s.fraction ?: 0f, c.primary)
                     Text(
                         s.fraction?.let { stringResource(R.string.downloading_percent, (it * 100).toInt()) } ?: stringResource(R.string.downloading),
-                        style = BurrowType.body, color = c.onSurfaceVariant,
+                        style = UnspentType.body, color = c.onSurfaceVariant,
                     )
                 }
-                is DownloadState.Ready -> if (!canInstall) Text(stringResource(R.string.allow_installs_hint), style = BurrowType.body, color = c.onSurfaceVariant)
-                DownloadState.Failed -> Text(stringResource(R.string.update_failed), style = BurrowType.body, color = c.error)
+                is DownloadState.Ready -> if (!canInstall) Text(stringResource(R.string.allow_installs_hint), style = UnspentType.body, color = c.onSurfaceVariant)
+                DownloadState.Failed -> Text(stringResource(R.string.update_failed), style = UnspentType.body, color = c.error)
                 null -> Unit
             }
         }
         SheetFooter {
-            BurrowButton(stringResource(R.string.later), onLater, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+            UnspentButton(stringResource(R.string.later), onLater, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
             when (val s = state) {
-                is DownloadState.Progress -> BurrowButton(stringResource(R.string.update), {}, Modifier.weight(1f), ButtonKind.OFF, height = Size.buttonBottom)
-                is DownloadState.Ready -> BurrowButton(stringResource(R.string.install), {
+                is DownloadState.Progress -> UnspentButton(stringResource(R.string.update), {}, Modifier.weight(1f), ButtonKind.OFF, height = Size.buttonBottom)
+                is DownloadState.Ready -> UnspentButton(stringResource(R.string.install), {
                     if (updates.canInstall()) updates.install(s.apk) else updates.openInstallPermission()
                 }, Modifier.weight(1f), height = Size.buttonBottom)
-                DownloadState.Failed -> BurrowButton(stringResource(R.string.open_release_page), { open(context, update.pageUrl); onDismiss() }, Modifier.weight(1f), height = Size.buttonBottom)
-                null -> BurrowButton(stringResource(R.string.update), {
+                DownloadState.Failed -> UnspentButton(stringResource(R.string.open_release_page), { open(context, update.pageUrl); onDismiss() }, Modifier.weight(1f), height = Size.buttonBottom)
+                null -> UnspentButton(stringResource(R.string.update), {
                     if (update.apkUrl == null) { open(context, update.pageUrl); onDismiss() } else scope.launch { updates.download(update).collect { state = it } }
                 }, Modifier.weight(1f), height = Size.buttonBottom)
             }
@@ -127,13 +127,13 @@ private enum class CheckState { IDLE, CHECKING, LATEST, ERROR }
 
 /**
  * About's "Check for updates" row ([index] of [count]). github: Checking… → "You're on the latest
- * version" or the Update sheet. Play: no row, Rate Burrow leads the list (72). F-Droid: no row, a line
+ * version" or the Update sheet. Play: no row, Rate Unspent leads the list (72). F-Droid: no row, a line
  * under the version instead ([updatesLine]). See [updateRowShown].
  */
 @Composable
 fun UpdateRow(updates: UpdateManager, index: Int, count: Int) {
     val lead: @Composable () -> Unit = { IconCircle(painterResource(R.drawable.ic_download_duotone)) }
-    if (!updates.enabled) return // Play: Rate Burrow leads instead (72); F-Droid: a line under the version (updatesLine)
+    if (!updates.enabled) return // Play: Rate Unspent leads instead (72); F-Droid: a line under the version (updatesLine)
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(CheckState.IDLE) }
     var found by remember { mutableStateOf<AppUpdate?>(null) }

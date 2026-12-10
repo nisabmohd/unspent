@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 
 /**
@@ -28,10 +28,10 @@ fun ConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(icon, null) },
-        title = { Text(title, style = BurrowType.title) },
-        text = { Text(text, style = BurrowType.body) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm, style = BurrowType.button, color = c.primary) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismiss, style = BurrowType.button, color = c.primary) } },
+        title = { Text(title, style = UnspentType.title) },
+        text = { Text(text, style = UnspentType.body) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm, style = UnspentType.button, color = c.primary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(dismiss, style = UnspentType.button, color = c.primary) } },
         shape = Shapes.surface,
         containerColor = c.surfaceContainer,
         iconContentColor = c.primary,

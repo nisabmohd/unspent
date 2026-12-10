@@ -49,7 +49,7 @@ import app.burrow.money.ui.components.TonalIconButton
 import app.burrow.money.ui.components.confirm
 import app.burrow.money.ui.components.threshold
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Space
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,13 +60,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** A message not understood (116): the bank by name ("Kotak Bank", never "AX-KOTAKB") and Burrow's own reading of it. */
+/** A message not understood (116): the bank by name ("Kotak Bank", never "AX-KOTAKB") and Unspent's own reading of it. */
 @Immutable
 data class MissedRow(val capture: CaptureEntity, val bank: String?, val reading: TeachState)
 
 /**
- * Not understood as CheckCards (116, 244; final 12 Nov): every message Burrow couldn't read, newest first, each with
- * what Burrow reads in it now. A type picked on the card ([pickType]) reads it again; Yes, save keeps the rule.
+ * Not understood as CheckCards (116, 244; final 12 Nov): every message Unspent couldn't read, newest first, each with
+ * what Unspent reads in it now. A type picked on the card ([pickType]) reads it again; Yes, save keeps the rule.
  */
 class MissedViewModel(
     private val capture: CaptureRepository,

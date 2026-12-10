@@ -54,7 +54,7 @@ import app.burrow.money.data.FormExtra
 import app.burrow.money.data.Lend
 import app.burrow.money.data.TxnType
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.FormChip
 import app.burrow.money.ui.components.FormChipRow
@@ -72,7 +72,7 @@ import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.pickers.DateSheet
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -146,7 +146,7 @@ fun AddContent(
             title = stringResource(titleFor(f.type, s.isEdit)),
             onTitle = { sheet = AddSheet.TYPE },
         ) {
-            BurrowButton(stringResource(R.string.save), save, kind = if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), save, kind = if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF)
         }
         val keypad: @Composable (Modifier) -> Unit = { m ->
             Keypad(
@@ -219,7 +219,7 @@ private fun Form(
                 Text(
                     // What was typed ("12." keeps its dot); with + / − the total, the sum shows below.
                     if (f.input.hasOperator) money.plain(s.amount) else money.typed(f.input.text),
-                    style = BurrowType.display,
+                    style = UnspentType.display,
                     color = if (s.amount > 0) c.onSurface else c.onSurfaceVariant,
                     maxLines = 1,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -231,7 +231,7 @@ private fun Form(
                 transfer -> stringResource(R.string.not_counted)
                 else -> null
             }
-            if (below != null) Text(below, style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            if (below != null) Text(below, style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         // While the form is empty (01), one row of pills under the amount: favourites ("₹20 Chai",
         // filled; one tap saves straight away, with Undo), then Recent (the last few different
@@ -288,7 +288,7 @@ private fun Form(
                 FormChip(stringResource(R.string.more), { open(AddSheet.CATEGORY) }, icon = painterResource(R.drawable.ic_expand_more_regular))
             }
             if (f.tried && s.missingCategory) {
-                Text(stringResource(R.string.pick_category_to_save), style = BurrowType.body, color = c.error, modifier = Modifier.fillMaxWidth().padding(start = Space.headingInset))
+                Text(stringResource(R.string.pick_category_to_save), style = UnspentType.body, color = c.error, modifier = Modifier.fillMaxWidth().padding(start = Space.headingInset))
             }
         }
         // One line: "HDFC Savings · Today" (each part opens its sheet); a transfer reads From → To.
@@ -311,7 +311,7 @@ private fun Form(
         } else {
             Row(Modifier.padding(top = Space.small), verticalAlignment = Alignment.CenterVertically) {
                 LineButton(accountIcon, s.account?.account?.name ?: stringResource(R.string.choose_account)) { open(AddSheet.ACCOUNT) }
-                Text("·", style = BurrowType.body, color = c.onSurfaceVariant)
+                Text("·", style = UnspentType.body, color = c.onSurfaceVariant)
                 LineButton(clock, when_) { open(AddSheet.DATE) }
             }
         }
@@ -373,7 +373,7 @@ private fun LineButton(icon: Painter, text: String, error: Boolean = false, onCl
         horizontalArrangement = Arrangement.spacedBy(Space.small),
     ) {
         Icon(icon, null, tint = fg, modifier = Modifier.size(Size.iconSmall))
-        Text(text, style = BurrowType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = UnspentType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

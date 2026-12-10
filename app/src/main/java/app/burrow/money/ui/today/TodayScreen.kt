@@ -18,7 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
 import app.burrow.money.ui.capture.rememberCapturePaused
 import app.burrow.money.ui.components.AddFab
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.EmptyState
 import app.burrow.money.ui.components.LinkButton
@@ -110,7 +110,7 @@ fun TodayContent(
                 shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_receipt_long_regular)) },
                 title = stringResource(R.string.empty_title),
                 line = stringResource(R.string.empty_today_line),
-                button = if (!s.smsCapture && !s.appCapture) ({ BurrowButton(stringResource(R.string.record_for_me), onCaptureIntro, kind = ButtonKind.TONAL) }) else null,
+                button = if (!s.smsCapture && !s.appCapture) ({ UnspentButton(stringResource(R.string.record_for_me), onCaptureIntro, kind = ButtonKind.TONAL) }) else null,
             )
             return@TabScreen
         }

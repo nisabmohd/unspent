@@ -44,8 +44,8 @@ import app.burrow.money.domain.BudgetPeriod
 import app.burrow.money.domain.halfOf
 import app.burrow.money.domain.refundable
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Chip
 import app.burrow.money.ui.components.ConfirmDialog
@@ -64,7 +64,7 @@ import app.burrow.money.ui.pickers.AccountSheet
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import app.burrow.money.ui.title
@@ -178,7 +178,7 @@ private fun TxnMenuSheet(
     val type = t.txn.type
     val expense = type == TxnType.EXPENSE && t.txn.amount > 0 // Insights lists show refunds as negative spending
     val categorised = expense || type == TxnType.INCOME
-    BurrowSheet(actions::close) {
+    UnspentSheet(actions::close) {
         SheetHeader(t.title(), actions::close, stringResource(R.string.dot_join, money.forTxn(type, t.txn.amount), dates.day(dates.date(t.txn.at), today)))
         SheetBody {
             val rows = buildList<@Composable (Int, Int) -> Unit> {

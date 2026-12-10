@@ -36,9 +36,9 @@ import app.burrow.money.domain.BudgetPeriod
 import app.burrow.money.domain.ImportSource
 import app.burrow.money.domain.Importer
 import app.burrow.money.domain.ParsedImport
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.ChipWrap
@@ -83,7 +83,7 @@ fun sourceName(s: ImportSource) = stringResource(
 
 /**
  * Import or export (10): bring history from Cashew, Walnut, Money Manager or any spreadsheet; restore
- * a Burrow backup; export everything to CSV. Files are read on the phone.
+ * an Unspent backup; export everything to CSV. Files are read on the phone.
  */
 @Composable
 fun ImportScreen(app: AppContainer, onBack: () -> Unit, onPicked: (ImportSource, Uri) -> Unit) {
@@ -122,10 +122,10 @@ fun ImportScreen(app: AppContainer, onBack: () -> Unit, onPicked: (ImportSource,
             ListRow(stringResource(R.string.app_money_manager), 2, 4, supporting = stringResource(R.string.money_manager_how), lead = { LetterCircle("M") }, onClick = { choose(ImportSource.MONEY_MANAGER) })
             ListRow(stringResource(R.string.any_spreadsheet), 3, 4, supporting = stringResource(R.string.any_spreadsheet_line), lead = { IconCircle(painterResource(R.drawable.ic_table_duotone)) }, onClick = { choose(ImportSource.CSV) })
         }
-        SectionHeader(stringResource(R.string.from_burrow))
+        SectionHeader(stringResource(R.string.from_unspent))
         ListGroup {
             ListRow(stringResource(R.string.restore_backup), 0, 2, supporting = stringResource(R.string.replaces_phone), lead = { IconCircle(painterResource(R.drawable.ic_history_duotone)) }, onClick = { pickBackup.launch(arrayOf("*/*")) })
-            ListRow(stringResource(R.string.csv_export), 1, 2, supporting = stringResource(R.string.csv_export_line), lead = { IconCircle(painterResource(R.drawable.ic_export_duotone)) }, onClick = { export.launch("burrow-${LocalDate.now()}.csv") })
+            ListRow(stringResource(R.string.csv_export), 1, 2, supporting = stringResource(R.string.csv_export_line), lead = { IconCircle(painterResource(R.drawable.ic_export_duotone)) }, onClick = { export.launch("unspent-${LocalDate.now()}.csv") })
         }
     }
 }
@@ -137,11 +137,11 @@ sealed interface ImportState {
     data object Failed : ImportState
     data class Ready(
         val parsed: ParsedImport,
-        /** Their category → Burrow category (null = nothing like it here: made as a new category). */
+        /** Their category → Unspent category (null = nothing like it here: made as a new category). */
         val categoryFor: Map<String, Long?>,
         /** Their category → is it used for money in (so the sheet offers income categories). */
         val incomeNames: Set<String>,
-        /** Their account → Burrow account (null = made as a new account). */
+        /** Their account → Unspent account (null = made as a new account). */
         val accountFor: Map<String, Long?>,
         /** Where rows without an account go; only asked when some rows have none. */
         val fallbackAccount: Long?,
@@ -185,7 +185,7 @@ class ImportCheckViewModel(private val app: AppContainer, val source: ImportSour
 
     private suspend fun read(columns: Map<ImportField, Int>?) {
         val parsed = withContext(Dispatchers.Default) { Importer.parse(text, source, { code -> minorDigits(code ?: main) }, columns) }
-        // Nothing readable: an empty file, or another app's file without one payment Burrow understands.
+        // Nothing readable: an empty file, or another app's file without one payment Unspent understands.
         if (parsed.headers.isEmpty() || (parsed.rows.isEmpty() && columns == null && source != ImportSource.CSV)) { _state.value = ImportState.Failed; return }
         val cats = app.money.categories.first()
         val accounts = app.money.accounts.first()
@@ -314,7 +314,7 @@ fun ImportCheckScreen(vm: ImportCheckViewModel, onBack: () -> Unit, onDone: (Int
         onBack, stringResource(R.string.check_before_import),
         bottom = if (s is ImportState.Ready) ({
             val ok = s.canRun
-            BurrowButton(
+            UnspentButton(
                 pluralStringResource(R.plurals.import_n, s.toImport, s.toImport), { if (ok) { if (s.replace) confirmReplace = true else vm.run(onDone) } },
                 Modifier.fillMaxWidth(), if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )
@@ -327,7 +327,7 @@ fun ImportCheckScreen(vm: ImportCheckViewModel, onBack: () -> Unit, onDone: (Int
                 shape = { Cookie(painterResource(R.drawable.ic_upload_file_regular)) },
                 title = stringResource(R.string.nothing_to_import),
                 line = stringResource(R.string.nothing_to_import_line, from),
-                button = { BurrowButton(stringResource(R.string.pick_another_file), onBack, kind = ButtonKind.TONAL) },
+                button = { UnspentButton(stringResource(R.string.pick_another_file), onBack, kind = ButtonKind.TONAL) },
             )
             is ImportState.Ready -> {
                 val p = s.parsed
@@ -429,7 +429,7 @@ fun ImportCheckScreen(vm: ImportCheckViewModel, onBack: () -> Unit, onDone: (Int
                             stringResource(R.string.skip_already_here), 0, 1,
                             supporting = pluralStringResource(R.plurals.same_day_amount_payee, s.duplicates, s.duplicates),
                             lead = { IconCircle(painterResource(R.drawable.ic_content_copy_duotone)) },
-                            trailing = { BurrowSwitch(s.skip, vm::setSkip) },
+                            trailing = { UnspentSwitch(s.skip, vm::setSkip) },
                         )
                     }
                 }
@@ -459,7 +459,7 @@ fun ImportCheckScreen(vm: ImportCheckViewModel, onBack: () -> Unit, onDone: (Int
             sh.name?.let { r.accountFor[it] } ?: r.fallbackAccount,
             { if (sh.name == null) vm.setFallback(it.account.id) else vm.setAccount(sh.name, it.account.id); sheet = null }, { sheet = null },
         )
-        is CheckSheet.Column -> BurrowSheet({ sheet = null }) {
+        is CheckSheet.Column -> UnspentSheet({ sheet = null }) {
             SheetHeader(stringResource(R.string.which_column), { sheet = null })
             SheetBody {
                 val none = stringResource(R.string.not_in_file)

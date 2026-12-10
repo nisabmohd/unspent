@@ -8,18 +8,18 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.test.platform.app.InstrumentationRegistry
 import app.burrow.money.ui.components.LocalSnackbar
 import app.burrow.money.ui.components.UndoSnackbar
-import app.burrow.money.ui.theme.BurrowTheme
+import app.burrow.money.ui.theme.UnspentTheme
 
 /*
  * Screen-level tests: a whole screen drawn from a state made up in the test, no database, no view
  * model. Each screen has a `…Content(state, callbacks)` beside the `…Screen(vm)` the app uses.
  */
 
-/** A screen in Burrow's theme, with the Undo snackbar every screen expects. */
+/** A screen in Unspent's theme, with the Undo snackbar every screen expects. */
 fun ComposeContentTestRule.showScreen(content: @Composable () -> Unit) = setContent {
     val scope = rememberCoroutineScope()
     val snackbar = remember { UndoSnackbar(scope, "Undo") }
-    CompositionLocalProvider(LocalSnackbar provides snackbar) { BurrowTheme { content() } }
+    CompositionLocalProvider(LocalSnackbar provides snackbar) { UnspentTheme { content() } }
 }
 
 private val res get() = InstrumentationRegistry.getInstrumentation().targetContext.resources

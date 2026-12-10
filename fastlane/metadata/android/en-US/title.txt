@@ -1,1 +1,1 @@
-Burrow: Expense Tracker
+Unspent: Expense Tracker

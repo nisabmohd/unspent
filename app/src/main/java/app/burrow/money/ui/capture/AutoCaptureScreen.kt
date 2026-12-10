@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
 import app.burrow.money.capture.CaptureAccess
 import app.burrow.money.capture.CaptureStatus
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.CenterTitleHeader
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.IconCircle
@@ -144,10 +144,10 @@ fun AutoCaptureContent(
                 ) {
                     app.burrow.money.ui.components.RingPercent(percent / 100f, androidx.compose.material3.MaterialTheme.colorScheme.primary, androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer, app.burrow.money.ui.theme.Size.ringTrust)
                     androidx.compose.foundation.layout.Spacer(Modifier.height(Space.block))
-                    androidx.compose.material3.Text(stringResource(R.string.recorded_by_itself), style = app.burrow.money.ui.theme.BurrowType.title, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
+                    androidx.compose.material3.Text(stringResource(R.string.recorded_by_itself), style = app.burrow.money.ui.theme.UnspentType.title, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
                     androidx.compose.material3.Text(
                         pluralStringResource(R.plurals.trust_line, s.trust.total, s.trust.found, s.trust.total, s.trust.typed),
-                        style = app.burrow.money.ui.theme.BurrowType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = app.burrow.money.ui.theme.UnspentType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
                 }
@@ -165,7 +165,7 @@ fun AutoCaptureContent(
                         supporting = stringResource(R.string.bank_sms_line), // one fixed line: the list of banks seen changed and got cut off
                         lead = { IconCircle(painterResource(R.drawable.ic_sms_duotone)) },
                         trailing = {
-                            BurrowSwitch(smsOn, onSms)
+                            UnspentSwitch(smsOn, onSms)
                         },
                     )
                 }
@@ -174,7 +174,7 @@ fun AutoCaptureContent(
                         stringResource(R.string.payment_apps), i, n, supporting = stringResource(R.string.payment_apps_line),
                         lead = { IconCircle(painterResource(R.drawable.ic_notifications_duotone)) },
                         trailing = {
-                            BurrowSwitch(appsOn, onApps)
+                            UnspentSwitch(appsOn, onApps)
                         },
                     )
                 }

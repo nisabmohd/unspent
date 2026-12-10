@@ -1,6 +1,6 @@
 # Data
 
-Room (SQLite) + DataStore Preferences. Schema v1 is in `starter/…/data/BurrowDatabase.kt`.
+Room (SQLite) + DataStore Preferences. Schema v1 is in `starter/…/data/UnspentDatabase.kt`.
 
 ## Money
 - Amounts are `Long` minor units (paise, cents). Never Float/Double. Interest maths in `BigDecimal`,
@@ -50,11 +50,11 @@ driveBackupError, driveBackupCount, reviewAskedAt, firstOpenAt, txnCount, sample
 homeWidgets, supportPromptShownAt, supportPromptDismissCount.
 
 ## Backup (folder; Drive below)
-- One encrypted file (`burrow-2026-10-19.burrow`): JSON of all tables, zipped, AES-GCM with a key from
+- One encrypted file (`unspent-2026-10-19.unspent`): JSON of all tables, zipped, AES-GCM with a key from
   the user's password (PBKDF2-HMAC-SHA256, 200k iterations, random salt + IV in the header). Uses only
   `javax.crypto`, no library.
 - Saved by hand or on a schedule to a folder the user picks (Storage Access Framework). Pointing it at a
-  cloud app's folder keeps a copy off the phone without Burrow going online. Keep last 7.
+  cloud app's folder keeps a copy off the phone without Unspent going online. Keep last 7.
 - Restore replaces everything after a confirm dialog; wrong password = dialog, nothing changes.
 - A backup carries every table (rules included; message text never) and every setting the user chose:
   theme, currency, month start, Today widgets, rule packs, hide amounts, notifications and their times, and
@@ -69,15 +69,15 @@ homeWidgets, supportPromptShownAt, supportPromptDismissCount.
   first backup), Back up to Drive now, Restore from Drive (sheet of the last 10, then the same password +
   "Replace?" flow as a file), Wi-Fi only (on), Google account sheet: Switch account / Disconnect (backups
   stay) / Delete backups from Drive (confirm dialog). Built only from Backup's own rows and sheets.
-- Each backup is the **same encrypted `.burrow` bytes** as a folder backup (sealed with the backup password),
-  named `burrow-backup-<ISO time>.burrow` in `drive.appdata` (hidden; only Burrow sees it), with
+- Each backup is the **same encrypted `.unspent` bytes** as a folder backup (sealed with the backup password),
+  named `unspent-backup-<ISO time>.unspent` in `drive.appdata` (hidden; only Unspent sees it), with
   `appProperties` device + txns. Newest 10 kept. Google can't read them.
 - Scope `drive.appdata` + `email`; `AuthorizationClient` (play-services-auth) for consent, Drive v3 over plain
   `HttpURLConnection` (no Google API client). Code: `src/drive` (play, github), stand-in `src/noDrive` (foss).
 - Schedule: Backup's Automatic backup (Daily / Weekly) drives both; Drive uses one persisted JobScheduler job
   (`DriveBackupJob`, id 3101): next 1 AM (weekly: Monday 1 AM), charging, unmetered when Wi-Fi only. Skipped
   within 6 h of a manual backup; a dropped connection retries. No WorkManager.
-- Errors (snackbar): offline, Wi-Fi only on mobile data, Drive full, Google needs you to allow Burrow again,
+- Errors (snackbar): offline, Wi-Fi only on mobile data, Drive full, Google needs you to allow Unspent again,
   couldn't reach Drive, Drive unticked on Google's screen. 401 → token cleared and asked again once; 429/5xx
   → two retries. One at a time (a mutex).
 - Owner setup: Google Cloud OAuth clients (Android) for `app.burrow.money` with the SHA-1 of the Play app-signing
@@ -86,14 +86,14 @@ homeWidgets, supportPromptShownAt, supportPromptDismissCount.
 ## In-app review (play only)
 About › Rate opens Play's own rating card (`src/play` `PlayReview`; the store page if Play can't show it).
 Play's card also shows once when To review empties, after 30 real transactions and at most every 120 days
-(`domain/ReviewAsk.kt`). Burrow draws nothing of its own for it.
+(`domain/ReviewAsk.kt`). Unspent draws nothing of its own for it.
 
 ## Sample data
 First open seeds a realistic month (flagged `isSample`), with the "These are sample transactions"
 note. Removed on the first real transaction or by "Remove". The Electricity bill's last due date before today
 stays unpaid (no BESCOM payment that month), so Coming up always has an Overdue example, early in the month too.
 
-## v5 (2026-10-22, burrow-next)
+## v5 (2026-10-22, unspent-next)
 - `TxnEntity.refundOf` + type `REFUND`: money back for an expense. Raises its account, lowers that
   category's spending (SQL `spent` / `spentByCategory` subtract it), never counts as income.
 - `SplitEntity(txnId, categoryId, amount)`: a split payment. Parts always add up to the payment and
@@ -102,7 +102,7 @@ stays unpaid (no BESCOM payment that month), so Coming up always has an Overdue 
   widgets and Category insights. Changing the amount or type in Edit drops the split.
 - `FavouriteEntity(name, amount, categoryId, accountId, sortOrder)`: one-tap expenses (04, 05).
 - `ImportMapEntity(source, kind, theirName, targetId)`: another app's category / account names →
-  Burrow's, remembered for the next import (11).
+  Unspent's, remembered for the next import (11).
 - Backups are version 3 and carry splits, favourites and import mappings.
 - DataStore: `weeklyReview` (Sunday review, on by default), `formFavouriteOff`. The Welcome budget is
   a normal overall `BudgetEntity` from this month on (not a DataStore key), so Budgets shows it.
@@ -119,8 +119,8 @@ stays unpaid (no BESCOM payment that month), so Coming up always has an Overdue 
 ## Review sorted (Room v11, 12 Nov)
 - `CaptureEntity.categoryPicked` (default false): set when the user picks the category in Review (the Review sheet's chips
   or More). To review's **Ready to save** = a transfer, a refund, a picked category, or the category
-  Burrow *knows* (`CaptureRepository.knownCategory`: the merchant's usual category, else the message's words). Anything else
-  waits under **Pick a category** ("Burrow isn't sure"); "Save N ready" never saves those.
+  Unspent *knows* (`CaptureRepository.knownCategory`: the merchant's usual category, else the message's words). Anything else
+  waits under **Pick a category** ("Unspent isn't sure"); "Save N ready" never saves those.
 
 ## Index on transfers in (Room v10, 0.4.1)
 - `TxnEntity` gains an index on `toAccountId` (auto-migration 9 → 10): an account page reads its own rows,

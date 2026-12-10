@@ -14,7 +14,7 @@
     <string name="dates">期間</string>
     <string name="clear_all">すべて解除</string>
     <string name="welcome_headline">お金の記録は、ひとりでに</string>
-    <string name="welcome_line">いつもどおり支払うだけ。Burrow が記録し、請求を知らせ、残りを見せてくれます。</string>
+    <string name="welcome_line">いつもどおり支払うだけ。Unspent が記録し、請求を知らせ、残りを見せてくれます。</string>
     <string name="get_started">はじめる</string>
     <string name="welcome_footer">無料・オープンソース</string>
     <string name="restore_backup">バックアップから復元</string>
@@ -133,7 +133,7 @@
     <string name="intro1_title">支払いがひとりでに記録されます</string>
     <string name="intro1_line">いつもどおり支払うだけ。銀行から SMS が届いたら、タップひとつで保存。</string>
     <string name="intro2_title">データはこのスマホの中だけ</string>
-    <string name="intro2_line">Burrow はデータをどこにも送りません。残すのは金額と支払先だけです。</string>
+    <string name="intro2_line">Unspent はデータをどこにも送りません。残すのは金額と支払先だけです。</string>
     <string name="intro3_title">2 つを許可してください</string>
     <string name="intro3_line">Android から確認が表示されます。いつでもオフにできます。</string>
     <string name="intro_sms_from">HDFC Bank · たった今</string>
@@ -592,7 +592,7 @@
     <string name="hide_amounts">金額を隠す</string>
     <string name="hide_amounts_line">タップするまで %1$s と表示</string>
     <string name="show_amounts">金額を表示</string>
-    <string name="about_burrow">Burrow について</string>
+    <string name="about_unspent">Unspent について</string>
     <string name="about_line">バージョン %1$s · 無料・オープンソース · プライベート</string>
     <string name="delete_all">すべてのデータを削除</string>
     <string name="back_up_first">先にバックアップを</string>
@@ -642,7 +642,7 @@
     <string name="n_budget_alerts_line">予算の80%を使ったときと、使い切ったとき</string>
     <string name="n_monthly_summary">月のまとめ</string>
     <string name="n_monthly_summary_line">先月使った金額を毎月1日に</string>
-    <string name="burrow_now">Burrow · たった今</string>
+    <string name="unspent_now">Unspent · たった今</string>
     <string name="preview_notification_title">Third Wave Coffee へ %1$s</string>
     <string name="preview_notification_line">HDFC ••1234 · カテゴリを選択</string>
     <string name="summary_title">%1$sのまとめ</string>
@@ -664,7 +664,7 @@
     <string name="pins_differ">PIN が一致しません。もう一度お試しください。</string>
     <string name="wrong_pin">PIN が違います</string>
     <string name="wait_seconds">試行回数が多すぎます。%1$d 秒お待ちください。</string>
-    <string name="unlock_burrow">Burrow のロックを解除</string>
+    <string name="unlock_unspent">Unspent のロックを解除</string>
     <string name="use_pin">PIN を使う</string>
     <string name="use_fingerprint">指紋を使う</string>
     <string name="pin_saved">PIN を設定しました。ロックがオンになりました。</string>
@@ -687,7 +687,7 @@
     <string name="keep_last_7_line">古いバックアップは削除されます</string>
     <string name="restore">復元</string>
     <plurals name="removes_n_backups">
-        <item quantity="other">Burrow のバックアップ %1$d 件を削除</item>
+        <item quantity="other">Unspent のバックアップ %1$d 件を削除</item>
     </plurals>
     <plurals name="n_backups">
         <item quantity="other">%1$d 件のバックアップ</item>
@@ -696,7 +696,7 @@
         <item quantity="other">%1$,d 件の取引</item>
     </plurals>
     <string name="restore_from_file">別のファイルから復元</string>
-    <string name="backup_explain">バックアップはパスワードで暗号化され、選んだフォルダー（クラウドアプリが同期するフォルダーなど）に保存されます。Burrow が何かをアップロードすることはありません。</string>
+    <string name="backup_explain">バックアップはパスワードで暗号化され、選んだフォルダー（クラウドアプリが同期するフォルダーなど）に保存されます。Unspent が何かをアップロードすることはありません。</string>
     <string name="backup_password">バックアップのパスワード</string>
     <string name="backup_password_line">復元に必要です。忘れると取り戻せません。</string>
     <string name="password">パスワード</string>
@@ -706,7 +706,7 @@
     <string name="password_saved">パスワードを保存しました</string>
     <string name="enter_backup_password">バックアップ用に設定したパスワード</string>
     <string name="try_again">再試行</string>
-    <string name="not_a_backup">このファイルは Burrow のバックアップではありません</string>
+    <string name="not_a_backup">このファイルは Unspent のバックアップではありません</string>
     <string name="replace_title">すべて置き換えますか？</string>
     <plurals name="replace_text">
         <item quantity="other">このスマホのデータがバックアップ（%1$,d 件の取引）で置き換えられます。</item>
@@ -726,8 +726,8 @@
     <string name="source_code">ソースコード</string>
     <string name="source_code_line">無料・オープンソース · GPL v3</string>
     <string name="data_stays">データはあなたのもの</string>
-    <string name="data_stays_line">Burrow はどこにも送りません</string>
-    <string name="rate">Burrow を評価</string>
+    <string name="data_stays_line">Unspent はどこにも送りません</string>
+    <string name="rate">Unspent を評価</string>
     <string name="report_problem">問題を報告</string>
     <string name="licences">ライセンス</string>
 
@@ -817,7 +817,7 @@
     <string name="set_on">%1$s に設定</string>
     <string name="add_currency">通貨を追加</string>
     <string name="rate_title">1 %1$s を %2$s で</string>
-    <string name="rate_sheet_line">レートは自分で入力します。Burrow が調べることはありません</string>
+    <string name="rate_sheet_line">レートは自分で入力します。Unspent が調べることはありません</string>
     <string name="rate_note">最終設定 %1$s。各取引は使ったレートを保持するので、履歴は変わりません。</string>
     <string name="rate_note_new">各取引は使ったレートを保持するので、履歴は変わりません。</string>
     <string name="upcoming">予定</string>
@@ -837,7 +837,7 @@
     <string name="choose_photo">写真を選ぶ</string>
     <string name="choose_file">ファイルを選ぶ</string>
     <string name="pdf_or_image">PDF または画像</string>
-    <string name="saved_in_burrow">%1$s · Burrow に保存</string>
+    <string name="saved_in_unspent">%1$s · Unspent に保存</string>
     <string name="remove_named">%1$s を削除</string>
     <plurals name="n_files">
         <item quantity="other">%1$d 個のファイル</item>
@@ -883,7 +883,7 @@
     <string name="safe_to_spend_today">今日使える金額</string>
     <string name="safe_today_line">今日使えるのは %1$s</string>
     <string name="widget_dash">–</string>
-    <string name="widget_open_once">Burrow を一度開くと表示されます</string>
+    <string name="widget_open_once">Unspent を一度開くと表示されます</string>
     <string name="widget_left_line">%2$sの残り %1$s · %3$s</string>
     <string name="widget_over_line">%2$s は %1$s 超過</string>
     <string name="widget_no_budget">月の予算を設定すると 1 日の目安が出ます</string>
@@ -968,7 +968,7 @@
     <string name="bring_history">履歴を引き継ぐ</string>
     <string name="bring_history_line">以前のアプリが書き出したファイルを選んでください。このスマホ上で読み込みます。</string>
     <string name="from_another_app">他のアプリから</string>
-    <string name="from_burrow">Burrow から</string>
+    <string name="from_unspent">Unspent から</string>
     <string name="app_cashew">Cashew</string>
     <string name="app_walnut">Walnut</string>
     <string name="app_money_manager">Money Manager</string>
@@ -993,7 +993,7 @@
     <string name="others_go_here">残りはここへ</string>
     <string name="skip_already_here">既にあるものはスキップ</string>
     <string name="nothing_to_import">読み込むものがありません</string>
-    <string name="nothing_to_import_line">このファイルには Burrow が読める支払いがありません。%1$s の CSV 書き出しか確認してください。</string>
+    <string name="nothing_to_import_line">このファイルには Unspent が読める支払いがありません。%1$s の CSV 書き出しか確認してください。</string>
     <string name="pick_another_file">別のファイルを選ぶ</string>
     <plurals name="import_n">
         <item quantity="other">%,d 件の取引を読み込む</item>
@@ -1098,7 +1098,7 @@
     <string name="add_now">今すぐ追加</string>
     <string name="added_now">追加しました</string>
     <string name="upcoming_added_title">%1$s %2$s を今日追加しました</string>
-    <string name="upcoming_added_line">今日が期日でした · 元に戻すには Burrow を開いてください</string>
+    <string name="upcoming_added_line">今日が期日でした · 元に戻すには Unspent を開いてください</string>
     <string name="upcoming_lowers_safe">今後の予定を今日使える金額から引く</string>
     <string name="coming_up_this_week">今週の予定 %1$s</string>
     <string name="amount_this_week">今週 %1$s</string>
@@ -1121,13 +1121,13 @@
     <string name="not_understood_title">読み取れなかったもの</string>
     <string name="not_understood_line">支払いのようですが、どのルールでも読み取れませんでした。一度教えれば、似たメッセージはそれ以降読み取られます。</string>
     <string name="nothing_to_check">確認するものはありません</string>
-    <string name="nothing_to_check_line">Burrow がまだ読めないメッセージがここに表示されます。</string>
+    <string name="nothing_to_check_line">Unspent がまだ読めないメッセージがここに表示されます。</string>
     <string name="teach">教える</string>
     <string name="capture_off_title">自動記録はオフです</string>
     <string name="capture_off_line">銀行 SMS か支払いアプリをオンにすると支払いが自動で記録されます</string>
     <string name="capture_off_line_apps">支払いアプリをオンにすると支払いが自動で記録されます</string>
     <string name="restricted_title">Android がアクセスをブロックしています</string>
-    <string name="restricted_line">Burrow はファイルからインストールされました。Android の設定でスイッチを一度試してから、アプリ情報で ⋮ › 制限付き設定を許可 をタップし、ここでもう一度オンにしてください</string>
+    <string name="restricted_line">Unspent はファイルからインストールされました。Android の設定でスイッチを一度試してから、アプリ情報で ⋮ › 制限付き設定を許可 をタップし、ここでもう一度オンにしてください</string>
     <string name="app_info">アプリ情報</string>
     <string name="check_for_updates">アップデートを確認</string>
     <string name="checking_updates">確認中…</string>
@@ -1142,7 +1142,7 @@
     <string name="install">インストール</string>
     <string name="downloading">ダウンロード中…</string>
     <string name="downloading_percent">ダウンロード中… %1$d%%</string>
-    <string name="allow_installs_hint">Burrow にアプリのインストールを許可してから、インストールをタップしてください。</string>
+    <string name="allow_installs_hint">Unspent にアプリのインストールを許可してから、インストールをタップしてください。</string>
     <string name="update_failed">ダウンロードが完了しませんでした。</string>
     <string name="open_release_page">リリースページを開く</string>
     <string name="paused">一時停止中</string>
@@ -1177,13 +1177,13 @@
     <string name="teach_fix">もう一度金額をタップしてください。</string>
     <string name="use_for_messages_like_this">同様のメッセージに使う</string>
     <string name="test_help">%1$s からのメッセージを貼り付けると、読み取る部分が強調されます。</string>
-    <string name="licences_line">Burrow と使用しているもの</string>
+    <string name="licences_line">Unspent と使用しているもの</string>
     <string name="licences_app">アプリ</string>
     <string name="licences_libraries">ライブラリ</string>
     <string name="licences_icons_fonts">アイコンとフォント</string>
     <string name="enter_backup_password_title">バックアップのパスワードを入力</string>
     <string name="wrong_password_again">パスワードが違います。もう一度お試しください。</string>
-    <string name="add_currency_line">レートは自分で入力します。Burrow が調べることはありません</string>
+    <string name="add_currency_line">レートは自分で入力します。Unspent が調べることはありません</string>
     <string name="hour">時</string>
     <string name="minute">分</string>
     <string name="am_pm">午前・午後</string>
@@ -1236,13 +1236,13 @@
     <string name="disconnect_line">バックアップはドライブに残ります</string>
     <string name="delete_drive_backups">ドライブのバックアップを削除</string>
     <string name="delete_drive_backups_title">ドライブのバックアップを削除しますか？</string>
-    <string name="delete_drive_backups_text">この Google アカウントの Burrow バックアップはすべて削除されます。元に戻せません。</string>
+    <string name="delete_drive_backups_text">この Google アカウントの Unspent バックアップはすべて削除されます。元に戻せません。</string>
     <string name="loading">読み込み中…</string>
-    <string name="no_drive_backups">このドライブにはまだ Burrow のバックアップがありません</string>
+    <string name="no_drive_backups">このドライブにはまだ Unspent のバックアップがありません</string>
     <string name="drive_offline">インターネットに接続されていません。オンラインになってから再試行してください</string>
     <string name="drive_wifi_needed">Wi-Fi のみがオンです。Wi-Fi に接続するか、オフにしてください</string>
     <string name="drive_full">Google ドライブがいっぱいです。空き容量を作ってから再試行してください</string>
-    <string name="drive_allow_again">Burrow をもう一度許可する必要があります</string>
+    <string name="drive_allow_again">Unspent をもう一度許可する必要があります</string>
     <string name="drive_failed">Google ドライブに接続できませんでした。再試行してください</string>
     <string name="drive_refused">バックアップには Google ドライブが必要です。もう一度接続して Google ドライブにチェックを入れてください</string>
     <string name="drive_backed_up">Google ドライブにバックアップしました</string>
@@ -1408,7 +1408,7 @@
     <string name="no_subscriptions">サブスクはまだありません</string>
     <string name="no_subscriptions_line">Netflix、Spotify など定期的に支払うものがここに表示され、1年の費用もわかります。</string>
     <string name="add_subscription">サブスクを追加</string>
-    <string name="account_empty_line">%1$sからの支払いがここに表示されます。自分で追加したものも、Burrowが銀行のSMSから記録したものも。</string>
+    <string name="account_empty_line">%1$sからの支払いがここに表示されます。自分で追加したものも、Unspentが銀行のSMSから記録したものも。</string>
     <string name="no_payments_yet">支払いはまだありません</string>
     <string name="nothing_spent_yet">まだ支出はありません</string>
     <string name="budget_empty_line">%1$sの支払いがここに表示されます。今月の予算は%2$sです。</string>
@@ -1455,8 +1455,8 @@
     <string name="ready_to_save">保存できます</string>
     <string name="review_seen_before">前にも見たもの</string>
     <string name="pick_a_category_header">カテゴリを選ぶ</string>
-    <string name="review_new">Burrow には初めて</string>
-    <string name="review_not_sure">Burrow にはわかりません · 何に使いましたか?</string>
+    <string name="review_new">Unspent には初めて</string>
+    <string name="review_not_sure">Unspent にはわかりません · 何に使いましたか?</string>
     <string name="pick_categories_first">先にカテゴリを選んでください</string>
     <plurals name="save_n_ready">
         <item quantity="other">準備できた %d 件を保存</item>
@@ -1466,7 +1466,7 @@
     </plurals>
     <string name="check_a_message">メッセージを確認</string>
     <string name="n_of_m">%1$d / %2$d</string>
-    <string name="burrow_read_it_as">Burrow の読み取り</string>
+    <string name="unspent_read_it_as">Unspent の読み取り</string>
     <string name="from_your_sms">SMS の内容</string>
     <string name="is_this_right">合っていますか?</string>
     <string name="no_fix_it">いいえ、直す</string>
@@ -1488,10 +1488,11 @@
     <string name="back_to_review">確認に戻る</string>
     <string name="not_set">未設定</string>
     <string name="pick_type_first">先に支出・収入・返金・振替を選んでください</string>
-    <string name="missed_hint">Burrow がまだ知らない種類のメッセージです。一度確認すると、同じようなものは自動で読み取ります。</string>
-    <string name="read_marked_right">Burrow は印の部分を読み取りました。合っていますか?</string>
+    <string name="missed_hint">Unspent がまだ知らない種類のメッセージです。一度確認すると、同じようなものは自動で読み取ります。</string>
+    <string name="read_marked_right">Unspent は印の部分を読み取りました。合っていますか?</string>
     <string name="password_hint_row">%1$s · タップして変更</string>
     <string name="password_change_line">現在 %1$s。これからのバックアップは新しいパスワードを使い、以前のものは古いパスワードで開きます。</string>
     <string name="rate_line">Play ストアで</string>
     <string name="change_password">パスワードを変更</string>
+    <string name="backup_explain_drive">バックアップはパスワードで暗号化され、選んだフォルダか、接続した場合はあなた自身の Google ドライブに保存されます。それ以外は端末の外に出ません。</string>
 </resources>

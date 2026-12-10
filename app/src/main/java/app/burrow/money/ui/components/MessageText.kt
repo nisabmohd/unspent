@@ -29,7 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import app.burrow.money.R
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -56,7 +56,7 @@ fun MessageText(
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // One look for every bank message, wherever it shows (transaction, Review cards and sheets, Check a message, rules;
     // user, 12 Nov): bodyLarge in the text colour. No per-screen size or colour.
-    val style = BurrowType.bodyLarge
+    val style = UnspentType.bodyLarge
     val annotated = remember(text, marks, c) {
         androidx.compose.ui.text.buildAnnotatedString {
             append(text)
@@ -134,7 +134,7 @@ fun MessageBox(
         // No header when the card above already says who sent it (Not understood, 116).
         if (header != null) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             Icon(painterResource(R.drawable.ic_sms_duotone), null, tint = c.onSurfaceVariant, modifier = Modifier.size(Size.iconSmall))
-            Text(header, style = BurrowType.label, color = c.onSurfaceVariant)
+            Text(header, style = UnspentType.label, color = c.onSurfaceVariant)
         }
         MessageText(text, marks, onTap = onTap)
     }

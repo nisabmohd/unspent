@@ -22,7 +22,7 @@ fun ThemeSettings.isDark(): Boolean = when (mode) {
 }
 
 @Composable
-fun BurrowTheme(settings: ThemeSettings = ThemeSettings(), content: @Composable () -> Unit) {
+fun UnspentTheme(settings: ThemeSettings = ThemeSettings(), content: @Composable () -> Unit) {
     val dark = settings.isDark()
     val context = LocalContext.current
     val dynamic = settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -32,7 +32,7 @@ fun BurrowTheme(settings: ThemeSettings = ThemeSettings(), content: @Composable 
         else -> remember(settings.accentHue, dark) { seedColorScheme(settings.accentHue, dark) }
     }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val type = remember(settings.font, settings.textSize, rtl) { burrowTypography(settings.font, settings.textSize.scale, rtl) }
+    val type = remember(settings.font, settings.textSize, rtl) { unspentTypography(settings.font, settings.textSize.scale, rtl) }
     CompositionLocalProvider(LocalDarkTheme provides dark) {
         MaterialTheme(colorScheme = colors, typography = type, content = content)
     }

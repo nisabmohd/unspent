@@ -48,7 +48,7 @@ fun BodyFont.family(): FontFamily = when (this) {
     BodyFont.SYSTEM -> FontFamily.Default
 }
 
-fun burrowTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typography {
+fun unspentTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typography {
     val f = font.family()
     // Line height as a ratio (em), not sp: Android 14+ scales big sp values less than small ones
     // (non-linear font scaling), so a 24 sp line under 16 sp text crowded wrapped lines into each
@@ -94,7 +94,7 @@ val NavLabelMinSize = 10.sp
 val WidgetValueMinSize = 16.sp
 
 /** The only text styles screens use. Colour is never part of a style. */
-object BurrowType {
+object UnspentType {
     /** 44/52 Medium: Today's hero amount, detail-header amounts, keypad amount. */
     val display: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayLarge
 

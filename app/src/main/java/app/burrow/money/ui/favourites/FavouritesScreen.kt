@@ -29,7 +29,7 @@ import app.burrow.money.ui.components.LocalSnackbar
 import app.burrow.money.ui.components.TonalIconButton
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.plan.DetailFrame
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import kotlinx.coroutines.flow.SharingStarted
@@ -97,7 +97,7 @@ fun FavouritesScreen(vm: FavouritesViewModel, onBack: () -> Unit) {
             )
         }
         Text(
-            stringResource(R.string.favourites_how), style = BurrowType.body, color = c.onSurfaceVariant,
+            stringResource(R.string.favourites_how), style = UnspentType.body, color = c.onSurfaceVariant,
             modifier = Modifier.padding(top = Space.block, start = Space.small, end = Space.small),
         )
     }

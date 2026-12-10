@@ -1,6 +1,6 @@
 # Size, speed and responsiveness
 
-Burrow must feel instant on a ₹8,000 phone and stay tiny.
+Unspent must feel instant on a ₹8,000 phone and stay tiny.
 
 ## Budgets (fail the release if missed)
 | Metric | Budget | How to check |

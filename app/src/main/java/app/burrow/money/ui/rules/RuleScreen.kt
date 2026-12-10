@@ -1,6 +1,6 @@
 package app.burrow.money.ui.rules
 
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.SheetFooter
 import app.burrow.money.ui.components.SheetHeader
 import app.burrow.money.ui.components.SheetBody
@@ -31,8 +31,8 @@ import app.burrow.money.capture.Direction
 import app.burrow.money.capture.NumberStyle
 import app.burrow.money.capture.Parsed
 import app.burrow.money.domain.MoneyFormat
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterTitleHeader
 import app.burrow.money.ui.components.IconCircle
@@ -44,7 +44,7 @@ import app.burrow.money.ui.components.PillTextField
 import app.burrow.money.ui.components.ScreenTopBar
 import app.burrow.money.ui.components.SectionHeader
 import app.burrow.money.ui.components.marksFor
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Space
 import java.util.Locale
 
@@ -94,7 +94,7 @@ fun RuleScreen(vm: RuleViewModel, onBack: () -> Unit) {
             SectionHeader(stringResource(R.string.test_it))
             Column(verticalArrangement = Arrangement.spacedBy(Space.block)) {
                 PillTextField(test, vm::setTest, stringResource(R.string.test_hint), leading = painterResource(R.drawable.ic_content_paste_regular), clearLabel = stringResource(R.string.clear))
-                if (test.isBlank()) Text(stringResource(R.string.test_help, senderLabel(rule)), style = BurrowType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.grid))
+                if (test.isBlank()) Text(stringResource(R.string.test_help, senderLabel(rule)), style = UnspentType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.grid))
                 if (test.isNotBlank()) {
                     val p = vm.read(rule, test)
                     MessageBox(stringResource(R.string.message), test, marksFor(p?.spans.orEmpty()))
@@ -104,7 +104,7 @@ fun RuleScreen(vm: RuleViewModel, onBack: () -> Unit) {
                             p.payee != null -> stringResource(R.string.test_reads_to, MoneyFormat.of(p.currency ?: "INR").plain(p.amountMinor), p.payee)
                             else -> stringResource(R.string.test_reads, MoneyFormat.of(p.currency ?: "INR").plain(p.amountMinor))
                         },
-                        style = BurrowType.body,
+                        style = UnspentType.body,
                         color = if (p == null) c.error else c.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Space.grid),
                     )
@@ -113,9 +113,9 @@ fun RuleScreen(vm: RuleViewModel, onBack: () -> Unit) {
             if (rule.userMade) {
                 Column(Modifier.padding(top = Space.sectionTop), verticalArrangement = Arrangement.spacedBy(Space.block)) {
                     ListGroup {
-                        ListRow(stringResource(R.string.use_this_rule), 0, 1, trailing = { BurrowSwitch(rule.enabled, vm::setEnabled) })
+                        ListRow(stringResource(R.string.use_this_rule), 0, 1, trailing = { UnspentSwitch(rule.enabled, vm::setEnabled) })
                     }
-                    BurrowButton(
+                    UnspentButton(
                         stringResource(R.string.delete_rule),
                         { vm.delete { undo -> snackbar.show(context.getString(R.string.rule_deleted), undo) }; onBack() },
                         Modifier.fillMaxWidth(), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular),
@@ -124,7 +124,7 @@ fun RuleScreen(vm: RuleViewModel, onBack: () -> Unit) {
             } else {
                 Text(
                     stringResource(R.string.built_in_rule, packName(rule.id)),
-                    style = BurrowType.body, color = c.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = UnspentType.body, color = c.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = Space.sectionTop),
                 )
             }
@@ -138,7 +138,7 @@ fun RuleScreen(vm: RuleViewModel, onBack: () -> Unit) {
 private fun RenameRuleSheet(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(current) }
     val ok = name.isNotBlank()
-    app.burrow.money.ui.components.BurrowSheet(onDismiss) {
+    app.burrow.money.ui.components.UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.rename_rule), onDismiss, stringResource(R.string.rename_rule_line))
         SheetBody {
             PillTextField(
@@ -148,7 +148,7 @@ private fun RenameRuleSheet(current: String, onDismiss: () -> Unit, onSave: (Str
             )
         }
         app.burrow.money.ui.components.SheetFooter {
-            BurrowButton(
+            UnspentButton(
                 stringResource(R.string.save), { if (ok) onSave(name) }, Modifier.fillMaxWidth(),
                 kind = if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = app.burrow.money.ui.theme.Size.buttonBottom,
             )

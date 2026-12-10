@@ -79,7 +79,7 @@ def today():
 
 
 def capture():
-    # The capture notification as it pops up over Today (heads-up): only Burrow's own notification
+    # The capture notification as it pops up over Today (heads-up): only Unspent's own notification
     # shows. The pulled-down shade also showed the emulator's "Serial console enabled" notice.
     d.nav("Today")
     d.adb("emu", "sms", "send", "HDFCBK", "Rs.240.00 debited from A/c XX1234 to VPA thirdwave@okicici. UPI Ref 4821.")
@@ -90,7 +90,7 @@ def capture():
 
 
 def review():
-    # Two CheckCards (44): a new payee under a payee Burrow knows by its word (Swiggy: Food, ready to save).
+    # Two CheckCards (44): a new payee under a payee Unspent knows by its word (Swiggy: Food, ready to save).
     sms("Rs.180.00 debited from A/c XX1234 on 20-10-26 to VPA chaayos.paytm@hdfc. UPI Ref 629184001.")
     sms("Rs.320.00 debited from A/c XX1234 on 20-10-26 to VPA swiggy.food@icici. UPI Ref 629184002.")
     smoke.recover()
@@ -125,7 +125,7 @@ def rules():
     d.tap("Auto-capture")
     if d.exists("not understood", contains=True, timeout=4):
         d.tap("not understood", contains=True)
-        # Review opens on Not understood (116): CheckCards with what Burrow read and "Is this right?".
+        # Review opens on Not understood (116): CheckCards with what Unspent read and "Is this right?".
         time.sleep(1.5)
         shot(os.path.join(RAW, "rules.png"))
     else:

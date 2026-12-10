@@ -23,6 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import app.burrow.money.AppContainer
+import app.burrow.money.BuildConfig
 import app.burrow.money.R
 import app.burrow.money.ui.theme.Space
 import androidx.compose.foundation.layout.padding
@@ -32,8 +33,8 @@ import app.burrow.money.data.Settings
 import app.burrow.money.domain.NotABackup
 import app.burrow.money.data.passwordHint
 import app.burrow.money.domain.WrongPassword
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.ConfirmDialog
 import app.burrow.money.ui.components.IconCircle
@@ -47,7 +48,7 @@ import app.burrow.money.ui.components.SheetFooter
 import app.burrow.money.ui.components.SheetHeader
 import app.burrow.money.ui.plan.DetailFrame
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import kotlinx.coroutines.launch
 
@@ -149,7 +150,8 @@ fun BackupScreen(app: AppContainer, settings: Settings, onBack: () -> Unit) {
                 onClick = { pickFile.launch(arrayOf("*/*")) },
             )
         }
-        if (!ready) Text(stringResource(R.string.backup_explain), style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.grid).padding(top = Space.block))
+        // With Drive (play, github) the line says so: "never uploads anything" sat under Connect Google Drive.
+        if (!ready) Text(stringResource(if (BuildConfig.DRIVE_BACKUP) R.string.backup_explain_drive else R.string.backup_explain), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.grid).padding(top = Space.block))
     }
 
     when (sheet) {
@@ -160,7 +162,7 @@ fun BackupScreen(app: AppContainer, settings: Settings, onBack: () -> Unit) {
             sheet = null
             scope.launch { app.backup.setPassword(pw); snackbar.show(context.getString(R.string.password_saved)) }
         }
-        BackupSheet.SCHEDULE -> BurrowSheet({ sheet = null }) {
+        BackupSheet.SCHEDULE -> UnspentSheet({ sheet = null }) {
             SheetHeader(stringResource(R.string.automatic_backup), { sheet = null })
             SheetBody {
                 val opts = listOf("OFF", "DAILY", "WEEKLY")
@@ -257,17 +259,17 @@ fun PasswordSheet(title: String, line: String, confirm: Boolean, button: String,
     var a by rememberSaveable { mutableStateOf("") }
     var b by rememberSaveable { mutableStateOf("") }
     val ok = a.length >= 6 && (!confirm || a == b)
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss, line)
         SheetBody {
             PasswordField(a, { a = it }, stringResource(R.string.password))
             if (confirm) PasswordField(b, { b = it }, stringResource(R.string.password_again))
-            if (confirm && b.isNotEmpty() && a != b) Text(stringResource(R.string.passwords_differ), style = BurrowType.body, color = MaterialTheme.colorScheme.error)
-            if (a.isNotEmpty() && a.length < 6) Text(stringResource(R.string.password_short), style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (error != null) Text(error, style = BurrowType.body, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = Space.small))
+            if (confirm && b.isNotEmpty() && a != b) Text(stringResource(R.string.passwords_differ), style = UnspentType.body, color = MaterialTheme.colorScheme.error)
+            if (a.isNotEmpty() && a.length < 6) Text(stringResource(R.string.password_short), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (error != null) Text(error, style = UnspentType.body, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = Space.small))
         }
         SheetFooter {
-            BurrowButton(button, { if (ok) onDone(a) }, Modifier.fillMaxWidth(), if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom)
+            UnspentButton(button, { if (ok) onDone(a) }, Modifier.fillMaxWidth(), if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom)
         }
     }
 }

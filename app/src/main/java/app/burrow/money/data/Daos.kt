@@ -742,7 +742,7 @@ data class SourceCount(val source: String, val count: Int)
 /** Day, amount and payee of a transaction: enough to spot one already here (Import). */
 data class TxnKey(val at: Long, val amount: Long, val payee: String?)
 
-/** The next round (docs/IDEAS.md, burrow-next): split parts, refunds, favourites, import mappings, trust. */
+/** The next round (docs/IDEAS.md, unspent-next): split parts, refunds, favourites, import mappings, trust. */
 @Dao
 interface NextDao {
     // Import › Replace: the user's own transactions and what hangs off them (samples are left alone).

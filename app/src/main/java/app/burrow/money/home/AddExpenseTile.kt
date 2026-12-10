@@ -10,7 +10,7 @@ import app.burrow.money.MainActivity
 import app.burrow.money.R
 
 /**
- * Quick settings tile (03): "Add expense · Burrow" with the Burrow mark; opens New expense directly
+ * Quick settings tile (03): "Add expense · Unspent" with the Unspent mark; opens New expense directly
  * (behind the app lock when it is on). On a locked phone it asks to unlock first.
  */
 class AddExpenseTile : TileService() {

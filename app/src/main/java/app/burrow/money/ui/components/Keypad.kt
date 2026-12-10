@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.burrow.money.R
 import app.burrow.money.domain.AmountInput
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -129,7 +129,7 @@ fun NumberPad(onKey: (Key) -> Unit, modifier: Modifier = Modifier, showDot: Bool
 @Composable
 private fun TextKey(text: String, modifier: Modifier, onClick: () -> Unit) {
     KeyShape(MaterialTheme.colorScheme.surfaceContainerLow, modifier, label = null, onClick = onClick) {
-        CappedFontScale { Text(text, style = BurrowType.keypad, color = MaterialTheme.colorScheme.onSurface) }
+        CappedFontScale { Text(text, style = UnspentType.keypad, color = MaterialTheme.colorScheme.onSurface) }
     }
 }
 

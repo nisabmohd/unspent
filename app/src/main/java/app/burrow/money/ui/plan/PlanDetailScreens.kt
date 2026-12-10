@@ -37,7 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.ConfirmDialog
@@ -132,7 +132,7 @@ fun SubscriptionsScreen(vm: SubscriptionsViewModel, onBack: () -> Unit, onAdd: (
                 shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_autorenew_regular)) },
                 title = stringResource(R.string.no_subscriptions),
                 line = stringResource(R.string.no_subscriptions_line),
-                button = { BurrowButton(stringResource(R.string.add_subscription), { onAdd(BillForm(kind = "SUBSCRIPTION")) }, kind = ButtonKind.TONAL, icon = painterResource(R.drawable.ic_add_regular)) },
+                button = { UnspentButton(stringResource(R.string.add_subscription), { onAdd(BillForm(kind = "SUBSCRIPTION")) }, kind = ButtonKind.TONAL, icon = painterResource(R.drawable.ic_add_regular)) },
             )
             return@DetailFrame
         }
@@ -238,7 +238,7 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
         onBack,
         actions = { TonalIconButton(painterResource(R.drawable.ic_edit_regular), stringResource(R.string.edit), { onEdit(g.id) }) },
         bottom = if (!s.line.reached && s.added.isNotEmpty()) ({
-            BurrowButton(stringResource(R.string.add_money), { adding = true }, Modifier.fillMaxWidth(), icon = painterResource(R.drawable.ic_add_regular), height = Size.buttonBottom)
+            UnspentButton(stringResource(R.string.add_money), { adding = true }, Modifier.fillMaxWidth(), icon = painterResource(R.drawable.ic_add_regular), height = Size.buttonBottom)
         }) else null,
     ) {
         if (s.line.reached) {
@@ -272,7 +272,7 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
                 shape = { app.burrow.money.ui.components.Ghost(painterResource(app.burrow.money.ui.components.duotoneIcon(g.icon)), g.colorHue) },
                 title = stringResource(R.string.nothing_added),
                 line = listOfNotNull(stringResource(R.string.goal_empty_line, g.name), pace).joinToString(" "),
-                button = if (!s.line.reached) ({ BurrowButton(stringResource(R.string.add_money), { adding = true }, kind = ButtonKind.TONAL, icon = painterResource(R.drawable.ic_add_regular)) }) else null,
+                button = if (!s.line.reached) ({ UnspentButton(stringResource(R.string.add_money), { adding = true }, kind = ButtonKind.TONAL, icon = painterResource(R.drawable.ic_add_regular)) }) else null,
             )
         }
         if (s.added.isNotEmpty()) {
@@ -291,7 +291,7 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
                 }
             }
         }
-        BurrowButton(
+        UnspentButton(
             stringResource(R.string.delete_goal), { confirmDelete = true },
             Modifier.fillMaxWidth().padding(top = Space.sectionTop), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular),
         )
@@ -361,7 +361,7 @@ fun NewGoalScreen(vm: NewGoalViewModel, onClose: () -> Unit, onSaved: () -> Unit
     var pickDate by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         ScreenTopBar(painterResource(R.drawable.ic_close_regular), stringResource(R.string.close), onClose, title = stringResource(R.string.new_goal)) {
-            BurrowButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (vm.canSave(f)) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (vm.canSave(f)) ButtonKind.FILLED else ButtonKind.OFF)
         }
         app.burrow.money.ui.components.BlockColumn(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.screen).padding(bottom = Space.screen),
@@ -369,7 +369,7 @@ fun NewGoalScreen(vm: NewGoalViewModel, onClose: () -> Unit, onSaved: () -> Unit
             // The goal as it will look (133): its circle and name.
             androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth(), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.block)) {
                 CategoryCircle(f.icon, f.hue, size = app.burrow.money.ui.theme.Size.iconCircleBig)
-                androidx.compose.material3.Text(f.name.ifBlank { stringResource(R.string.new_goal) }, style = app.burrow.money.ui.theme.BurrowType.titleSmall, color = c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                androidx.compose.material3.Text(f.name.ifBlank { stringResource(R.string.new_goal) }, style = app.burrow.money.ui.theme.UnspentType.titleSmall, color = c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             LabeledField(stringResource(R.string.name)) {
                 PillTextField(f.name, { v -> vm.edit { it.copy(name = v) } }, stringResource(R.string.goal_name_hint), leading = painterResource(R.drawable.ic_edit_note_regular), clearLabel = stringResource(R.string.clear))
@@ -379,7 +379,7 @@ fun NewGoalScreen(vm: NewGoalViewModel, onClose: () -> Unit, onSaved: () -> Unit
             }
             // Under the fields it is about (134), not at the bottom of the form.
             if (f.tried && !vm.canSave(f)) {
-                androidx.compose.material3.Text(stringResource(R.string.goal_cant_save), style = app.burrow.money.ui.theme.BurrowType.body, color = c.error, modifier = Modifier.padding(start = Space.headingInset))
+                androidx.compose.material3.Text(stringResource(R.string.goal_cant_save), style = app.burrow.money.ui.theme.UnspentType.body, color = c.error, modifier = Modifier.padding(start = Space.headingInset))
             }
             ListGroup {
                 ListRow(

@@ -16,6 +16,28 @@ Screen numbers point to `design/screens/`.
 - [ ] India pack: an SBI Card rule ("Txn of Rs 899.00 on SBI Card ending 3321 at …", sender JD-SBICRD); until then Check a
       message names it "SBICRD", not "SBI Card" (design 240). Use the capture-rules skill with real messages
 
+## Rename to Unspent: what only you can do (0.5.0)
+The package id stays `app.burrow.money` (Play, F-Droid and installs carry on), and so do `burrow.db`, the Keystore
+alias and the backup marker; old `burrow-….burrow` backups still list and restore. Everything people see says Unspent.
+- [ ] GitHub: rename the repo `nisabmohd/burrow` → `unspent` (Settings › General), then here
+      `git remote set-url origin https://github.com/nisabmohd/unspent.git`. Never make a new repo called `burrow`:
+      GitHub's redirect is how 0.4.2 GitHub builds find the 0.5.0 update.
+- [ ] GitHub › Settings › Secrets › Actions: add `UNSPENT_KEYSTORE_BASE64`, `UNSPENT_KEYSTORE_PASSWORD`,
+      `UNSPENT_KEY_ALIAS`, `UNSPENT_KEY_PASSWORD` with the same values as the `BURROW_*` ones, then delete those.
+- [ ] Your laptop: rename the env vars `BURROW_KEYSTORE_PATH`, `BURROW_KEYSTORE_PASSWORD`, `BURROW_KEY_ALIAS`,
+      `BURROW_KEY_PASSWORD` to `UNSPENT_*` (shell profile); the keystore file and its alias stay as they are.
+- [ ] Play Console › Main store listing: app name "Unspent: Expense Tracker", short and full description
+      (`fastlane/metadata/android/en-US/`), icon `release/icon-512.png`, feature graphic and the 8 screenshots
+      from `release/`. A name change goes through review.
+- [ ] Google Cloud › OAuth consent screen: app name Unspent and the new logo (people see it when connecting Drive).
+- [ ] F-Droid (fdroiddata, `metadata/app.burrow.money.yml`): Name/AutoName Unspent, SourceCode, IssueTracker and
+      Changelog URLs on github.com/nisabmohd/unspent.
+- [ ] Anywhere else the app is listed or linked: the mid apps page, socials, Obtainium links you've shared.
+- [ ] Optional: rename this folder `~/Downloads/burrow` → `unspent`. Claude's saved memory for this project is
+      keyed to the folder path, so tell Claude when you do and it'll move it.
+- [ ] Claude Design: the PNGs in `design/screens/` still say "Burrow" (About, Welcome, notification previews, lock
+      screen…): ask for them with "Unspent" and the Mound and door logo.
+
 ## On your phone (USB debugging; user will connect it)
 - [ ] Pending Google Cloud / Play Console setup — Drive with a Google account: connect, back up, clear data, restore, compare counts; 11 backups keep 10; switch
       account; disconnect; delete backups; `adb shell cmd jobscheduler run -f app.burrow.money 3101` while charging

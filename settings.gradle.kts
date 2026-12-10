@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Burrow"
+rootProject.name = "Unspent"
 include(":app")
 include(":baselineprofile")

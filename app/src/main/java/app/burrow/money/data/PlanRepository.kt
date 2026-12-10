@@ -65,7 +65,7 @@ data class SubscriptionHint(val payee: String, val amount: Long, val categoryId:
  * "Not paid yet" until it is marked (CLAUDE.md § Behaviour).
  */
 class PlanRepository(
-    private val db: BurrowDatabase,
+    private val db: UnspentDatabase,
     private val money: MoneyRepository,
     private val strings: Strings,
     private val zone: ZoneId = ZoneId.systemDefault(),

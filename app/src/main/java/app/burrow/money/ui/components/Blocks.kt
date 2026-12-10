@@ -43,7 +43,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import app.burrow.money.ui.theme.WidgetValueMinSize
 import androidx.compose.ui.unit.dp
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -75,9 +75,9 @@ fun CenterHeader(
     Column(modifier.fillMaxWidth().padding(vertical = Space.small), horizontalAlignment = Alignment.CenterHorizontally) {
         icon()
         Spacer(Modifier.height(Space.block))
-        Text(title, style = BurrowType.titleSmall, color = c.onSurface)
-        Text(value, style = BurrowType.display, color = if (bad) c.error else c.onSurface)
-        if (line != null) Text(line, style = BurrowType.body, color = if (bad) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(title, style = UnspentType.titleSmall, color = c.onSurface)
+        Text(value, style = UnspentType.display, color = if (bad) c.error else c.onSurface)
+        if (line != null) Text(line, style = UnspentType.body, color = if (bad) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center)
         if (progress != null) {
             Spacer(Modifier.height(Space.block))
             ThinBar(progress, if (bad) c.error else c.primary, Modifier.padding(horizontal = Space.grid))
@@ -130,13 +130,13 @@ fun Note(
                 Icon(icon, null, tint = onCircle, modifier = Modifier.size(Size.iconInCircle))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = BurrowType.titleSmall, color = fg)
-                if (line != null) Text(line, style = BurrowType.body, color = fg.copy(alpha = app.burrow.money.ui.theme.Alpha.onTintLine))
+                Text(title, style = UnspentType.titleSmall, color = fg)
+                if (line != null) Text(line, style = UnspentType.body, color = fg.copy(alpha = app.burrow.money.ui.theme.Alpha.onTintLine))
             }
-            if (!stacked && action != null && onAction != null) TextButton(onClick = onAction) { Text(action, style = BurrowType.button, color = fg) }
+            if (!stacked && action != null && onAction != null) TextButton(onClick = onAction) { Text(action, style = UnspentType.button, color = fg) }
             else if (arrow != null) Icon(arrow, null, tint = fg)
         }
-        if (stacked) TextButton(onClick = onAction!!, modifier = Modifier.align(Alignment.End)) { Text(action!!, style = BurrowType.button, color = fg) }
+        if (stacked) TextButton(onClick = onAction!!, modifier = Modifier.align(Alignment.End)) { Text(action!!, style = UnspentType.button, color = fg) }
     }
 }
 
@@ -192,17 +192,17 @@ private fun ColumnScope.WidgetText(label: String, icon: Painter, value: String, 
     val c = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
         Icon(icon, null, tint = c.primary, modifier = Modifier.size(Size.iconSmall))
-        Text(label, style = BurrowType.label, color = c.onSurfaceVariant)
+        Text(label, style = UnspentType.label, color = c.onSurfaceVariant)
     }
     if (value.isNotEmpty()) {
         Spacer(Modifier.height(Space.block))
         // One line always: a long name ("Food & drinks" at large text) shrinks to fit, then ends in "…".
         BasicText(
-            value, style = BurrowType.title.copy(color = c.onSurface), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = WidgetValueMinSize, maxFontSize = BurrowType.title.fontSize),
+            value, style = UnspentType.title.copy(color = c.onSurface), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = WidgetValueMinSize, maxFontSize = UnspentType.title.fontSize),
         )
     }
-    if (line.isNotEmpty()) Text(line, style = BurrowType.body, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    if (line.isNotEmpty()) Text(line, style = UnspentType.body, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
 }
 
 /**
@@ -214,9 +214,9 @@ fun EmptyState(shape: @Composable () -> Unit, title: String, line: String, butto
     Column(Modifier.fillMaxWidth().padding(top = top, bottom = Space.empty, start = Space.sheet, end = Space.sheet), horizontalAlignment = Alignment.CenterHorizontally) {
         shape()
         Spacer(Modifier.height(Space.screen))
-        Text(title, style = BurrowType.title, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        Text(title, style = UnspentType.title, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Space.small))
-        Text(line, style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = Size.emptyLine))
+        Text(line, style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = Size.emptyLine))
         if (button != null) { Spacer(Modifier.height(Space.sheet)); button() }
     }
 }
@@ -318,8 +318,8 @@ fun CenterTitleHeader(icon: Painter, title: String, modifier: Modifier = Modifie
     Column(modifier.fillMaxWidth().padding(vertical = Space.small), horizontalAlignment = Alignment.CenterHorizontally) {
         HeaderIcon(icon)
         Spacer(Modifier.height(Space.block))
-        Text(title, style = BurrowType.title, color = c.onSurface, textAlign = TextAlign.Center)
-        if (line != null) Text(line, style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = Size.headerLine))
+        Text(title, style = UnspentType.title, color = c.onSurface, textAlign = TextAlign.Center)
+        if (line != null) Text(line, style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = Size.headerLine))
     }
 }
 
@@ -337,15 +337,15 @@ fun StatusTile(icon: Painter, hue: Float, status: String?, title: String, line: 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             IconCircle(icon, hue = hue)
             Spacer(Modifier.weight(1f))
-            if (status != null) Text(status, style = BurrowType.label, color = c.onSurfaceVariant)
+            if (status != null) Text(status, style = UnspentType.label, color = c.onSurfaceVariant)
         }
         Spacer(Modifier.height(Space.small))
         // Half a 320 dp screen is too narrow for "Auto-capture" at 16 sp: shrink, never clip.
         androidx.compose.foundation.text.BasicText(
-            title, style = BurrowType.titleSmall.copy(color = c.onSurface), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = BurrowType.button.fontSize, maxFontSize = BurrowType.titleSmall.fontSize),
+            title, style = UnspentType.titleSmall.copy(color = c.onSurface), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = UnspentType.button.fontSize, maxFontSize = UnspentType.titleSmall.fontSize),
         )
-        Text(line, style = BurrowType.body, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(line, style = UnspentType.body, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

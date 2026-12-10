@@ -37,7 +37,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.burrow.money.ui.theme.BAR_STAGGER_MS
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Chart
 import app.burrow.money.ui.theme.Easing
 import app.burrow.money.ui.theme.Size
@@ -116,7 +116,7 @@ fun PillBarChart(
                     if (shown) {
                         // Wider than its slot on dense charts (31 days on a 360 dp phone): centred, never clipped.
                         Text(
-                            b.label, style = BurrowType.label, color = if (i == selected) c.primary else c.onSurfaceVariant, maxLines = 1, softWrap = false,
+                            b.label, style = UnspentType.label, color = if (i == selected) c.primary else c.onSurfaceVariant, maxLines = 1, softWrap = false,
                             modifier = Modifier.wrapContentWidth(unbounded = true),
                         )
                     }
@@ -236,7 +236,7 @@ fun RingPercent(fraction: Float, color: Color, track: Color, size: Dp = Size.ico
             CappedFontScale(1f) {
                 Text(
                     "${Math.round(fraction * 100)}%",
-                    style = when { size >= Size.ringWide -> BurrowType.title; size > Size.iconCircle -> BurrowType.label; else -> BurrowType.tiny },
+                    style = when { size >= Size.ringWide -> UnspentType.title; size > Size.iconCircle -> UnspentType.label; else -> UnspentType.tiny },
                     color = c.onSurface,
                     maxLines = 1,
                 )

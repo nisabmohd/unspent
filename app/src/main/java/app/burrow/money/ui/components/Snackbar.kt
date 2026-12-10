@@ -41,10 +41,10 @@ val LocalSnackbar = staticCompositionLocalOf<UndoSnackbar> { error("No UndoSnack
 
 /**
  * 24 dp snackbar (one-shape rule), inverse colours, Undo in the light primary tone. Text is Material's
- * bodyMedium = BurrowType.body. Swipe it sideways either way to dismiss it (no undo).
+ * bodyMedium = UnspentType.body. Swipe it sideways either way to dismiss it (no undo).
  */
 @Composable
-fun BurrowSnackbarHost(state: UndoSnackbar, modifier: Modifier = Modifier) {
+fun UnspentSnackbarHost(state: UndoSnackbar, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     SnackbarHost(state.host, modifier) { data ->
         // A fresh swipe state per snackbar, so the next one doesn't start already swiped away.

@@ -38,7 +38,7 @@ data class NetWorth(val total: Long, val excluded: List<AccountEntity>, val coun
  * so a screen never sees an empty database for a moment (no "₹0" flash, no empty state flash).
  */
 class MoneyRepository(
-    private val db: BurrowDatabase,
+    private val db: UnspentDatabase,
     private val settings: SettingsRepository,
     private val strings: Strings,
 ) {

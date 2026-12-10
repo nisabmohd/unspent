@@ -38,7 +38,7 @@ object RuleBuilder {
     /** An amount token: optional currency letters/symbol, then a number. */
     fun isAmount(token: String): Boolean = AMOUNT_TOKEN.matches(token)
 
-    // --- Check a message (52, final 12 Nov): Burrow's own reading of a message no rule could read. ---
+    // --- Check a message (52, final 12 Nov): Unspent's own reading of a message no rule could read. ---
 
     /** Words after which a name follows: "to VPA zomato@…", "at DECATHLON", "towards ZOMATO", "from RAHUL". */
     private val NAME_AFTER = Regex("""(?i)\b(?:vpa|towards|at|to|from|by)\s+(?=(\S+))""")  // lookahead: "to VPA zomato" tries both

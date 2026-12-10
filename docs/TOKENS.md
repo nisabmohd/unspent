@@ -28,7 +28,7 @@ Other accents in Appearance: Rose 345, Rust 12, Amber 38, Green 150, Teal 192, B
 | `error` | #B82832 | #F9949B | Overdue, over budget, failure text |
 | `errorContainer` | #FCD9DB | #62282C | Error note |
 | `onErrorContainer` | #5A161B | #FDD8DB | On errorContainer |
-| `warningContainer` | #FBE6C1 | #524128 | Paused / attention note (Burrow extra) |
+| `warningContainer` | #FBE6C1 | #524128 | Paused / attention note (Unspent extra) |
 | `onWarningContainer` | #533313 | #FBE6C1 | On warningContainer |
 
 **Colour rules**
@@ -63,7 +63,7 @@ draws strokes heavier than Android): Lexend 440 / 540, Outfit 450 / 550, Atkinso
 Grotesk 490 / 620 (`Type.kt`). Screens still only say 400 or 500.
 Numbers use tabular figures (`tnum`) so amounts line up.
 
-| Style (`BurrowType.`) | Size / line | Weight | Used for |
+| Style (`UnspentType.`) | Size / line | Weight | Used for |
 |---|---|---|---|
 | `display` | 44 / 52, −0.5 tracking | 500 | Today hero amount, centred-header amount, keypad amount |
 | `headline` | 28 / 36 | 500 | Tab titles; welcome/intro headline uses 36 / 44 |
@@ -122,7 +122,7 @@ Only two shapes exist (user, 2026-10-19):
   text tall, the marked words in onPrimaryContainer (`Size.markCorner`; the design's <mark>, 44 / 52); a ringed choice in Fix it stays a pill.
 Exceptions: a message inside a CheckCard is a box inside a 24 dp card, so a step smaller (`Shapes.inset`, 16 dp; 44, final 12 Nov). And one drawing, not a surface: the empty state's ghost rows (`Shapes.ghost`, 20 dp, white front / surfaceContainerLow back, 1 dp hairline and a soft two-layer shadow in light; 9 & 12 Nov).
 No 4/8/12 dp squares anywhere. App icon: 112/512 corner (the launcher masks it anyway); the in-app logo tile
-(About, Welcome) uses the same ratio, `Shapes.logo(side)` (24.5 dp on 112, as PNG 124). Logo: `tools/burrow_mark.py` (see CLAUDE.md).
+(About, Welcome) uses the same ratio, `Shapes.logo(side)` (24.5 dp on 112, as PNG 124). Logo: `tools/unspent_mark.py` (see CLAUDE.md).
 
 ## Elevation
 Tonal, not shadows. Level 0: page, cards, rows. Level 1: sheets. Level 3: FAB, snackbar.

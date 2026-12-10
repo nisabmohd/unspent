@@ -25,7 +25,7 @@ import app.burrow.money.data.TxnType
 import app.burrow.money.notify.WeeklySummary
 import app.burrow.money.notify.weeklySummaryFlow
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.IconCircle
@@ -107,7 +107,7 @@ fun SundayReviewScreen(
         onBack, stringResource(R.string.sunday_review),
         bottom = {
             if (s.toReview > 0) {
-                BurrowButton(pluralStringResource(R.plurals.save_n_and_finish, s.toReview, s.toReview), {
+                UnspentButton(pluralStringResource(R.plurals.save_n_and_finish, s.toReview, s.toReview), {
                     vm.saveAll { n, undo ->
                         if (n > 0) snackbar.show(context.resources.getQuantityString(R.plurals.n_payments_saved, n, n), undo)
                         vm.finished(context.findActivity())
@@ -115,7 +115,7 @@ fun SundayReviewScreen(
                     }
                 }, Modifier.fillMaxWidth(), icon = painterResource(R.drawable.ic_check_regular), height = Size.buttonBottom)
             } else {
-                BurrowButton(stringResource(R.string.done), { vm.finished(context.findActivity()); onBack() }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
+                UnspentButton(stringResource(R.string.done), { vm.finished(context.findActivity()); onBack() }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
             }
         },
     ) {

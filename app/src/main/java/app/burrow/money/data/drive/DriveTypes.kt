@@ -2,7 +2,7 @@ package app.burrow.money.data.drive
 
 import androidx.activity.result.IntentSenderRequest
 
-/** The answer to "may Burrow use the user's Google Drive?" (play and github builds, see `DriveBackup`). */
+/** The answer to "may Unspent use the user's Google Drive?" (play and github builds, see `DriveBackup`). */
 sealed interface DriveAuth {
     /** Allowed: an access token for Drive's hidden app folder. */
     data class Token(val value: String) : DriveAuth
@@ -22,7 +22,7 @@ enum class DriveResult {
     WIFI_NEEDED,
     /** The Google account's storage is full. */
     FULL,
-    /** The scheduled backup found that Google wants the user to allow Burrow again. */
+    /** The scheduled backup found that Google wants the user to allow Unspent again. */
     NEEDS_CONSENT,
     /** No backup password yet: Drive backups are encrypted with it, like folder backups. */
     NO_PASSWORD,

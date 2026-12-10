@@ -31,7 +31,7 @@ class ListRowTest(private val widthDp: Float, private val fontScale: Float) {
     @get:Rule val rule = createComposeRule()
 
     @Test fun plainRowIsNotTappable() {
-        rule.show(width, fontScale) { ListGroup { ListRow("Your data stays yours", 0, 1, supporting = "Burrow never sends your data anywhere") } }
+        rule.show(width, fontScale) { ListGroup { ListRow("Your data stays yours", 0, 1, supporting = "Unspent never sends your data anywhere") } }
         rule.onNodeWithText("Your data stays yours").assertHasNoClickAction()
     }
 
@@ -49,7 +49,7 @@ class ListRowTest(private val widthDp: Float, private val fontScale: Float) {
                 ListRow(
                     "Payment apps", 0, 1, supporting = "GPay, PhonePe, Paytm and every other app that shows a payment",
                     lead = { IconCircle(painterResource(R.drawable.ic_check_regular)) },
-                    trailing = { BurrowSwitch(true, {}) },
+                    trailing = { UnspentSwitch(true, {}) },
                 )
             }
         }

@@ -1,11 +1,11 @@
-# Burrow — project rules
+# Unspent — project rules
 
-Burrow is an open-source Android expense tracker. It records payments by itself from bank messages,
+Unspent is an open-source Android expense tracker. It records payments by itself from bank messages,
 reminds you of bills and shows what is left. **It never sends your data anywhere.**
-Package `app.burrow.money` · by **mid apps** (developer mark in `design/logo/mid-apps/`) · GNU GPL v3 · Play title "Burrow: Expense Tracker".
+Package `app.burrow.money` · by **mid apps** (developer mark in `design/logo/mid-apps/`) · GNU GPL v3 · Play title "Unspent: Expense Tracker".
 **Logo** ("Mound and door", `burrow-logo-mound.zip`, 2026-12-10; it replaced the three arches, which read as NotebookLM): a low hill with a small door over a ground line, white on burgundy `#A3294A`. **One geometry,
-`tools/burrow_mark.py`, writes every copy, each centred exactly on its canvas (as Weft's):** launcher foreground and
-monochrome (42 dp of the 108 dp canvas: 15 dp each side of the 72 dp that show, the same padding as Unpeep and Asusual), `ic_notification` (20 of 24; also tinted in `BurrowLogo`, the widget and the
+`tools/unspent_mark.py`, writes every copy, each centred exactly on its canvas (as Weft's):** launcher foreground and
+monochrome (42 dp of the 108 dp canvas: 15 dp each side of the 72 dp that show, the same padding as Unpeep and Asusual), `ic_notification` (20 of 24; also tinted in `UnspentLogo`, the widget and the
 quick-settings tile), the store icon (`release/`, fastlane, `design/logo/`), the wordmark and SVGs. Store shots and the feature
 graphic (`tools/store_shots.py`, `tools/feature_graphic.py`, run by `tools/capture.py`) are laid out as Asusual's: a plain
 headline that says what the feature does, key phrase in pale rose, the screen running off the bottom on burgundy (user, 10 Dec).
@@ -14,7 +14,7 @@ Never hand-edit those files; change the script and run it.
 Read before working: `docs/DESIGN.md` (rules), `docs/TOKENS.md`, `docs/COMPONENTS.md`,
 `docs/SCREENS.md` (with `design/screens/*.png`, light; `design/screens/dark/` keeps a few key screens in dark, not a copy of every one (user, 12 Nov); 239–244 are the final 12 Nov rounds), `docs/NEXT.md`, `docs/MOTION.md`, `docs/PERFORMANCE.md`,
 `docs/CAPTURE.md`, `docs/DATA.md`, `docs/COPY.md`, `docs/ICONS.md`. Today's work: `TODO.md`.
-The PNGs are the source of truth for layout, sizes and colours. `design/prototype/burrow-prototype.html`
+The PNGs are the source of truth for layout, sizes and colours. `design/prototype/unspent-prototype.html`
 (not in git) is the clickable version.
 
 ## What the app is (USP, in order)
@@ -46,7 +46,7 @@ investments with live prices, tax module, document vault, multiple ledgers.
 - Screens use only the components in `docs/COMPONENTS.md`. Missing one? Add it there first. Never invent a new
   element or one-off style; copy the nearest existing screen. UI without a PNG goes on TODO.md as
   "Design review: …" for the user to check (user, 2026-11-08).
-- Pickers, filters and choices are bottom sheets (`BurrowSheet`). Dialogs only confirm delete, replace data and archiving an account that still holds money (user, 2026-11-12); a wrong password shows in its sheet (144).
+- Pickers, filters and choices are bottom sheets (`UnspentSheet`). Dialogs only confirm delete, replace data and archiving an account that still holds money (user, 2026-11-12); a wrong password shows in its sheet (144).
 - Icons: Solar Linear (outline) vector drawables only, one style everywhere, no duotone (480 Design, CC BY 4.0, credited in About › Licences; `ic_<name>_<regular|fill|duotone>`, user, 2026-10-31), see `docs/ICONS.md`.
 - Release: R8 full, minify + shrink resources, baseline profile committed. APK < 5 MB.
 - Build and run after every change; one commit per working step. Never `./gradlew clean` bare: use `:app:clean`.
@@ -116,7 +116,7 @@ gives (`home/WidgetLayout.kt`, as Weft; nothing cut), within min/max resize limi
 - Refunds lower their category's spending, never count as income. Split payments stay one row in
   Activity; each part counts in its own category and budget.
 - Notifications: app name + time, title, one line, no buttons (except the capture notification).
-  Small icon is always the Burrow mark, `R.drawable.ic_notification` (user, 2026-10-20), never an icon-set glyph.
+  Small icon is always the Unspent mark, `R.drawable.ic_notification` (user, 2026-10-20), never an icon-set glyph.
 
 ## Working with Claude
 - Start each session with `TODO.md`: pick the next unticked day, build it screen by screen against its PNGs.

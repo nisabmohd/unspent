@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Burrow colour, exactly as the prototype draws it (design/tokens.json, docs/TOKENS.md).
+ * Unspent colour, exactly as the prototype draws it (design/tokens.json, docs/TOKENS.md).
  * Everything comes from one seed hue; the default is Rose, 345.
  *
  * Roles (never use a colour outside its role):
@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
  * - primaryContainer: Today's hero only, summary icon circles, the welcome panel.
  * - secondaryContainer: selected chip / row / tab pill, info notes.
  * - error / errorContainer: overdue, over budget, failures. Nothing else is red.
- * - warning container (Burrow extra): paused / needs attention notes.
+ * - warning container (Unspent extra): paused / needs attention notes.
  * Amounts are never coloured, except "₹710 over" in red.
  */
 private fun tone(hue: Float, s: Int, l: Float): Color = Color.hsl(hue, s / 100f, l / 100f)

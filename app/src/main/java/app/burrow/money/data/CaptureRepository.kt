@@ -43,7 +43,7 @@ sealed interface CaptureResult {
  */
 class CaptureRepository(
     private val context: Context,
-    private val db: BurrowDatabase,
+    private val db: UnspentDatabase,
     private val settings: SettingsRepository,
     private val money: MoneyRepository,
     private val engine: RuleEngine,
@@ -222,7 +222,7 @@ class CaptureRepository(
     }
 
     /**
-     * The category Burrow *knows* for a payment (To review's Ready to save, 44): the one usually picked for this
+     * The category Unspent *knows* for a payment (To review's Ready to save, 44): the one usually picked for this
      * merchant, else the one the message's words point at ("petrol", "Swiggy"). Null = a new shop: the guess is only
      * "your most used", so To review asks (Pick a category).
      */

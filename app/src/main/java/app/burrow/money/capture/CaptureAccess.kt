@@ -41,7 +41,7 @@ object CaptureAccess {
             source == android.content.pm.PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE
     }
 
-    /** Burrow's App info page, where "Allow restricted settings" lives (⋮ menu). */
+    /** Unspent's App info page, where "Allow restricted settings" lives (⋮ menu). */
     fun appInfo(context: Context): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

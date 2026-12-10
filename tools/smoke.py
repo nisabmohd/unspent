@@ -1,6 +1,6 @@
 
 #!/usr/bin/env python3
-"""End-to-end smoke check of every Burrow feature on a connected emulator or phone.
+"""End-to-end smoke check of every Unspent feature on a connected emulator or phone.
 
 Installs a fresh debug build (which seeds the sample month on first launch), then runs one short
 check per feature and prints PASS/FAIL. Exit code is the number of failures. A check also fails
@@ -859,7 +859,7 @@ def sms_capture_dedupes_and_reviews():
         seen = [n.label for n in d.dump() if "to review" in n.label]
         raise AssertionError(f"expected 2 to review (the 240 and one 180), saw {seen or 'none'}")
     d.tap("2 payments to review")
-    # Final 12 Nov (44): CheckCards. Both payees are new to Burrow: "?" cards, Save off, the bottom button waits.
+    # Final 12 Nov (44): CheckCards. Both payees are new to Unspent: "?" cards, Save off, the bottom button waits.
     assert d.exists("Pick categories first", timeout=2), "Save should wait while no payment is ready"
     d.tap("Food & drinks")  # the first card's chip: now it is ready
     save = d.find("Save 1 ready", timeout=3)
@@ -958,16 +958,16 @@ def not_understood_waits_for_teach():
     d.tap("1 message not understood")
     # Review opens on its Not understood tab.
     assert d.exists("Not understood · 1", timeout=5), "Review did not open on the Not understood tab"
-    # Final 12 Nov (116): a CheckCard with Burrow's own reading; Edit opens Fix it; Yes, save keeps the rule.
+    # Final 12 Nov (116): a CheckCard with Unspent's own reading; Edit opens Fix it; Yes, save keeps the rule.
     assert d.exists("Zomato", timeout=3), "the card doesn't name who was paid"
-    assert d.exists("Burrow read the marked parts. Right?", timeout=2), "the card doesn't ask about what Burrow read"
-    assert d.exists("−₹2,350", timeout=2), "Burrow didn't read the amount"
+    assert d.exists("Unspent read the marked parts. Right?", timeout=2), "the card doesn't ask about what Unspent read"
+    assert d.exists("−₹2,350", timeout=2), "Unspent didn't read the amount"
     d.tap("Edit")
     assert d.exists("What’s wrong?", timeout=5), "Edit didn't open Fix it"
     d.tap("Amount")
     assert d.exists("Tap the right amount", timeout=3), "fixing the amount doesn't ask for it"
     d.tap("Done")
-    assert d.exists("Is this right?", timeout=3), "Done didn't show Burrow's reading"
+    assert d.exists("Is this right?", timeout=3), "Done didn't show Unspent's reading"
     d.tap("Yes, save")
     assert d.exists("messages like this are read", contains=True, timeout=3), "saving didn't say messages like it are read now"
     d.back()
@@ -1125,11 +1125,11 @@ def activity_all_days_is_whole():
 @check
 def licences_open_their_text():
     # Every licence row opens its full text inside the app (no browser, no network).
-    open_more_row("About Burrow")
+    open_more_row("About Unspent")
     d.scroll_to("Licences")
     d.tap("Licences")
-    assert d.exists("GNU General Public License v3.0", timeout=5), "Burrow's own licence missing"
-    for row, words in [("Burrow", "GNU GENERAL PUBLIC LICENSE"), ("Solar icons", "480 Design"), ("Lexend font", "SIL Open Font License")]:
+    assert d.exists("GNU General Public License v3.0", timeout=5), "Unspent's own licence missing"
+    for row, words in [("Unspent", "GNU GENERAL PUBLIC LICENSE"), ("Solar icons", "480 Design"), ("Lexend font", "SIL Open Font License")]:
         d.tap(row, contains=True)
         assert d.exists(words, contains=True, timeout=5), f"{row}: licence text not shown in the app"
         assert d.PACKAGE + "/" in d.shell("dumpsys window | grep mCurrentFocus"), f"{row}: left the app"
@@ -1222,7 +1222,7 @@ def pasted_message_is_read_first():
     tap_node(nodes[1]); d.type_text("TESTBK")
     d.tap("Continue")
     # Final 12 Nov (52): a pasted message is read the same way; its type comes from "debited".
-    assert d.exists("Burrow read it as", timeout=5), "a pasted message isn't read first"
+    assert d.exists("Unspent read it as", timeout=5), "a pasted message isn't read first"
     assert d.exists("Expense", contains=True, timeout=2), "the type isn't filled in from the message's words"
     d.tap("Close")
     d.back()
@@ -1538,12 +1538,12 @@ def launcher_long_press_shows_shortcuts():
     w, h = d.screen_size()
     d.swipe(w // 2, int(h * 0.85), w // 2, int(h * 0.2), 300)  # open all apps
     time.sleep(1.5)
-    icon = d.find("Burrow", timeout=4)
+    icon = d.find("Unspent", timeout=4)
     if icon is None:  # search for it
-        d.type_text("Burrow")
+        d.type_text("Unspent")
         time.sleep(1.5)
-        icon = d.find("Burrow", timeout=4)
-    assert icon, "Burrow isn't in the launcher's app list"
+        icon = d.find("Unspent", timeout=4)
+    assert icon, "Unspent isn't in the launcher's app list"
     d.shell(f"input swipe {icon.center[0]} {icon.center[1]} {icon.center[0]} {icon.center[1]} 1200")
     time.sleep(1.5)
     nodes = d.dump()
@@ -1555,7 +1555,7 @@ def launcher_long_press_shows_shortcuts():
 
 
 def pin_widget(which):
-    """Asks the launcher to put a Burrow widget on the home screen (debug build) and accepts its dialog."""
+    """Asks the launcher to put an Unspent widget on the home screen (debug build) and accepts its dialog."""
     d.shell(f"am start -W -n {d.PACKAGE}/app.burrow.money.MainActivity")
     d.shell(f"am broadcast -a app.burrow.money.debug.PIN_WIDGET --es which {which} -p {d.PACKAGE}")
     for label in ("Add to home screen", "ADD TO HOME SCREEN", "Add automatically", "Add"):

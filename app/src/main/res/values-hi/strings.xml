@@ -15,7 +15,7 @@
     <string name="dates">तारीख़ें</string>
     <string name="clear_all">सब हटाएँ</string>
     <string name="welcome_headline">पैसा जो ख़ुद हिसाब रखे</string>
-    <string name="welcome_line">जैसे हमेशा भुगतान करते हैं, वैसे ही करें। Burrow उसे दर्ज करता है, बिल याद दिलाता है और बताता है कि कितना बचा है।</string>
+    <string name="welcome_line">जैसे हमेशा भुगतान करते हैं, वैसे ही करें। Unspent उसे दर्ज करता है, बिल याद दिलाता है और बताता है कि कितना बचा है।</string>
     <string name="get_started">शुरू करें</string>
     <string name="welcome_footer">मुफ़्त और ओपन सोर्स</string>
     <string name="restore_backup">बैकअप से वापस लाएँ</string>
@@ -128,7 +128,7 @@
     <string name="intro1_title">भुगतान ख़ुद दर्ज होते हैं</string>
     <string name="intro1_line">हमेशा की तरह भुगतान करें। बैंक का SMS आते ही एक टैप में सेव।</string>
     <string name="intro2_title">सब इसी फ़ोन पर रहता है</string>
-    <string name="intro2_line">Burrow आपका डेटा कभी कहीं नहीं भेजता। यह सिर्फ़ रक़म और किसे दिया, यही रखता है।</string>
+    <string name="intro2_line">Unspent आपका डेटा कभी कहीं नहीं भेजता। यह सिर्फ़ रक़म और किसे दिया, यही रखता है।</string>
     <string name="intro3_title">दो चीज़ों की अनुमति दें</string>
     <string name="intro3_line">Android आपसे पूछेगा। आप इन्हें कभी भी बंद कर सकते हैं।</string>
     <string name="intro_sms_from">HDFC Bank · अभी</string>
@@ -600,7 +600,7 @@
     <string name="hide_amounts">रक़म छिपाएँ</string>
     <string name="hide_amounts_line">टैप करने तक %1$s दिखता है</string>
     <string name="show_amounts">रक़म दिखाएँ</string>
-    <string name="about_burrow">Burrow के बारे में</string>
+    <string name="about_unspent">Unspent के बारे में</string>
     <string name="about_line">वर्ज़न %1$s · मुफ़्त और ओपन सोर्स · निजी</string>
     <string name="delete_all">सारा डेटा मिटाएँ</string>
     <string name="back_up_first">पहले बैकअप लें</string>
@@ -646,7 +646,7 @@
     <string name="n_budget_alerts_line">जब बजट का 80% ख़र्च हो जाए, और जब पूरा ख़त्म हो जाए</string>
     <string name="n_monthly_summary">मासिक सारांश</string>
     <string name="n_monthly_summary_line">पिछले महीने का ख़र्च, हर 1 तारीख़ को</string>
-    <string name="burrow_now">Burrow · अभी</string>
+    <string name="unspent_now">Unspent · अभी</string>
     <string name="preview_notification_title">Third Wave Coffee को %1$s</string>
     <string name="preview_notification_line">HDFC ••1234 · श्रेणी चुनें</string>
     <string name="summary_title">आपका %1$s</string>
@@ -668,7 +668,7 @@
     <string name="pins_differ">PIN मेल नहीं खाए। फिर कोशिश करें।</string>
     <string name="wrong_pin">गलत PIN</string>
     <string name="wait_seconds">बहुत सारी कोशिशें। %1$d सेकंड रुकें।</string>
-    <string name="unlock_burrow">Burrow खोलें</string>
+    <string name="unlock_unspent">Unspent खोलें</string>
     <string name="use_pin">PIN इस्तेमाल करें</string>
     <string name="use_fingerprint">फ़िंगरप्रिंट इस्तेमाल करें</string>
     <string name="pin_saved">PIN सेट हुआ। ऐप लॉक चालू है।</string>
@@ -690,8 +690,8 @@
     <string name="keep_last_7_line">पुराने बैकअप हटा दिए जाते हैं</string>
     <string name="restore">रीस्टोर</string>
     <plurals name="removes_n_backups">
-        <item quantity="one">Burrow का %1$d बैकअप मिटाएगा</item>
-        <item quantity="other">Burrow के %1$d बैकअप मिटाएगा</item>
+        <item quantity="one">Unspent का %1$d बैकअप मिटाएगा</item>
+        <item quantity="other">Unspent के %1$d बैकअप मिटाएगा</item>
     </plurals>
     <plurals name="n_backups">
         <item quantity="one">%1$d बैकअप</item>
@@ -702,7 +702,7 @@
         <item quantity="other">%1$,d लेन-देन</item>
     </plurals>
     <string name="restore_from_file">किसी और फ़ाइल से रीस्टोर करें</string>
-    <string name="backup_explain">बैकअप आपके पासवर्ड से एन्क्रिप्ट होकर आपके चुने फ़ोल्डर में सेव होते हैं, जैसे वह फ़ोल्डर जिसे आपका क्लाउड ऐप सिंक करता है। Burrow कभी कुछ अपलोड नहीं करता।</string>
+    <string name="backup_explain">बैकअप आपके पासवर्ड से एन्क्रिप्ट होकर आपके चुने फ़ोल्डर में सेव होते हैं, जैसे वह फ़ोल्डर जिसे आपका क्लाउड ऐप सिंक करता है। Unspent कभी कुछ अपलोड नहीं करता।</string>
     <string name="backup_password">बैकअप पासवर्ड</string>
     <string name="backup_password_line">वापस लाने के लिए यही चाहिए। इसे वापस नहीं पाया जा सकता।</string>
     <string name="password">पासवर्ड</string>
@@ -712,7 +712,7 @@
     <string name="password_saved">पासवर्ड सेव हुआ</string>
     <string name="enter_backup_password">बैकअप के लिए आपका रखा पासवर्ड</string>
     <string name="try_again">फिर कोशिश करें</string>
-    <string name="not_a_backup">यह फ़ाइल Burrow बैकअप नहीं है</string>
+    <string name="not_a_backup">यह फ़ाइल Unspent बैकअप नहीं है</string>
     <string name="replace_title">सब कुछ बदलें?</string>
     <plurals name="replace_text">
         <item quantity="one">इस फ़ोन का डेटा बैकअप से बदल दिया जाएगा (%1$,d लेन-देन)।</item>
@@ -732,8 +732,8 @@
     <string name="source_code">सोर्स कोड</string>
     <string name="source_code_line">मुफ़्त और ओपन सोर्स · GPL v3</string>
     <string name="data_stays">आपका डेटा आपका ही रहता है</string>
-    <string name="data_stays_line">Burrow इसे कभी कहीं नहीं भेजता</string>
-    <string name="rate">Burrow को रेटिंग दें</string>
+    <string name="data_stays_line">Unspent इसे कभी कहीं नहीं भेजता</string>
+    <string name="rate">Unspent को रेटिंग दें</string>
     <string name="report_problem">समस्या बताएँ</string>
     <string name="licences">लाइसेंस</string>
     <string name="welcome_left">%1$s बचा</string>
@@ -823,7 +823,7 @@
     <string name="set_on">%1$s को सेट</string>
     <string name="add_currency">मुद्रा जोड़ें</string>
     <string name="rate_title">%2$s में 1 %1$s</string>
-    <string name="rate_sheet_line">दर आप डालते हैं; Burrow उसे कभी खोजता नहीं</string>
+    <string name="rate_sheet_line">दर आप डालते हैं; Unspent उसे कभी खोजता नहीं</string>
     <string name="rate_note">पिछली बार %1$s को सेट। हर लेन-देन अपनी इस्तेमाल की दर रखता है, इसलिए इतिहास कभी नहीं बदलता।</string>
     <string name="rate_note_new">हर लेन-देन अपनी इस्तेमाल की दर रखता है, इसलिए इतिहास कभी नहीं बदलता।</string>
     <string name="upcoming">आने वाला</string>
@@ -843,7 +843,7 @@
     <string name="choose_photo">फ़ोटो चुनें</string>
     <string name="choose_file">फ़ाइल चुनें</string>
     <string name="pdf_or_image">PDF या तस्वीर</string>
-    <string name="saved_in_burrow">%1$s · Burrow में सेव</string>
+    <string name="saved_in_unspent">%1$s · Unspent में सेव</string>
     <string name="remove_named">%1$s हटाएँ</string>
     <plurals name="n_files">
         <item quantity="one">%1$d फ़ाइल</item>
@@ -891,7 +891,7 @@
     <string name="safe_to_spend_today">आज ख़र्च के लिए सुरक्षित</string>
     <string name="safe_today_line">आज %1$s तक ख़र्च सुरक्षित</string>
     <string name="widget_dash">–</string>
-    <string name="widget_open_once">इसे भरने के लिए Burrow एक बार खोलें</string>
+    <string name="widget_open_once">इसे भरने के लिए Unspent एक बार खोलें</string>
     <string name="widget_left_line">%2$s में %1$s बचे · %3$s</string>
     <string name="widget_over_line">%2$s में %1$s ज़्यादा</string>
     <string name="widget_no_budget">रोज़ का अंक देखने के लिए मासिक बजट रखें</string>
@@ -981,7 +981,7 @@
     <string name="bring_history">अपना पुराना हिसाब लाएँ</string>
     <string name="bring_history_line">पुराने ऐप से निकाली फ़ाइल चुनें। यह इसी फ़ोन पर पढ़ी जाती है।</string>
     <string name="from_another_app">दूसरे ऐप से</string>
-    <string name="from_burrow">Burrow से</string>
+    <string name="from_unspent">Unspent से</string>
     <string name="app_cashew">Cashew</string>
     <string name="app_walnut">Walnut</string>
     <string name="app_money_manager">Money Manager</string>
@@ -1006,7 +1006,7 @@
     <string name="others_go_here">बाकी यहाँ जाएँगे</string>
     <string name="skip_already_here">जो पहले से हैं, छोड़ें</string>
     <string name="nothing_to_import">इंपोर्ट के लिए कुछ नहीं</string>
-    <string name="nothing_to_import_line">इस फ़ाइल में Burrow के पढ़ने लायक भुगतान नहीं हैं। देखें कि यह %1$s की CSV फ़ाइल है।</string>
+    <string name="nothing_to_import_line">इस फ़ाइल में Unspent के पढ़ने लायक भुगतान नहीं हैं। देखें कि यह %1$s की CSV फ़ाइल है।</string>
     <string name="pick_another_file">दूसरी फ़ाइल चुनें</string>
     <plurals name="import_n">
         <item quantity="one">%,d लेन-देन इंपोर्ट करें</item>
@@ -1125,7 +1125,7 @@
     <string name="add_now">अभी जोड़ें</string>
     <string name="added_now">जोड़ा गया</string>
     <string name="upcoming_added_title">%1$s %2$s आज जोड़ा गया</string>
-    <string name="upcoming_added_line">आज देय था · पूर्ववत करने के लिए Burrow खोलें</string>
+    <string name="upcoming_added_line">आज देय था · पूर्ववत करने के लिए Unspent खोलें</string>
     <string name="upcoming_lowers_safe">आगे आने वाले खर्च सुरक्षित राशि घटाएँ</string>
     <string name="coming_up_this_week">इस हफ़्ते %1$s आने वाला</string>
     <string name="amount_this_week">इस हफ़्ते %1$s</string>
@@ -1151,13 +1151,13 @@
     <string name="not_understood_title">समझ नहीं आए</string>
     <string name="not_understood_line">ये भुगतान जैसे लगे, पर कोई नियम इन्हें पढ़ नहीं पाया। एक बार सिखाएँ, फिर ऐसे संदेश पढ़े जाएँगे।</string>
     <string name="nothing_to_check">जाँचने को कुछ नहीं</string>
-    <string name="nothing_to_check_line">जो संदेश Burrow अभी पढ़ नहीं पाता, वे यहाँ दिखते हैं।</string>
+    <string name="nothing_to_check_line">जो संदेश Unspent अभी पढ़ नहीं पाता, वे यहाँ दिखते हैं।</string>
     <string name="teach">सिखाएँ</string>
     <string name="capture_off_title">ऑटो-कैप्चर बंद है</string>
     <string name="capture_off_line">पेमेंट अपने-आप दर्ज हों, इसके लिए बैंक SMS या पेमेंट ऐप चालू करें</string>
     <string name="capture_off_line_apps">पेमेंट अपने-आप दर्ज हों, इसके लिए पेमेंट ऐप चालू करें</string>
     <string name="restricted_title">Android ऐक्सेस रोक रहा है</string>
-    <string name="restricted_line">Burrow एक फ़ाइल से इंस्टॉल हुआ है। एक बार Android की सेटिंग में स्विच आज़माएँ, फिर ऐप की जानकारी में ⋮ › प्रतिबंधित सेटिंग की अनुमति दें पर टैप करें और यहाँ दोबारा चालू करें</string>
+    <string name="restricted_line">Unspent एक फ़ाइल से इंस्टॉल हुआ है। एक बार Android की सेटिंग में स्विच आज़माएँ, फिर ऐप की जानकारी में ⋮ › प्रतिबंधित सेटिंग की अनुमति दें पर टैप करें और यहाँ दोबारा चालू करें</string>
     <string name="app_info">ऐप की जानकारी</string>
     <string name="check_for_updates">अपडेट देखें</string>
     <string name="checking_updates">देख रहे हैं…</string>
@@ -1172,7 +1172,7 @@
     <string name="install">इंस्टॉल करें</string>
     <string name="downloading">डाउनलोड हो रहा है…</string>
     <string name="downloading_percent">डाउनलोड हो रहा है… %1$d%%</string>
-    <string name="allow_installs_hint">Burrow को ऐप इंस्टॉल करने की अनुमति दें, फिर इंस्टॉल करें पर टैप करें।</string>
+    <string name="allow_installs_hint">Unspent को ऐप इंस्टॉल करने की अनुमति दें, फिर इंस्टॉल करें पर टैप करें।</string>
     <string name="update_failed">डाउनलोड पूरा नहीं हुआ।</string>
     <string name="open_release_page">रिलीज़ पेज खोलें</string>
     <string name="paused">रुका है</string>
@@ -1207,13 +1207,13 @@
     <string name="teach_fix">रक़म पर फिर से टैप करें।</string>
     <string name="use_for_messages_like_this">ऐसे संदेशों के लिए इस्तेमाल करें</string>
     <string name="test_help">%1$s का कोई संदेश पेस्ट करें; जो हिस्से पढ़े जाते हैं वे हाइलाइट होंगे।</string>
-    <string name="licences_line">Burrow और जो यह इस्तेमाल करता है</string>
+    <string name="licences_line">Unspent और जो यह इस्तेमाल करता है</string>
     <string name="licences_app">ऐप</string>
     <string name="licences_libraries">लाइब्रेरी</string>
     <string name="licences_icons_fonts">आइकन और फ़ॉन्ट</string>
     <string name="enter_backup_password_title">बैकअप पासवर्ड डालें</string>
     <string name="wrong_password_again">गलत पासवर्ड। फिर से कोशिश करें।</string>
-    <string name="add_currency_line">दर आप डालते हैं; Burrow उसे कभी खोजता नहीं</string>
+    <string name="add_currency_line">दर आप डालते हैं; Unspent उसे कभी खोजता नहीं</string>
     <string name="hour">घंटा</string>
     <string name="minute">मिनट</string>
     <string name="am_pm">AM या PM</string>
@@ -1268,15 +1268,15 @@
     <string name="disconnect_line">बैकअप Drive में रहेंगे</string>
     <string name="delete_drive_backups">Drive से बैकअप मिटाएँ</string>
     <string name="delete_drive_backups_title">Drive से बैकअप मिटाएँ?</string>
-    <string name="delete_drive_backups_text">इस Google खाते के सभी Burrow बैकअप मिट जाएँगे। यह वापस नहीं होगा।</string>
+    <string name="delete_drive_backups_text">इस Google खाते के सभी Unspent बैकअप मिट जाएँगे। यह वापस नहीं होगा।</string>
     <string name="loading">लोड हो रहा है…</string>
-    <string name="no_drive_backups">इस Drive में अभी कोई Burrow बैकअप नहीं</string>
+    <string name="no_drive_backups">इस Drive में अभी कोई Unspent बैकअप नहीं</string>
     <string name="drive_offline">इंटरनेट नहीं है। ऑनलाइन होने पर फिर कोशिश करें</string>
     <string name="drive_wifi_needed">सिर्फ़ Wi-Fi चालू है। Wi-Fi से जुड़ें या इसे बंद करें</string>
     <string name="drive_full">आपकी Google Drive भर गई है। जगह खाली करके फिर कोशिश करें</string>
-    <string name="drive_allow_again">Google चाहता है कि आप Burrow को फिर से अनुमति दें</string>
+    <string name="drive_allow_again">Google चाहता है कि आप Unspent को फिर से अनुमति दें</string>
     <string name="drive_failed">Google Drive तक नहीं पहुँच पाए। फिर कोशिश करें</string>
-    <string name="drive_refused">बैकअप रखने के लिए Burrow को Google Drive चाहिए। फिर से जोड़ें और Google Drive चुनें</string>
+    <string name="drive_refused">बैकअप रखने के लिए Unspent को Google Drive चाहिए। फिर से जोड़ें और Google Drive चुनें</string>
     <string name="drive_backed_up">Google Drive पर बैकअप हो गया</string>
     <string name="drive_deleted">Drive से बैकअप मिटा दिए</string>
     <string name="drive_disconnected">हटा दिया। आपके बैकअप Drive में रहेंगे</string>
@@ -1442,7 +1442,7 @@
     <string name="no_subscriptions">अभी कोई सब्सक्रिप्शन नहीं</string>
     <string name="no_subscriptions_line">Netflix, Spotify और जो कुछ भी आप बार-बार भरते हैं, वह यहाँ दिखता है, साल भर के खर्च के साथ।</string>
     <string name="add_subscription">सब्सक्रिप्शन जोड़ें</string>
-    <string name="account_empty_line">%1$s से भुगतान यहाँ दिखते हैं, चाहे आप उन्हें जोड़ें या Burrow उन्हें आपके बैंक SMS से दर्ज करे।</string>
+    <string name="account_empty_line">%1$s से भुगतान यहाँ दिखते हैं, चाहे आप उन्हें जोड़ें या Unspent उन्हें आपके बैंक SMS से दर्ज करे।</string>
     <string name="no_payments_yet">अभी कोई भुगतान नहीं</string>
     <string name="nothing_spent_yet">अभी कुछ खर्च नहीं हुआ</string>
     <string name="budget_empty_line">%1$s में भुगतान यहाँ दिखते हैं। इस महीने इसके लिए आपके पास %2$s हैं।</string>
@@ -1489,8 +1489,8 @@
     <string name="ready_to_save">सेव के लिए तैयार</string>
     <string name="review_seen_before">पहले देखे हुए</string>
     <string name="pick_a_category_header">श्रेणी चुनें</string>
-    <string name="review_new">Burrow के लिए नए</string>
-    <string name="review_not_sure">Burrow को पक्का नहीं · यह किसके लिए था?</string>
+    <string name="review_new">Unspent के लिए नए</string>
+    <string name="review_not_sure">Unspent को पक्का नहीं · यह किसके लिए था?</string>
     <string name="pick_categories_first">पहले श्रेणियाँ चुनें</string>
     <plurals name="save_n_ready">
         <item quantity="one">%d तैयार सेव करें</item>
@@ -1502,7 +1502,7 @@
     </plurals>
     <string name="check_a_message">संदेश जाँचें</string>
     <string name="n_of_m">%2$d में से %1$d</string>
-    <string name="burrow_read_it_as">Burrow ने इसे ऐसे पढ़ा</string>
+    <string name="unspent_read_it_as">Unspent ने इसे ऐसे पढ़ा</string>
     <string name="from_your_sms">आपके SMS से</string>
     <string name="is_this_right">क्या यह सही है?</string>
     <string name="no_fix_it">नहीं, ठीक करें</string>
@@ -1524,10 +1524,11 @@
     <string name="back_to_review">समीक्षा पर लौटें</string>
     <string name="not_set">तय नहीं</string>
     <string name="pick_type_first">पहले खर्च, आय, रिफ़ंड या ट्रांसफ़र चुनें</string>
-    <string name="missed_hint">Burrow ने ऐसे संदेश पहले नहीं देखे। एक बार जाँचें, फिर ऐसे बाकी आपके लिए पढ़े जाएँगे।</string>
-    <string name="read_marked_right">Burrow ने चिह्नित हिस्से पढ़े। सही है?</string>
+    <string name="missed_hint">Unspent ने ऐसे संदेश पहले नहीं देखे। एक बार जाँचें, फिर ऐसे बाकी आपके लिए पढ़े जाएँगे।</string>
+    <string name="read_marked_right">Unspent ने चिह्नित हिस्से पढ़े। सही है?</string>
     <string name="password_hint_row">%1$s · बदलने के लिए टैप करें</string>
     <string name="password_change_line">अभी %1$s। अब से बने बैकअप नए पासवर्ड से खुलेंगे; पुराने बैकअप पुराने पासवर्ड से ही खुलेंगे।</string>
     <string name="rate_line">Play Store पर</string>
     <string name="change_password">पासवर्ड बदलें</string>
+    <string name="backup_explain_drive">बैकअप आपके पासवर्ड से एन्क्रिप्ट होकर आपके चुने फ़ोल्डर में, या जोड़ने पर आपकी अपनी Google Drive में सेव होते हैं। इसके अलावा कुछ भी फ़ोन से बाहर नहीं जाता।</string>
 </resources>

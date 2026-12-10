@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import app.burrow.money.R
 import app.burrow.money.data.Settings
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonGroup
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.IconCircle
@@ -40,7 +40,7 @@ import app.burrow.money.ui.components.SectionHeader
 import app.burrow.money.ui.plan.DetailFrame
 import app.burrow.money.ui.theme.AccentSeeds
 import app.burrow.money.ui.theme.BodyFont
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -74,7 +74,7 @@ fun AppearanceScreen(settings: Settings, actions: AppearanceActions, onBack: () 
                     stringResource(R.string.dynamic_colour), 0, 1,
                     supporting = stringResource(if (t.dynamicColor) R.string.dynamic_colour_on else R.string.dynamic_colour_line),
                     lead = { IconCircle(painterResource(R.drawable.ic_wallpaper_duotone)) },
-                    trailing = { BurrowSwitch(t.dynamicColor, actions::dynamic) },
+                    trailing = { UnspentSwitch(t.dynamicColor, actions::dynamic) },
                 )
             }
         }
@@ -108,9 +108,9 @@ fun FontScreen(settings: Settings, actions: AppearanceActions, onBack: () -> Uni
     val money = LocalMoney.current
     DetailFrame(onBack, stringResource(R.string.font_and_size)) {
         Column(Modifier.fillMaxWidth().clip(Shapes.surface).background(c.surfaceContainerLow).padding(Space.card)) {
-            Text(stringResource(R.string.preview), style = BurrowType.label, color = c.onSurfaceVariant)
-            Text(stringResource(R.string.preview_title, money.plain(money.digitsUnitValue() * 120_000)), style = BurrowType.title, color = c.onSurface)
-            Text(stringResource(R.string.preview_line), style = BurrowType.body, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.preview), style = UnspentType.label, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.preview_title, money.plain(money.digitsUnitValue() * 120_000)), style = UnspentType.title, color = c.onSurface)
+            Text(stringResource(R.string.preview_line), style = UnspentType.body, color = c.onSurfaceVariant)
         }
         SectionHeader(stringResource(R.string.font))
         val fonts = listOf(
@@ -128,7 +128,7 @@ fun FontScreen(settings: Settings, actions: AppearanceActions, onBack: () -> Uni
                     lead = {
                         // Font previews are the one place a font is set by hand (TYPOGRAPHY exception).
                         Box(Modifier.size(Size.iconCircle).clip(Shapes.pill).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
-                            Text("Aa", style = BurrowType.titleSmall.copy(fontFamily = f.family()), color = c.onSurfaceVariant)
+                            Text("Aa", style = UnspentType.titleSmall.copy(fontFamily = f.family()), color = c.onSurfaceVariant)
                         }
                     },
                     trailing = { if (on) Icon(painterResource(R.drawable.ic_check_regular), null, tint = c.primary, modifier = Modifier.size(Size.icon)) },
@@ -147,7 +147,7 @@ private fun app.burrow.money.domain.MoneyFormat.digitsUnitValue(): Long {
     return u
 }
 
-/** Language (65): the phone's, or one Burrow ships. Applies at once. */
+/** Language (65): the phone's, or one Unspent ships. Applies at once. */
 @Composable
 fun LanguageScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -155,7 +155,7 @@ fun LanguageScreen(onBack: () -> Unit) {
     val current = AppLanguage.current(context)
     val system = AppLanguage.systemLocale(context)
     DetailFrame(onBack, stringResource(R.string.language)) {
-        Text(stringResource(R.string.language_line), style = BurrowType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(start = Space.grid, bottom = Space.block))
+        Text(stringResource(R.string.language_line), style = UnspentType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(start = Space.grid, bottom = Space.block))
         val rows = listOf<Triple<String?, String, String>>(Triple(null, stringResource(R.string.system_default), system.getDisplayName(system))) +
             AppLanguage.LANGUAGES.map { Triple(it.tag, it.nativeName, it.englishName) }
         ListGroup {
@@ -166,7 +166,7 @@ fun LanguageScreen(onBack: () -> Unit) {
                     lead = {
                         if (tag == null) IconCircle(painterResource(R.drawable.ic_smartphone_duotone))
                         else Box(Modifier.size(Size.iconCircle).clip(Shapes.pill).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
-                            Text(name.take(1), style = BurrowType.button, color = c.onSurfaceVariant)
+                            Text(name.take(1), style = UnspentType.button, color = c.onSurfaceVariant)
                         }
                     },
                     trailing = { if (on) Icon(painterResource(R.drawable.ic_check_regular), null, tint = c.primary, modifier = Modifier.size(Size.icon)) },
