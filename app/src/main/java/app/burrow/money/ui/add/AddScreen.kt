@@ -2,7 +2,7 @@ package app.burrow.money.ui.add
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,15 +24,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -119,6 +124,19 @@ fun AddContent(
         vm.save(done)
     }
     val imeUp = WindowInsets.isImeVisible
+    // The keyboard went down (back, or Done) while Paid to had it: Paid to lets go, so the keypad and the
+    // amount's caret come back alone, never with a second caret still blinking in Paid to.
+    val focus = LocalFocusManager.current
+    var imeWasUp by remember { mutableStateOf(false) }
+    LaunchedEffect(imeUp) {
+        if (imeWasUp && !imeUp) focus.clearFocus()
+        imeWasUp = imeUp
+    }
+    // Keypad beside the form only on a short, wide window (landscape phone, Day 26). Decided from the
+    // window, not the space the keyboard leaves: a tall keyboard (Samsung) left a box wider than high,
+    // the form was rebuilt beside the keypad, and Paid to lost its focus and the keyboard mid-word.
+    val config = LocalConfiguration.current
+    val side = config.screenWidthDp > config.screenHeightDp && config.screenHeightDp.dp < Size.landscapeMaxHeight
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         ScreenTopBar(
@@ -144,9 +162,8 @@ fun AddContent(
                 modifier = m.padding(start = Space.screen, end = Space.screen, top = Space.small, bottom = Space.screen),
             )
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            // Short and wide (landscape phone): the keypad sits beside the form (Day 26).
-            if (maxWidth > maxHeight && maxHeight < Size.landscapeMaxHeight) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (side) {
                 Row(Modifier.fillMaxSize()) {
                     Form(s, vm, !imeUp, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), onSplit)
                     if (!imeUp) keypad(Modifier.width(Size.keypadSide).align(Alignment.CenterVertically))
