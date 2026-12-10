@@ -24,7 +24,14 @@ Screen numbers point to `design/screens/`.
 
 - [ ] 0.4.2 widgets (89) on your launcher: Add expense with 2 favourites (tap saves, pill says "Saved · tap to undo",
       a second tap within 4 s undoes); Next bill ✓ marks it paid with the toast; "Nothing due" opens Coming up; light + dark
+- [ ] New expense on your Samsung: type a Paid to name; the keyboard stays up mid-word (it closed and jumped to the
+      amount); back closes it and only the amount's caret blinks (Paid to's went on blinking too)
 
+
+## Design review (for Claude Design)
+UI built without a PNG, or changed from its PNG. Each needs a new or updated screen in `design/screens/`.
+Nothing waiting: the 10 Dec review (Fix balance, About, row subtexts, row wrapping, backup password) is in
+`design/screens/` and built.
 
 ## Notes
 - Smoke takes ~1.5 h on the API 35 emulator with animations off; run a part with `python3 tools/smoke.py <names>`.

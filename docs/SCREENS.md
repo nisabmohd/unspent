@@ -71,7 +71,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 |---|---|---|
 | 43-capture-notification | notification (retired 12 Nov, `_retired/`) | "₹240 to Third Wave Coffee · HDFC ••1234 · pick a category" · two category pills · Ignore · Edit (opens New expense filled in) |
 | 44-review | Review (To review tab) | **One screen, two tabs (final 12 Nov, 241/242):** app bar "Review"; `PillTabs` **To review · 3** · **Not understood · 2** (count hidden at 0). To review is **sorted**: **Ready to save** · "Seen before" (category circle · payee · "Food & drinks · 8:05 AM" · amount; tap → Review sheet 234; `SwipeRow` right Save / left Ignore), then **Pick a category** · "New to Burrow" (a ? circle · payee · "Burrow isn't sure · tap to pick" in primary · amount; tap → **What was it for?** 241). Bottom: **Save 2 ready**; once nothing is unsure **Save all 3** (242); nothing ready: off. Empty (170): the Ghost "All caught up" and one tonal button: "Teach 2 messages it missed" (opens the Not understood tab) when there are some, else Back to Today |
-| 48-auto-capture | Auto-capture | centred status (142 payments recorded) · Bank SMS ("Reads messages from banks", always) / Payment apps switches · "2 messages not understood" → Teach · Message rules · Try it / How it works |
+| 48-auto-capture | Auto-capture | centred status (142 payments recorded) · Bank SMS ("Reads payment SMS from your bank", always) / Payment apps switches · "2 messages not understood" → Teach · Message rules · Try it / How it works |
 | 49 / 50 / 51 | Message rules / Rule / Add rule sheet | see `docs/CAPTURE.md`. A built-in pack row opens its rules listed like yours (name · sender · payments read) → the same Rule screen, read-only. Your rules have a pencil in the top bar: Rename rule sheet |
 | 52-teach-message / 149-teach-saved | **Check a message** (was Teach; final 12 Nov) | ✕ · "Check a message" · "1 of 2". **Burrow read it as**: 64 dp `primaryContainer` circle with the type icon, the signed amount in `display` ("−₹2,350"), "Expense · to Zomato", "from Kotak ••4471 · Sat, 18 Oct" (muted). **From your SMS**: the parts it read as `primaryContainer` pills, the type word ("debited") `secondaryContainer`. **Is this right?** footer: **No, fix it** (tonal) · **Yes, save** (filled). Fix it → 235 / 239; in or out unknown → 240; Type → 236. Yes, save: rule saved, snackbar "Saved · messages like this are read from now on", next message. None left (149): the Ghost "All checked" · **Back to Review** |
 
@@ -88,6 +88,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 85-language-region | Customise › Region | Language row · Numbers: pick list (example as title, region as subtitle, round radio right) · Dates: pick list (Written out / Day first / Month first / Year first) · Week: connected button group Monday / Sunday / Saturday · Month starts on row → day value sheet (68) |
 | 86-account-card-net-worth | Card detail | "Count in net worth" switch (off by default for cards and loans); Accounts header says what is excluded; "Lent and borrowed" section lists people |
 | 69 / 70 / 71 / 72 | Backup / App lock / PIN / About | plain lists; PIN keypad with wavy lock shape; About with the logo, version, source, licences |
+| 69, 69b, 143 | Backup › Password | set (69): "Password set · ••••d123 · tap to change" (four dots, then the last 4 characters; the last 2 under 8); not set (69b): "Set a password · Needed to restore". The sheet (143) is "Change password" once set, its line "Now ••••d123. Backups made from now on use the new one; older backups still open with the old one." (review 10 Dec) |
 
 ## Retention features (88–105)
 | PNG | Screen | Notes |
@@ -110,7 +111,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 37-insights-widgets | Insights widgets | A day with a sparkline, Biggest; Top payee lists the next two payees with amounts instead of three identical icons |
 | 103-customise-drag-reorder | Customise › Today | widgets: ⠿ handle (drag to reorder, row lifts) · icon · name · switch. No arrows anywhere |
 | 104-notifications-settings | Notifications | adds "Sunday review" switch (on) |
-| 106-edit-account | Edit account | header preview (icon + colour), Name, Last digits (helps match SMS), Colour (12 hues), Icon (12), Count in net worth, Opening balance, Archive |
+| 106-edit-account | Edit account | header preview (icon + colour), Name, Last digits (helps match SMS), Colour (12 hues), Icon (12), Count in net worth, Fix balance (the account page's row and sheet, user 10 Dec), Archive |
 | 107-edit-account-colour | Edit account (scrolled) | colour and icon pickers, same blocks as Edit category |
 | 110-activity-chart-open | Activity, chart open | the summary row expanded into the 14-day pill chart; ⌃ in its header folds it |
 | 111-type-sheet | Type sheet | from the title "New expense ▾": Expense (money out) · Income (money in) · Transfer |
@@ -123,7 +124,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | PNG | Screen | Layout |
 |---|---|---|
 | 105-brand-logos | Brand | Burrow icon (full, round, dark, themed, notification) and the developer mark "mid apps" |
-| 106-edit-account | Edit account | header preview (icon + colour), Name, Last digits (helps match SMS), Colour (12 hues), Icon (12), Count in net worth, Opening balance, Archive |
+| 106-edit-account | Edit account | header preview (icon + colour), Name, Last digits (helps match SMS), Colour (12 hues), Icon (12), Count in net worth, Fix balance (the account page's row and sheet, user 10 Dec), Archive |
 | 107-edit-account-colour | Edit account (scrolled) | colour and icon pickers, same blocks as Edit category |
 | 108-new-expense-keypad-open | New expense, typing | keypad open, caret after the amount, list fades above it |
 
@@ -146,10 +147,10 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 119-rename-rule-sheet | Rename rule | one pill field (pencil, ✕ clear), Save off while empty |
 | 121-paste-message-sheet | Paste a message | message field (tall pill) + "Who sent it" field, Continue off until text |
 | 122 / 123 | Licences / licence text | grouped rows App · Libraries · Icons and fonts (name · licence · chevron); text screen: name as small title, paragraphs body muted |
-| 72, 124–127 | About + update row | order: Check for updates · Source code · Your data stays yours (shield) · Rate (Play) · Report a problem · Licences; row line: From GitHub Releases / Checking… / You're on the latest version / Couldn't check (error) / Updates come from F-Droid |
+| 72, 72b, 124–127 | About + update row | under the version, centred lines (nothing to tap, so not rows): "Your data stays yours · Burrow never sends it anywhere", and on F-Droid "Updates come from F-Droid" (127). The list holds only rows you can tap: first Rate Burrow · On the Play Store (Play, 72) or Check for updates (GitHub, 72b; none on F-Droid), then Source code · Report a problem · Licences. Update row line: From GitHub Releases / Checking… / You're on the latest version / Couldn't check (error) (review 10 Dec) |
 | 128–132 | Update sheet | ready · downloading (wavy + "Downloading… 42%", Update off) · needs permission (Install) · downloaded (Install) · failed (error line, "Open release page"); What's new block with primary dots; Later + main button |
 | 133 / 134 | New goal | Name, Target, By when (sheet), Icon card 2×4 coloured circles, chosen = primary ring; error "Add a name and a target to save" |
-| 135 / 160 | Time wheel | every time is the **TimeWheelSheet**: hour · minute (5s) · AM/PM columns on a pill band. New expense time (135); More › Notifications › Bill reminders → "Bill reminder time · A day before it is due" (160); Sunday review → "Sunday review time · Every Sunday". Rows read "9:00 AM, a day before" / "Sundays at 6:00 PM" (104); the switch still turns each on or off |
+| 135 / 160 | Time wheel | every time is the **TimeWheelSheet**: hour · minute (5s) · AM/PM columns on a pill band. New expense time (135); More › Notifications › Bill reminders → "Bill reminder time · A day before it is due" (160); Sunday review → "Sunday review time · Every Sunday". Rows read "A day before each bill is due, at 9:00 AM" / "Your week in 30 seconds · Sundays, 6:00 PM" (104; reworded 10 Dec: a subtext says what you get, not only when); the switch still turns each on or off |
 | 136–144 | Sheets | all value sheets are one **ValueSheet** (value + caret, chips, same 3×4 keypad): Type an amount · Text (one field) · Option (pick one, round checks) · Add a currency (search + list) · Fix balance (− amount +, difference line) · Pay card bill / Pay EMI (amount, chips, From, Date) · Backup password set / wrong |
 | 48, 145, 146 | Auto-capture on / off / blocked | switches on only when Android allows; off: info note + the two switches + How it works only; blocked: warning note "Android is blocking access …" + App info |
 | 53, 147, 148 | More tile | On "92% by itself" · Needs access "Tap to fix" · Not set up "Tap to turn on" |
