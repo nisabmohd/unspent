@@ -1068,8 +1068,6 @@
     </plurals>
     <string name="replace_text">%1$s の取引で置き換えます。元に戻せないので、先にバックアップをおすすめします。</string>
     <string name="not_included">含まれません</string>
-    <string name="opening_balance">開始残高</string>
-    <string name="opening_balance_line">%1$s · 「残高を修正」で直せます</string>
     <string name="archive_account">口座をアーカイブ</string>
     <string name="account_archived">口座をアーカイブしました</string>
     <string name="once">1 回</string>

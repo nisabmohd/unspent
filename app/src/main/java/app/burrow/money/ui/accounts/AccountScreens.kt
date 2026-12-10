@@ -583,7 +583,7 @@ private fun PayInSheet(
 
 private val TYPES = listOf(AccountType.BANK, AccountType.CASH, AccountType.WALLET, AccountType.CARD, AccountType.LOAN, AccountType.SAVINGS)
 
-private enum class FormSheet { STATEMENT, DUE, MATURITY, LIMIT, LIMIT_AMOUNT, DUE_AMOUNT, BANK, CARD, CARD_NAME, SAVINGS_AMOUNT, SAVINGS_RATE, SAVINGS_FROM }
+private enum class FormSheet { FIX, STATEMENT, DUE, MATURITY, LIMIT, LIMIT_AMOUNT, DUE_AMOUNT, BANK, CARD, CARD_NAME, SAVINGS_AMOUNT, SAVINGS_RATE, SAVINGS_FROM }
 
 /**
  * New account / edit account: type, name, balance, last digits, and the type's own details.
@@ -601,6 +601,8 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
     val c = MaterialTheme.colorScheme
     val money = LocalMoney.current
     val dates = rememberDateText()
+    val snackbar = LocalSnackbar.current
+    val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<FormSheet?>(null) }
     var editingCard by rememberSaveable { mutableIntStateOf(-1) }
     val typeLabels = TYPES.associateWith { accountTypeLabel(it) }
@@ -844,10 +846,10 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     trailing = { app.burrow.money.ui.components.BurrowSwitch(f.countsInNetWorth, { on -> vm.edit { it.copy(inNetWorth = on) } }) },
                 )
                 if (rows == 2) {
+                    // The account page's Fix balance row (user, 10 Dec): the same row, sheet and Undo.
                     ListRow(
-                        stringResource(R.string.opening_balance), 1, rows,
-                        supporting = stringResource(R.string.opening_balance_line, money.plain(f.opening)),
-                        lead = { IconCircle(painterResource(R.drawable.ic_payments_duotone)) },
+                        stringResource(R.string.fix_balance), 1, rows, supporting = stringResource(R.string.fix_balance_line),
+                        lead = { IconCircle(painterResource(R.drawable.ic_balance_duotone)) }, onClick = { sheet = FormSheet.FIX },
                     )
                 }
             }
@@ -871,6 +873,13 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
         }
     }
     when (sheet) {
+        FormSheet.FIX -> {
+            val held by vm.balance.collectAsStateWithLifecycle()
+            FixBalanceSheet(f.name, held, { sheet = null }) { actual ->
+                sheet = null
+                vm.fixBalance(actual) { undo -> snackbar.show(context.getString(R.string.balance_fixed), undo) }
+            }
+        }
         FormSheet.STATEMENT, FormSheet.DUE -> {
             val statement = sheet == FormSheet.STATEMENT
             app.burrow.money.ui.components.DaySheet(

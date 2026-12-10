@@ -235,17 +235,7 @@ class AccountViewModel(
     /** Fix balance: one adjustment row so the balance matches the bank. Returns how to undo it. */
     fun fixBalance(actual: Long, onDone: (suspend () -> Unit) -> Unit) = viewModelScope.launch {
         val s = state.value ?: return@launch
-        val diff = actual - s.balance
-        if (diff == 0L) return@launch
-        val now = System.currentTimeMillis()
-        val txnId = money.save(
-            TxnEntity(
-                type = if (diff > 0) TxnType.ADJUST_UP else TxnType.ADJUST_DOWN, amount = kotlin.math.abs(diff), currency = s.account.currency,
-                baseAmount = kotlin.math.abs(diff), accountId = id, payee = strings(R.string.balance_fixed), excludeFromStats = true,
-                isSample = s.account.isSample, at = now, createdAt = now, updatedAt = now,
-            ),
-        )
-        onDone { money.delete(txnId) }
+        money.fixBalance(s.account, s.balance, actual, strings)?.let(onDone)
     }
 
     /**
@@ -340,8 +330,6 @@ data class AccountForm(
     val icon: String? = null,
     /** Count in net worth; null = the kind's default (cards and loans off). */
     val inNetWorth: Boolean? = null,
-    /** Edit only: the opening balance, shown with "fix it from Fix balance". */
-    val opening: Long = 0,
     /** CARD: uses this other card's credit limit (null: its own). */
     val sharesLimitWith: Long? = null,
     /** Edit, CARD: the cards on its bill (188); id 0 = added here. */
@@ -441,7 +429,7 @@ class NewAccountViewModel(
                 AccountForm(
                     it.type, it.name, "", it.number.orEmpty(), txt(it.creditLimit), it.statementDay ?: 5, it.dueDay ?: 25,
                     txt(it.emi), it.interestRate.orEmpty(), it.maturityDate?.day(),
-                    hue = it.colorHue, icon = it.icon, inNetWorth = it.includeInNetWorth, opening = it.openingBalance,
+                    hue = it.colorHue, icon = it.icon, inNetWorth = it.includeInNetWorth,
                     sharesLimitWith = it.sharesLimitWith,
                     cards = money.cards.first().filter { c -> c.accountId == it.id }.map { c -> CardDraft(c.id, c.name, c.number) },
                     savingsMode = app.burrow.money.data.savingsModeOf(it), market = it.marketValue, fromId = it.payoutAccountId,
@@ -493,6 +481,12 @@ class NewAccountViewModel(
     val balance: StateFlow<Long> = money.accounts
         .map { list -> list.firstOrNull { it.account.id == editId }?.balance ?: 0L }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
+
+    /** Edit account › Fix balance: the same one adjustment row as the account page; hands back how to undo. */
+    fun fixBalance(actual: Long, onDone: (suspend () -> Unit) -> Unit) {
+        val a = original ?: return
+        viewModelScope.launch { money.fixBalance(a, balance.value, actual, strings)?.let(onDone) }
+    }
 
     fun archive(onDone: (suspend () -> Unit) -> Unit) {
         val a = original ?: return
@@ -642,4 +636,22 @@ fun savingsInfo(
         }
         else -> base.copy(addedThisYear = ins.filter { it.at.day().year == today.year }.sumOf { it.amount }, yearly = app.burrow.money.domain.yearlyInterest(me.balance, rate, u), end = end)
     }
+}
+
+/**
+ * Fix balance (140), from the account page and Edit account: one adjustment row so [account] holds
+ * [actual] instead of [current]; never spending or income. Null when nothing changes, else how to undo it.
+ */
+suspend fun MoneyRepository.fixBalance(account: AccountEntity, current: Long, actual: Long, strings: Strings): (suspend () -> Unit)? {
+    val diff = actual - current
+    if (diff == 0L) return null
+    val now = System.currentTimeMillis()
+    val txnId = save(
+        TxnEntity(
+            type = if (diff > 0) TxnType.ADJUST_UP else TxnType.ADJUST_DOWN, amount = kotlin.math.abs(diff), currency = account.currency,
+            baseAmount = kotlin.math.abs(diff), accountId = account.id, payee = strings(R.string.balance_fixed), excludeFromStats = true,
+            isSample = account.isSample, at = now, createdAt = now, updatedAt = now,
+        ),
+    )
+    return { delete(txnId) }
 }

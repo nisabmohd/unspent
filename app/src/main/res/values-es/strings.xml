@@ -1174,8 +1174,6 @@
     </plurals>
     <string name="replace_text">Se reemplazan por los de %1$s. No se puede deshacer; conviene hacer antes una copia.</string>
     <string name="not_included">No incluido</string>
-    <string name="opening_balance">Saldo inicial</string>
-    <string name="opening_balance_line">%1$s · corrígelo desde Corregir saldo</string>
     <string name="archive_account">Archivar cuenta</string>
     <string name="account_archived">Cuenta archivada</string>
     <string name="once">Una vez</string>

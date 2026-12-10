@@ -1122,8 +1122,6 @@
     </plurals>
     <string name="replace_text">Sie werden durch die aus %1$s ersetzt. Das kann nicht rückgängig gemacht werden; vorher ein Backup ist eine gute Idee.</string>
     <string name="not_included">Nicht enthalten</string>
-    <string name="opening_balance">Anfangsstand</string>
-    <string name="opening_balance_line">%1$s · korrigierbar über „Kontostand korrigieren“</string>
     <string name="archive_account">Konto archivieren</string>
     <string name="account_archived">Konto archiviert</string>
     <string name="once">Einmalig</string>

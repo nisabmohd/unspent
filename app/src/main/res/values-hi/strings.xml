@@ -1095,8 +1095,6 @@
     </plurals>
     <string name="replace_text">इनकी जगह %1$s वाले आएँगे। यह वापस नहीं होगा; पहले बैकअप ले लें।</string>
     <string name="not_included">शामिल नहीं</string>
-    <string name="opening_balance">शुरुआती बैलेंस</string>
-    <string name="opening_balance_line">%1$s · बैलेंस ठीक करें से बदलें</string>
     <string name="archive_account">खाता संग्रहित करें</string>
     <string name="account_archived">खाता संग्रहित हुआ</string>
     <string name="once">एक बार</string>

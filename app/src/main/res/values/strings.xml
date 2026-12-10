@@ -1206,8 +1206,6 @@
     </plurals>
     <string name="replace_text">They are replaced by the ones from %1$s. This can\'t be undone; a backup first is a good idea.</string>
     <string name="not_included">Not included</string>
-    <string name="opening_balance">Opening balance</string>
-    <string name="opening_balance_line">%1$s · fix it from Fix balance</string>
     <string name="archive_account">Archive account</string>
     <string name="account_archived">Account archived</string>
     <string name="once">Once</string>
