@@ -40,9 +40,9 @@ android {
             buildConfigField("boolean", "PLAY_LISTED", "true") // live on Play (2026-10-28): "Rate on Play Store" in About
             buildConfigField("boolean", "SMS_CAPTURE", "true")
             buildConfigField("boolean", "GITHUB_UPDATES", "false") // Play updates it
-            // Google Drive backup: true once the Google Cloud OAuth clients are set up (after Play publishing;
-            // ~/Downloads/burrow-google-drive-setup.md). False hides Connect and every Drive row (user, 2026-11-12).
-            buildConfigField("boolean", "DRIVE_BACKUP", "false")
+            // Google Drive backup: on from 0.5.0 (user, 2026-12-10). Needs the Google Cloud OAuth clients
+            // (Android, app.burrow.money, the SHA-1s) and the Drive API; false hides Connect and every Drive row.
+            buildConfigField("boolean", "DRIVE_BACKUP", "true")
         }
         // F-Droid: no Google code at all.
         create("foss") {
@@ -63,9 +63,9 @@ android {
             buildConfigField("boolean", "PLAY_LISTED", "false")
             buildConfigField("boolean", "SMS_CAPTURE", "true")
             buildConfigField("boolean", "GITHUB_UPDATES", "true")
-            // Google Drive backup: true once the Google Cloud OAuth clients are set up (after Play publishing;
-            // ~/Downloads/burrow-google-drive-setup.md). False hides Connect and every Drive row (user, 2026-11-12).
-            buildConfigField("boolean", "DRIVE_BACKUP", "false")
+            // Google Drive backup: on from 0.5.0 (user, 2026-12-10). Needs the Google Cloud OAuth clients
+            // (Android, app.burrow.money, the SHA-1s) and the Drive API; false hides Connect and every Drive row.
+            buildConfigField("boolean", "DRIVE_BACKUP", "true")
         }
     }
 

@@ -9,7 +9,8 @@ Screen numbers point to `design/screens/`.
       Play Protect appeals form; README install steps point to Play, F-Droid or Obtainium
 - [ ] Google Cloud: OAuth clients of type Android for `app.burrow.money` with the SHA-1 of the Play app-signing key,
       the release key and the debug key; turn on the Google Drive API
-- [ ] When Drive goes on: Google Cloud setup (`~/Downloads/burrow-google-drive-setup.md`), set `DRIVE_BACKUP` true in app/build.gradle.kts, Play Console Data safety (`release/data-safety.md`)
+- [ ] Before 0.5.0 ships (Drive is on in play and github): the Google Cloud setup above, then Play Console Data safety
+      (`release/data-safety.md`), then the Drive check on your phone below
 
 
 - [ ] India pack: an SBI Card rule ("Txn of Rs 899.00 on SBI Card ending 3321 at …", sender JD-SBICRD); until then Check a
