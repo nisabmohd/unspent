@@ -6,7 +6,9 @@ Package `app.burrow.money` · by **mid apps** (developer mark in `design/logo/mi
 **Logo** (`burrow-icon.zip`, 2026-11-08): three nested arches (a burrow), white on burgundy `#A3294A`. **One geometry,
 `tools/burrow_mark.py`, writes every copy, each centred exactly on its canvas (as Weft's):** launcher foreground and
 monochrome (42 dp of the 108 dp canvas: 15 dp each side of the 72 dp that show, the same padding as Unpeep and Asusual), `ic_notification` (20 of 24; also tinted in `BurrowLogo`, the widget and the
-quick-settings tile), the store icon and feature graphic (`release/`, fastlane, `design/logo/`), the wordmark and SVGs.
+quick-settings tile), the store icon (`release/`, fastlane, `design/logo/`), the wordmark and SVGs. Store shots and the feature
+graphic (`tools/store_shots.py`, `tools/feature_graphic.py`, run by `tools/capture.py`) are laid out as Asusual's: a plain
+headline that says what the feature does, key phrase in pale rose, the screen running off the bottom on burgundy (user, 10 Dec).
 Never hand-edit those files; change the script and run it.
 
 Read before working: `docs/DESIGN.md` (rules), `docs/TOKENS.md`, `docs/COMPONENTS.md`,

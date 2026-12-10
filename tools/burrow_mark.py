@@ -16,7 +16,7 @@ middle of the 108 canvas; here every copy is centred on the box.
                                                                    (Welcome, About), the widget and the tile
   store     release/icon-512.png (+ fastlane icon.png, design/logo/play-store-icon-512.png): full square,
             Play masks it; the mark takes the launcher's share of what shows (42 of 72 dp → 299 px)
-            release/feature-graphic-1024x500.png (+ fastlane featureGraphic.png, design/logo/)
+            (the feature graphic is tools/feature_graphic.py: it takes the mark from release/icon-512.png)
   design    design/logo/*.svg, burrow-icon-512.png (rounded tile), burrow-wordmark.png
 
 usage: python3 tools/burrow_mark.py        (PNGs are drawn with headless Chrome, as Weft's icon-512)
@@ -28,8 +28,6 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BURGUNDY = "#A3294A"      # the logo's tile (burrow-icon.zip)
-DEEP = "#791D37"          # the mark on the pale tile (feature graphic)
-PALE = "#FCD4DE"          # the feature graphic's tile
 INK = "#20181A"           # the wordmark's text
 STROKE = 26               # in the 512 design space
 BOX_W, BOX_H = 258, 194   # the mark's box, strokes included; centred on (256, 256)
@@ -119,20 +117,6 @@ html, body {{ margin: 0; width: {width}px; height: {height}px; overflow: hidden;
 </style></head><body>{body}</body></html>'''
 
 
-def feature_graphic():
-    """1024 x 500: the pale tile with the mark, "Burrow" and two lines, on burgundy, centred as one group."""
-    tile = 200
-    s, t = group(tile, round(tile * SHARE))
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{tile}" height="{tile}" style="flex:none"><rect width="{tile}" height="{tile}" rx="44" fill="{PALE}"/>'
-           f'{mark_svg(DEEP, s, t, t)}</svg>')
-    body = f'''<div style="width:1024px;height:500px;background:{BURGUNDY};display:flex;align-items:center;justify-content:center;gap:48px;box-sizing:border-box;font-family:Lexend;color:#fff">
-  {svg}
-  <div><div style="font-size:84px;font-variation-settings:'wght' 540;line-height:1">Burrow</div>
-  <div style="font-size:31px;font-variation-settings:'wght' 440;line-height:1.4;margin-top:22px;opacity:.92">Money that tracks itself.<br>Private. Open source.</div></div>
-</div>'''
-    render(page(body, 1024, 500), 1024, 500, "release/feature-graphic-1024x500.png")
-
-
 def wordmark():
     """385 x 144, transparent: the rounded tile and "Burrow" in ink."""
     tile = 144
@@ -174,12 +158,10 @@ def main():
 
     icon_png(tile_svg(512, STORE_PX, 0, BURGUNDY, "#FFFFFF"), "release/icon-512.png")
     icon_png(tile_svg(512, STORE_PX, 112, BURGUNDY, "#FFFFFF"), "design/logo/burrow-icon-512.png")
-    feature_graphic()
     wordmark()
     for src, dst in [("release/icon-512.png", "design/logo/play-store-icon-512.png"),
                      ("release/icon-512.png", "fastlane/metadata/android/en-US/images/icon.png"),
-                     ("release/feature-graphic-1024x500.png", "design/logo/play-feature-graphic-1024x500.png"),
-                     ("release/feature-graphic-1024x500.png", "fastlane/metadata/android/en-US/images/featureGraphic.png")]:
+                     ]:
         shutil.copy(os.path.join(ROOT, src), os.path.join(ROOT, dst))
         print(dst)
 

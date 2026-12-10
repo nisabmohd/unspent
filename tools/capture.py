@@ -6,13 +6,12 @@ the store shots with tools/store_shots.py.
 
 Raw shots go to build/shots/ (store_shots.py's names: today, capture, review, activity, bills, insights,
 rules, today-dark); the README's extra shots (category search, Backup › Google Drive) go to docs/screenshots/.
-Then: release/phone-screenshots/ and fastlane's phoneScreenshots/1–8.png are rebuilt from the raw shots.
+Then: release/phone-screenshots/, fastlane's phoneScreenshots/1–8.png and the feature graphic are rebuilt from them.
 Light only, except the one dark Today the store asks for. Installs a fresh foss debug build (sample data);
 the Drive shot installs the play debug build over it. Build both first:
   ./gradlew :app:assembleFossDebug :app:assemblePlayDebug
 """
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -24,7 +23,6 @@ import smoke  # noqa: E402  (its helpers: fresh_install, finish_welcome, recover
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW = os.path.join(ROOT, "build", "shots")
 DOCS = os.path.join(ROOT, "docs", "screenshots")
-FASTLANE = os.path.join(ROOT, "fastlane", "metadata", "android", "en-US", "images", "phoneScreenshots")
 PLAY_APK = os.path.join(ROOT, "app/build/outputs/apk/play/debug/app-play-debug.apk")
 
 
@@ -184,9 +182,8 @@ SHOTS = [today, capture, review, activity, bills, insights, rules, today_dark, c
 def frame():
     """Store shots from the raw ones: release/phone-screenshots/, then fastlane's 1–8.png."""
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "store_shots.py"), RAW], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "feature_graphic.py"), RAW], check=True)
     out = os.path.join(ROOT, "release", "phone-screenshots")
-    for i, name in enumerate(sorted(os.listdir(out)), start=1):
-        shutil.copy(os.path.join(out, name), os.path.join(FASTLANE, f"{i}.png"))
     # The README shows the store shots and these raw ones; keep one copy of each.
     print("framed", len(os.listdir(out)), "store shots")
 
