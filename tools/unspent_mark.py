@@ -6,7 +6,7 @@ Two rules, both from the zip (drawn to Asusual's and Unpeep's rule, weft/tools/a
   tile   on a burgundy tile (launcher, store, design icons, wordmark): stroke 36 of the 512 tile, the mark
          232 of 512 tall (the acorn is tall, so its height sets the size; the sibling box is 299 x 232)
   small  alone (notification icon, UnspentLogo, widget, tile): a heavier stroke, the mark 380 of 512 tall
-The box (strokes included) is (220 + stroke) x (254 + stroke) in path units, centred on (256, 255).
+The box (strokes included) is (220 + stroke) x (254 + stroke) in path units, centred on (256, 256), as Asusual's and Unpeep's.
 
   launcher  app/src/main/res/drawable/ic_launcher_foreground.xml   tile rule on the 72 dp that show of the
                                                                    108 dp canvas, white on #A3294A
@@ -31,12 +31,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BURGUNDY = "#A3294A"      # the logo's tile (burrow-icon.zip; the acorn zip's #A3294B is the same colour)
 INK = "#20181A"           # the wordmark's text
 PATHS = [
-    "M146 236C146 164 366 164 366 236Q256 258 146 236Z",        # the cap
-    "M256 172C256 150 268 134 292 128",                          # the stem
-    "M180 246C186 318 224 358 256 382C288 358 326 318 332 246",  # the nut
-]
+    "M146 237C146 165 366 165 366 237Q256 259 146 237Z",        # the cap
+    "M256 173C256 151 268 135 292 129",                          # the stem
+    "M180 247C186 319 224 359 256 383C288 359 326 319 332 247",  # the nut
+]  # the zip's paths moved down 1, so the box (strokes included) is centred on (256, 256) as Asusual's and Unpeep's
 PATH_W, PATH_H = 220, 254  # the paths' extent before the stroke
-CX, CY = 256, 255          # the box's centre: what every copy centres on its canvas
+CX, CY = 256, 256          # the box's centre, the middle of the 512 design space: a copy's offsets are equal
 TILE_SHARE = 232 / 512     # tile rule: the mark's height / the side of the tile that shows
 SMALL_SHARE = 380 / 512    # small rule: the mark's height / the canvas
 
