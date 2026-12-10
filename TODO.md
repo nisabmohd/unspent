@@ -32,8 +32,6 @@ Drive backup is on in play and github, and the app is now Unspent. The package i
       Play Protect appeals form; README install steps point to Play, F-Droid or Obtainium
 - [ ] India pack: an SBI Card rule ("Txn of Rs 899.00 on SBI Card ending 3321 at …", sender JD-SBICRD); until then
       Check a message names it "SBICRD", not "SBI Card" (design 240). Use the capture-rules skill with real messages
-- [ ] Optional: rename this folder `~/Downloads/burrow` → `unspent`. Claude's saved memory for this project is keyed
-      to the folder path, so tell Claude when you do and it'll move it
 
 ## On your phone (USB debugging)
 - [ ] New expense on your Samsung: type a Paid to name; the keyboard stays up mid-word (it used to close and jump to
