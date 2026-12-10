@@ -171,7 +171,7 @@
     </plurals>
     <string name="recorded_line">今月、メッセージから</string>
     <string name="bank_sms">銀行の SMS</string>
-    <string name="bank_sms_line">銀行からのメッセージを読み取ります</string>
+    <string name="bank_sms_line">銀行からの支払いSMSを読み取ります</string>
     <string name="payment_apps">決済アプリ</string>
     <string name="off">オフ</string>
     <string name="on">オン</string>
@@ -181,7 +181,7 @@
         <item quantity="other">自分のルール %d 件</item>
     </plurals>
     <string name="try_it">試す</string>
-    <string name="try_it_line">サンプルの支払いを送ります</string>
+    <string name="try_it_line">支払い通知の例を表示します</string>
     <string name="how_it_works">しくみ</string>
     <string name="sample_sent">サンプルの支払いを送りました。通知を確認してください。</string>
 
@@ -208,7 +208,7 @@
     <string name="import_rules">ルールファイルを読み込む</string>
     <string name="import_rules_line">銀行・国・言語ごとに</string>
     <string name="share_rules">ルールを共有</string>
-    <string name="share_rules_line">メッセージ本文は含みません</string>
+    <string name="share_rules_line">ファイルで共有、メッセージ本文は含みません</string>
     <plurals name="rules_imported">
         <item quantity="other">%d 件のルールを読み込みました</item>
     </plurals>
@@ -325,7 +325,7 @@
     <string name="on_due_remind">知らせるだけ</string>
     <string name="on_due_ask_line">支払い済みにするための通知</string>
     <string name="on_due_record_line">当日に支出を追加します</string>
-    <string name="on_due_remind_line">支出は追加されません</string>
+    <string name="on_due_remind_line">通知のみ。支出は追加されません</string>
     <plurals name="reminder_at">
         <item quantity="other">%2$d 日前の %1$s にお知らせ</item>
     </plurals>
@@ -637,11 +637,11 @@
     <string name="n_payment_found">支払いが見つかったとき</string>
     <string name="n_payment_found_line">SMS やアプリに支払いが出たらカテゴリを尋ねます</string>
     <string name="n_bill_reminders">請求のリマインダー</string>
-    <string name="n_bill_reminders_line">前日の 9:00</string>
+    <string name="n_bill_reminders_line">支払日の前日 午前9:00</string>
     <string name="n_budget_alerts">予算のお知らせ</string>
-    <string name="n_budget_alerts_line">80% と 100% で</string>
+    <string name="n_budget_alerts_line">予算の80%を使ったときと、使い切ったとき</string>
     <string name="n_monthly_summary">月のまとめ</string>
-    <string name="n_monthly_summary_line">毎月 1 日に</string>
+    <string name="n_monthly_summary_line">先月使った金額を毎月1日に</string>
     <string name="burrow_now">Burrow · たった今</string>
     <string name="preview_notification_title">Third Wave Coffee へ %1$s</string>
     <string name="preview_notification_line">HDFC ••1234 · カテゴリを選択</string>
@@ -744,10 +744,10 @@
     <string name="region">地域</string>
     <string name="currency">通貨</string>
     <string name="today_screen">今日の画面</string>
-    <string name="today_screen_line">カード、メインの数字、最近の支払い</string>
+    <string name="today_screen_line">大きな数字と表示するカード</string>
     <string name="new_expense_form">支出の入力画面</string>
     <string name="new_expense_form_line">支払いを追加するときに表示される項目</string>
-    <string name="transactions_line">見つかった支払い、スワイプ、削除</string>
+    <string name="transactions_line">見つけた支払いの保存方法とスワイプの動作</string>
     <string name="language_and_region">言語と地域</string>
     <string name="primary_short">%1$s がメイン通貨</string>
     <plurals name="n_others">
@@ -916,14 +916,14 @@
     <string name="favourites_how">追加するには、取引を長押しして「お気に入りに保存」を選んでください。</string>
     <string name="no_favourites">お気に入りはまだありません</string>
     <string name="save_as_favourite">お気に入りに保存</string>
-    <string name="save_as_favourite_line">「新しい支出」でタップひとつ</string>
+    <string name="save_as_favourite_line">新しい支出からワンタップでもう一度追加</string>
     <string name="hold_and_drag">⠿ を長押ししてドラッグで並べ替え</string>
     <plurals name="n_favourites">
         <item quantity="other">お気に入り %d 件 · タップひとつで保存</item>
     </plurals>
     <string name="change_category">カテゴリを変更</string>
     <string name="duplicate_today">今日の日付で複製</string>
-    <string name="duplicate_today_line">同じ支払先、金額、カテゴリ</string>
+    <string name="duplicate_today_line">今日の日付でコピー:同じ支払先・金額・カテゴリ</string>
     <string name="duplicated_today">今日の日付で複製しました</string>
     <string name="split_across">カテゴリに分ける</string>
     <string name="split_line">1 つの支払いを複数のカテゴリに</string>
@@ -1187,8 +1187,8 @@
     <string name="hour">時</string>
     <string name="minute">分</string>
     <string name="am_pm">午前・午後</string>
-    <string name="bill_reminder_row">%1$s、前日</string>
-    <string name="sunday_review_row">毎週日曜 %1$s</string>
+    <string name="bill_reminder_row">支払日の前日 %1$s</string>
+    <string name="sunday_review_row">1週間を30秒で · 毎週日曜 %1$s</string>
     <string name="bill_reminder_time">請求リマインダーの時刻</string>
     <string name="bill_reminder_time_line">期日の前日</string>
     <string name="sunday_review_time">日曜の振り返りの時刻</string>
@@ -1207,7 +1207,7 @@
     <string name="next_on">次回: %1$s</string>
     <string name="since_statement_chip">締め日以降 %1$s</string>
     <string name="own_limit_line">下で限度額を入力</string>
-    <string name="shares_limit_line">利用可能額は両方のカードで計算</string>
+    <string name="shares_limit_line">両方のカードの利用が1つの限度額を使います</string>
     <string name="new_category_line">名前、色、アイコン</string>
     <string name="back_to_today">今日に戻る</string>
     <string name="teach_once_short">一度教えれば、次から読み取ります</string>

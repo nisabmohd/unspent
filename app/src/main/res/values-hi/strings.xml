@@ -168,7 +168,7 @@
     </plurals>
     <string name="recorded_line">इस महीने, आपके संदेशों से</string>
     <string name="bank_sms">बैंक SMS</string>
-    <string name="bank_sms_line">बैंकों के संदेश पढ़ता है</string>
+    <string name="bank_sms_line">आपके बैंक के भुगतान SMS पढ़ता है</string>
     <string name="payment_apps">पेमेंट ऐप</string>
     <string name="off">बंद</string>
     <string name="on">चालू</string>
@@ -179,7 +179,7 @@
         <item quantity="other">आपके %d</item>
     </plurals>
     <string name="try_it">आज़माएँ</string>
-    <string name="try_it_line">एक नमूना भुगतान भेजता है</string>
+    <string name="try_it_line">एक नमूना भुगतान सूचना दिखाता है</string>
     <string name="how_it_works">यह कैसे काम करता है</string>
     <string name="sample_sent">नमूना भुगतान भेजा गया। अपनी सूचनाएँ देखें।</string>
     <string name="rules_header_line">आपके · %1$d चालू · साथ में पहले से बना पैक</string>
@@ -208,7 +208,7 @@
     <string name="import_rules">नियम फ़ाइल लाएँ</string>
     <string name="import_rules_line">अपने बैंक, देश या भाषा के लिए</string>
     <string name="share_rules">अपने नियम शेयर करें</string>
-    <string name="share_rules_line">किसी संदेश के टेक्स्ट के बिना</string>
+    <string name="share_rules_line">फ़ाइल के रूप में, किसी संदेश के टेक्स्ट के बिना</string>
     <plurals name="rules_imported">
         <item quantity="one">%d नियम लाया गया</item>
         <item quantity="other">%d नियम लाए गए</item>
@@ -327,7 +327,7 @@
     <string name="on_due_remind">सिर्फ़ याद दिलाएँ</string>
     <string name="on_due_ask_line">भुगतान दर्ज करने के लिए सूचना</string>
     <string name="on_due_record_line">उस दिन खर्च जोड़ देता है</string>
-    <string name="on_due_remind_line">कोई खर्च नहीं जोड़ा जाता</string>
+    <string name="on_due_remind_line">सिर्फ़ याद दिलाना; कोई ख़र्च नहीं जुड़ता</string>
     <plurals name="reminder_at">
         <item quantity="one">रिमाइंडर %1$s बजे, %2$d दिन पहले</item>
         <item quantity="other">रिमाइंडर %1$s बजे, %2$d दिन पहले</item>
@@ -641,11 +641,11 @@
     <string name="n_payment_found">भुगतान मिला</string>
     <string name="n_payment_found_line">जब SMS या ऐप में भुगतान दिखे, श्रेणी पूछता है</string>
     <string name="n_bill_reminders">बिल रिमाइंडर</string>
-    <string name="n_bill_reminders_line">सुबह 9:00 बजे, एक दिन पहले</string>
+    <string name="n_bill_reminders_line">हर बिल की तारीख़ से एक दिन पहले, सुबह 9:00 बजे</string>
     <string name="n_budget_alerts">बजट अलर्ट</string>
-    <string name="n_budget_alerts_line">80% और 100% पर</string>
+    <string name="n_budget_alerts_line">जब बजट का 80% ख़र्च हो जाए, और जब पूरा ख़त्म हो जाए</string>
     <string name="n_monthly_summary">मासिक सारांश</string>
-    <string name="n_monthly_summary_line">हर महीने की 1 तारीख़ को</string>
+    <string name="n_monthly_summary_line">पिछले महीने का ख़र्च, हर 1 तारीख़ को</string>
     <string name="burrow_now">Burrow · अभी</string>
     <string name="preview_notification_title">Third Wave Coffee को %1$s</string>
     <string name="preview_notification_line">HDFC ••1234 · श्रेणी चुनें</string>
@@ -749,10 +749,10 @@
     <string name="region">क्षेत्र</string>
     <string name="currency">मुद्रा</string>
     <string name="today_screen">आज की स्क्रीन</string>
-    <string name="today_screen_line">कार्ड, मुख्य रकम और हाल के भुगतान</string>
+    <string name="today_screen_line">बड़ी रकम और कौन से कार्ड दिखें</string>
     <string name="new_expense_form">नए खर्च का फ़ॉर्म</string>
     <string name="new_expense_form_line">भुगतान जोड़ते समय क्या दिखे</string>
-    <string name="transactions_line">मिले भुगतान, स्वाइप और हटाना</string>
+    <string name="transactions_line">मिले भुगतान कैसे सेव हों, स्वाइप क्या करे</string>
     <string name="language_and_region">भाषा और क्षेत्र</string>
     <string name="primary_short">%1$s मुख्य मुद्रा</string>
     <plurals name="n_others">
@@ -927,7 +927,7 @@
     <string name="favourites_how">जोड़ने के लिए किसी लेन-देन को दबाकर रखें और पसंदीदा के रूप में सेव करें चुनें।</string>
     <string name="no_favourites">अभी कोई पसंदीदा नहीं</string>
     <string name="save_as_favourite">पसंदीदा में सेव करें</string>
-    <string name="save_as_favourite_line">नए ख़र्च पर एक टैप</string>
+    <string name="save_as_favourite_line">नए ख़र्च पर एक टैप से फिर जोड़ें</string>
     <string name="hold_and_drag">क्रम बदलने के लिए ⠿ पकड़कर खींचें</string>
     <plurals name="n_favourites">
         <item quantity="one">%d पसंदीदा · एक टैप में सेव</item>
@@ -935,7 +935,7 @@
     </plurals>
     <string name="change_category">श्रेणी बदलें</string>
     <string name="duplicate_today">आज के लिए दोहराएँ</string>
-    <string name="duplicate_today_line">वही पाने वाला, रकम और श्रेणी</string>
+    <string name="duplicate_today_line">आज की तारीख़ की कॉपी: वही पाने वाला, रकम और श्रेणी</string>
     <string name="duplicated_today">आज के लिए दोहराया</string>
     <string name="split_across">कई श्रेणियों में बाँटें</string>
     <string name="split_line">एक भुगतान, एक से ज़्यादा श्रेणी</string>
@@ -1217,8 +1217,8 @@
     <string name="hour">घंटा</string>
     <string name="minute">मिनट</string>
     <string name="am_pm">AM या PM</string>
-    <string name="bill_reminder_row">%1$s, एक दिन पहले</string>
-    <string name="sunday_review_row">हर रविवार %1$s बजे</string>
+    <string name="bill_reminder_row">हर बिल की तारीख़ से एक दिन पहले, %1$s बजे</string>
+    <string name="sunday_review_row">30 सेकंड में आपका हफ़्ता · हर रविवार %1$s</string>
     <string name="bill_reminder_time">बिल रिमाइंडर का समय</string>
     <string name="bill_reminder_time_line">नियत तारीख से एक दिन पहले</string>
     <string name="sunday_review_time">रविवार समीक्षा का समय</string>
@@ -1238,7 +1238,7 @@
     <string name="next_on">अगला: %1$s</string>
     <string name="since_statement_chip">स्टेटमेंट के बाद %1$s</string>
     <string name="own_limit_line">इसकी लिमिट नीचे लिखें</string>
-    <string name="shares_limit_line">उपलब्ध में दोनों कार्ड गिने जाते हैं</string>
+    <string name="shares_limit_line">दोनों कार्ड का ख़र्च एक ही लिमिट से कटता है</string>
     <string name="new_category_line">नाम, रंग और आइकन</string>
     <string name="back_to_today">आज पर वापस</string>
     <string name="teach_once_short">एक बार सिखाएँ, फिर हमेशा पढ़ा जाएगा</string>

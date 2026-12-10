@@ -181,7 +181,7 @@
     </plurals>
     <string name="recorded_line">ce mois-ci, depuis vos messages</string>
     <string name="bank_sms">SMS bancaires</string>
-    <string name="bank_sms_line">Lit les messages des banques</string>
+    <string name="bank_sms_line">Lit les SMS de paiement de votre banque</string>
     <string name="payment_apps">Applis de paiement</string>
     <string name="off">Désactivé</string>
     <string name="on">Activé</string>
@@ -193,7 +193,7 @@
         <item quantity="other">%d à vous</item>
     </plurals>
     <string name="try_it">Essayer</string>
-    <string name="try_it_line">Envoie un paiement d\'exemple</string>
+    <string name="try_it_line">Affiche un exemple de notification de paiement</string>
     <string name="how_it_works">Comment ça marche</string>
     <string name="sample_sent">Paiement d\'exemple envoyé. Regardez vos notifications.</string>
 
@@ -226,7 +226,7 @@
     <string name="import_rules">Importer un fichier de règles</string>
     <string name="import_rules_line">Pour votre banque, pays ou langue</string>
     <string name="share_rules">Partager vos règles</string>
-    <string name="share_rules_line">Sans aucun texte de message</string>
+    <string name="share_rules_line">Sous forme de fichier, sans aucun texte de message</string>
     <plurals name="rules_imported">
         <item quantity="one">%d règle importée</item>
         <item quantity="many">%d règles importées</item>
@@ -357,7 +357,7 @@
     <string name="on_due_remind">Seulement me le rappeler</string>
     <string name="on_due_ask_line">Une notification pour le marquer payé</string>
     <string name="on_due_record_line">Ajoute la dépense le jour même</string>
-    <string name="on_due_remind_line">Aucune dépense n\'est ajoutée</string>
+    <string name="on_due_remind_line">Un simple rappel ; aucune dépense n’est ajoutée</string>
     <plurals name="reminder_at">
         <item quantity="one">Rappel à %1$s, %2$d jour avant</item>
         <item quantity="many">Rappel à %1$s, %2$d jours avant</item>
@@ -695,11 +695,11 @@
     <string name="n_payment_found">Paiement trouvé</string>
     <string name="n_payment_found_line">Demande une catégorie quand un SMS ou une appli montre un paiement</string>
     <string name="n_bill_reminders">Rappels de factures</string>
-    <string name="n_bill_reminders_line">9:00, la veille</string>
+    <string name="n_bill_reminders_line">La veille de chaque échéance, à 9 h 00</string>
     <string name="n_budget_alerts">Alertes de budget</string>
-    <string name="n_budget_alerts_line">À 80 % et 100 %</string>
+    <string name="n_budget_alerts_line">Quand un budget est utilisé à 80 % et quand il est épuisé</string>
     <string name="n_monthly_summary">Bilan mensuel</string>
-    <string name="n_monthly_summary_line">Le 1er de chaque mois</string>
+    <string name="n_monthly_summary_line">Vos dépenses du mois dernier, le 1er</string>
     <string name="burrow_now">Burrow · maintenant</string>
     <string name="preview_notification_title">%1$s à Third Wave Coffee</string>
     <string name="preview_notification_line">HDFC ••1234 · choisissez une catégorie</string>
@@ -812,10 +812,10 @@
     <string name="region">Région</string>
     <string name="currency">Devise</string>
     <string name="today_screen">Écran Aujourd\'hui</string>
-    <string name="today_screen_line">Cartes, chiffre principal et paiements récents</string>
+    <string name="today_screen_line">Le grand chiffre et les cartes affichées</string>
     <string name="new_expense_form">Formulaire de dépense</string>
     <string name="new_expense_form_line">Ce qui s\'affiche quand vous ajoutez un paiement</string>
-    <string name="transactions_line">Paiements trouvés, balayage et suppression</string>
+    <string name="transactions_line">Comment les paiements trouvés sont enregistrés, ce que font les balayages</string>
     <string name="language_and_region">Langue et région</string>
     <string name="primary_short">%1$s devise principale</string>
     <plurals name="n_others">
@@ -994,7 +994,7 @@
     <string name="favourites_how">Pour en ajouter un, appuyez longuement sur une opération et choisissez Enregistrer en favori.</string>
     <string name="no_favourites">Pas encore de favoris</string>
     <string name="save_as_favourite">Enregistrer en favori</string>
-    <string name="save_as_favourite_line">Un appui dans Nouvelle dépense</string>
+    <string name="save_as_favourite_line">Ajoutez-la à nouveau d’un geste dans Nouvelle dépense</string>
     <string name="hold_and_drag">Maintenez ⠿ et faites glisser pour réordonner</string>
     <plurals name="n_favourites">
         <item quantity="one">%d favori · un appui enregistre</item>
@@ -1003,7 +1003,7 @@
     </plurals>
     <string name="change_category">Changer de catégorie</string>
     <string name="duplicate_today">Dupliquer à aujourd\'hui</string>
-    <string name="duplicate_today_line">Même bénéficiaire, montant et catégorie</string>
+    <string name="duplicate_today_line">Une copie datée d’aujourd’hui : même bénéficiaire, montant et catégorie</string>
     <string name="duplicated_today">Dupliqué à aujourd\'hui</string>
     <string name="split_across">Répartir entre catégories</string>
     <string name="split_line">Un paiement, plusieurs catégories</string>
@@ -1299,8 +1299,8 @@
     <string name="hour">Heure</string>
     <string name="minute">Minute</string>
     <string name="am_pm">AM ou PM</string>
-    <string name="bill_reminder_row">%1$s, la veille</string>
-    <string name="sunday_review_row">Le dimanche à %1$s</string>
+    <string name="bill_reminder_row">La veille de chaque échéance, à %1$s</string>
+    <string name="sunday_review_row">Votre semaine en 30 secondes · le dimanche, %1$s</string>
     <string name="bill_reminder_time">Heure des rappels</string>
     <string name="bill_reminder_time_line">La veille de l\'échéance</string>
     <string name="sunday_review_time">Heure du bilan du dimanche</string>
@@ -1321,7 +1321,7 @@
     <string name="next_on">Prochaine : %1$s</string>
     <string name="since_statement_chip">Depuis le relevé %1$s</string>
     <string name="own_limit_line">Saisissez son plafond ci-dessous</string>
-    <string name="shares_limit_line">Disponible compte les deux cartes</string>
+    <string name="shares_limit_line">Les dépenses des deux cartes utilisent une seule limite</string>
     <string name="new_category_line">Nom, couleur et icône</string>
     <string name="back_to_today">Retour à Aujourd\'hui</string>
     <string name="teach_once_short">Apprenez une fois, lu ensuite</string>

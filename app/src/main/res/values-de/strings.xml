@@ -176,7 +176,7 @@
     </plurals>
     <string name="recorded_line">diesen Monat, aus deinen Nachrichten</string>
     <string name="bank_sms">Bank-SMS</string>
-    <string name="bank_sms_line">Liest Nachrichten von Banken</string>
+    <string name="bank_sms_line">Liest Zahlungs-SMS deiner Bank</string>
     <string name="payment_apps">Zahlungs-Apps</string>
     <string name="off">Aus</string>
     <string name="on">An</string>
@@ -187,7 +187,7 @@
         <item quantity="other">%d eigene</item>
     </plurals>
     <string name="try_it">Ausprobieren</string>
-    <string name="try_it_line">Sendet eine Beispielzahlung</string>
+    <string name="try_it_line">Zeigt eine Beispiel-Benachrichtigung für eine Zahlung</string>
     <string name="how_it_works">So funktioniert\'s</string>
     <string name="sample_sent">Beispielzahlung gesendet. Schau in deine Benachrichtigungen.</string>
 
@@ -217,7 +217,7 @@
     <string name="import_rules">Regeldatei importieren</string>
     <string name="import_rules_line">Für deine Bank, dein Land oder deine Sprache</string>
     <string name="share_rules">Deine Regeln teilen</string>
-    <string name="share_rules_line">Ohne Nachrichtentext</string>
+    <string name="share_rules_line">Als Datei, ohne Nachrichtentext</string>
     <plurals name="rules_imported">
         <item quantity="one">%d Regel importiert</item>
         <item quantity="other">%d Regeln importiert</item>
@@ -341,7 +341,7 @@
     <string name="on_due_remind">Nur erinnern</string>
     <string name="on_due_ask_line">Eine Benachrichtigung zum Abhaken</string>
     <string name="on_due_record_line">Trägt die Ausgabe am Tag ein</string>
-    <string name="on_due_remind_line">Es wird keine Ausgabe eingetragen</string>
+    <string name="on_due_remind_line">Nur eine Erinnerung; es wird keine Ausgabe eingetragen</string>
     <plurals name="reminder_at">
         <item quantity="one">Erinnerung um %1$s, %2$d Tag vorher</item>
         <item quantity="other">Erinnerung um %1$s, %2$d Tage vorher</item>
@@ -666,11 +666,11 @@
     <string name="n_payment_found">Zahlung gefunden</string>
     <string name="n_payment_found_line">Fragt nach der Kategorie, wenn eine SMS oder App eine Zahlung zeigt</string>
     <string name="n_bill_reminders">Rechnungserinnerungen</string>
-    <string name="n_bill_reminders_line">9:00 Uhr, einen Tag vorher</string>
+    <string name="n_bill_reminders_line">Einen Tag vor jeder Fälligkeit, um 9:00 Uhr</string>
     <string name="n_budget_alerts">Budgetwarnungen</string>
-    <string name="n_budget_alerts_line">Bei 80 % und 100 %</string>
+    <string name="n_budget_alerts_line">Wenn ein Budget zu 80 % verbraucht ist und wenn es aufgebraucht ist</string>
     <string name="n_monthly_summary">Monatsübersicht</string>
-    <string name="n_monthly_summary_line">Am 1. jedes Monats</string>
+    <string name="n_monthly_summary_line">Was du letzten Monat ausgegeben hast, am 1.</string>
     <string name="burrow_now">Burrow · jetzt</string>
     <string name="preview_notification_title">%1$s an Third Wave Coffee</string>
     <string name="preview_notification_line">HDFC ••1234 · Kategorie wählen</string>
@@ -779,10 +779,10 @@
     <string name="region">Region</string>
     <string name="currency">Währung</string>
     <string name="today_screen">Startseite</string>
-    <string name="today_screen_line">Karten, Hauptzahl und letzte Zahlungen</string>
+    <string name="today_screen_line">Die große Zahl und welche Karten erscheinen</string>
     <string name="new_expense_form">Formular für neue Ausgaben</string>
     <string name="new_expense_form_line">Was beim Hinzufügen einer Zahlung erscheint</string>
-    <string name="transactions_line">Gefundene Zahlungen, Wischen und Löschen</string>
+    <string name="transactions_line">Wie gefundene Zahlungen gespeichert werden, was Wischen tut</string>
     <string name="language_and_region">Sprache und Region</string>
     <string name="primary_short">%1$s Hauptwährung</string>
     <plurals name="n_others">
@@ -956,7 +956,7 @@
     <string name="favourites_how">Zum Hinzufügen tippe lange auf eine Buchung und wähle Als Favorit speichern.</string>
     <string name="no_favourites">Noch keine Favoriten</string>
     <string name="save_as_favourite">Als Favorit speichern</string>
-    <string name="save_as_favourite_line">Ein Tippen unter „Neue Ausgabe“</string>
+    <string name="save_as_favourite_line">Mit einem Tippen unter „Neue Ausgabe“ wieder eintragen</string>
     <string name="hold_and_drag">⠿ halten und ziehen zum Sortieren</string>
     <plurals name="n_favourites">
         <item quantity="one">%d Favorit · ein Tippen speichert</item>
@@ -964,7 +964,7 @@
     </plurals>
     <string name="change_category">Kategorie ändern</string>
     <string name="duplicate_today">Auf heute duplizieren</string>
-    <string name="duplicate_today_line">Gleicher Empfänger, Betrag und Kategorie</string>
+    <string name="duplicate_today_line">Eine Kopie mit heutigem Datum: gleicher Empfänger, Betrag und Kategorie</string>
     <string name="duplicated_today">Auf heute dupliziert</string>
     <string name="split_across">Auf Kategorien aufteilen</string>
     <string name="split_line">Eine Zahlung, mehrere Kategorien</string>
@@ -1244,8 +1244,8 @@
     <string name="hour">Stunde</string>
     <string name="minute">Minute</string>
     <string name="am_pm">AM oder PM</string>
-    <string name="bill_reminder_row">%1$s, einen Tag vorher</string>
-    <string name="sunday_review_row">Sonntags um %1$s</string>
+    <string name="bill_reminder_row">Einen Tag vor jeder Fälligkeit, um %1$s</string>
+    <string name="sunday_review_row">Deine Woche in 30 Sekunden · sonntags, %1$s</string>
     <string name="bill_reminder_time">Uhrzeit für Rechnungen</string>
     <string name="bill_reminder_time_line">Einen Tag vor Fälligkeit</string>
     <string name="sunday_review_time">Uhrzeit für den Sonntagsrückblick</string>
@@ -1265,7 +1265,7 @@
     <string name="next_on">Nächste: %1$s</string>
     <string name="since_statement_chip">Seit Abrechnung %1$s</string>
     <string name="own_limit_line">Limit unten eingeben</string>
-    <string name="shares_limit_line">Verfügbar zählt beide Karten</string>
+    <string name="shares_limit_line">Ausgaben beider Karten nutzen ein Limit</string>
     <string name="new_category_line">Name, Farbe und Symbol</string>
     <string name="back_to_today">Zurück zu Heute</string>
     <string name="teach_once_short">Einmal beibringen, ab dann gelesen</string>

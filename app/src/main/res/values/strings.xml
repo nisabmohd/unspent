@@ -210,7 +210,7 @@
     </plurals>
     <string name="recorded_line">this month, from your messages</string>
     <string name="bank_sms">Bank SMS</string>
-    <string name="bank_sms_line">Reads messages from banks</string>
+    <string name="bank_sms_line">Reads payment SMS from your bank</string>
     <string name="payment_apps">Payment apps</string>
     <string name="payment_apps_line" translatable="false">GPay, PhonePe, Paytm</string>
     <string name="off">Off</string>
@@ -222,7 +222,7 @@
         <item quantity="other">%d of yours</item>
     </plurals>
     <string name="try_it">Try it</string>
-    <string name="try_it_line">Sends a sample payment</string>
+    <string name="try_it_line">Shows a sample payment notification</string>
     <string name="how_it_works">How it works</string>
     <string name="sample_sent">Sample payment sent. Check your notifications.</string>
 
@@ -253,7 +253,7 @@
     <string name="import_rules">Import a rules file</string>
     <string name="import_rules_line">For your bank, country or language</string>
     <string name="share_rules">Share your rules</string>
-    <string name="share_rules_line">Without any message text</string>
+    <string name="share_rules_line">As a file, without any message text</string>
     <plurals name="rules_imported">
         <item quantity="one">%d rule imported</item>
         <item quantity="other">%d rules imported</item>
@@ -382,7 +382,7 @@
     <string name="on_due_remind">Only remind me</string>
     <string name="on_due_ask_line">A notification to mark it paid</string>
     <string name="on_due_record_line">Adds the expense on the day</string>
-    <string name="on_due_remind_line">No expense is added</string>
+    <string name="on_due_remind_line">A reminder only; no expense is added</string>
     <plurals name="reminder_at">
         <item quantity="one">Reminder at %1$s, %2$d day before</item>
         <item quantity="other">Reminder at %1$s, %2$d days before</item>
@@ -729,11 +729,11 @@
     <string name="n_payment_found">Payment found</string>
     <string name="n_payment_found_line">Asks for a category when an SMS or app shows a payment</string>
     <string name="n_bill_reminders">Bill reminders</string>
-    <string name="n_bill_reminders_line">9:00 AM, a day before</string>
+    <string name="n_bill_reminders_line">A day before each bill is due, at 9:00 AM</string>
     <string name="n_budget_alerts">Budget alerts</string>
-    <string name="n_budget_alerts_line">At 80% and 100%</string>
+    <string name="n_budget_alerts_line">When a budget is 80% used, and when it runs out</string>
     <string name="n_monthly_summary">Monthly summary</string>
-    <string name="n_monthly_summary_line">On the 1st of each month</string>
+    <string name="n_monthly_summary_line">What you spent last month, on the 1st</string>
     <string name="burrow_now">Burrow · now</string>
     <string name="preview_notification_title">%1$s to Third Wave Coffee</string>
     <string name="preview_notification_line">HDFC ••1234 · pick a category</string>
@@ -849,10 +849,10 @@
     <string name="region">Region</string>
     <string name="currency">Currency</string>
     <string name="today_screen">Today screen</string>
-    <string name="today_screen_line">Cards, main number and recent payments</string>
+    <string name="today_screen_line">The big number and which cards show</string>
     <string name="new_expense_form">New expense form</string>
     <string name="new_expense_form_line">What shows when you add a payment</string>
-    <string name="transactions_line">Payments found, swipes and deleting</string>
+    <string name="transactions_line">How found payments are saved, what swipes do</string>
     <string name="language_and_region">Language and region</string>
     <string name="primary_short">%1$s main currency</string>
     <plurals name="n_others">
@@ -1033,7 +1033,7 @@
     <string name="favourites_how">To add one, long-press any transaction and pick Save as favourite.</string>
     <string name="no_favourites">No favourites yet</string>
     <string name="save_as_favourite">Save as favourite</string>
-    <string name="save_as_favourite_line">One tap on New expense</string>
+    <string name="save_as_favourite_line">Add it again with one tap on New expense</string>
     <string name="hold_and_drag">Hold ⠿ and drag to reorder</string>
     <plurals name="n_favourites">
         <item quantity="one">%d favourite · one tap saves</item>
@@ -1042,7 +1042,7 @@
     <!-- Long-press a row (06) -->
     <string name="change_category">Change category</string>
     <string name="duplicate_today">Duplicate to today</string>
-    <string name="duplicate_today_line">Same payee, amount and category</string>
+    <string name="duplicate_today_line">A copy dated today: same payee, amount and category</string>
     <string name="duplicated_today">Duplicated to today</string>
     <!-- Split and refund (07–09) -->
     <string name="split_across">Split across categories</string>
@@ -1315,8 +1315,8 @@
     <string name="hour">Hour</string>
     <string name="minute">Minute</string>
     <string name="am_pm">AM or PM</string>
-    <string name="bill_reminder_row">%1$s, a day before</string>
-    <string name="sunday_review_row">Sundays at %1$s</string>
+    <string name="bill_reminder_row">A day before each bill is due, at %1$s</string>
+    <string name="sunday_review_row">Your week in 30 seconds · Sundays, %1$s</string>
     <string name="bill_reminder_time">Bill reminder time</string>
     <string name="bill_reminder_time_line">A day before it is due</string>
     <string name="sunday_review_time">Sunday review time</string>
@@ -1327,7 +1327,7 @@
     <string name="next_on">Next: %1$s</string>
     <string name="since_statement_chip">Since statement %1$s</string>
     <string name="own_limit_line">Type its limit below</string>
-    <string name="shares_limit_line">Available counts both cards</string>
+    <string name="shares_limit_line">Spending on both cards uses one limit</string>
     <string name="new_category_line">Name, colour and icon</string>
     <string name="back_to_today">Back to Today</string>
     <string name="teach_once_short">Teach once, read from then on</string>

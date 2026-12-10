@@ -115,8 +115,8 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, meta: String? = 
 }
 
 /**
- * The one list row: 72 dp (56 when there is no supporting line), lead circle, headline + one
- * supporting line, trailing slot (amount, ring, switch, chevron). Selected rows use secondaryContainer.
+ * The one list row: 72 dp (56 when there is no supporting line), lead circle, headline + a
+ * supporting line (each wraps to two lines at most), trailing slot (amount, ring, switch, chevron). Selected rows use secondaryContainer.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -162,9 +162,10 @@ fun ListRow(
     ) {
         lead?.invoke()
         Column(Modifier.weight(1f)) {
-            // Large text (Day 26): rows grow to two lines instead of cutting words off. The headline
-            // always may: on a small phone (320 dp) a switch row leaves "Hide amounts in…" no room.
-            val lines = if (LocalDensity.current.fontScale > LARGE_TEXT) 2 else 1
+            // Headline and supporting line may each take two lines instead of cutting words off (Day 26;
+            // user, 10 Dec: a subtext that says what you get, "A day before each bill is due, at 9:00 AM",
+            // was cut to "A day before each bill is due, at …" beside a switch).
+            val lines = 2
             Text(headline, style = BurrowType.bodyLarge, color = headlineColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (supporting != null && supportingIcon != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.grid)) {

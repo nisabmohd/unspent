@@ -70,7 +70,9 @@ fun burrowTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typogr
     // 22, not 24: a wrapped title ("These are sample / transactions") had more space between its
     // own lines than above its subtitle (user, 2026-10-24). 22 matches the gap to a 14 / 20 line.
     val titleSmall = s(16, 22, FontWeight.Medium)
-    val bodyLarge = s(16, 24, FontWeight.Normal)
+    // 22, not 24, for the same reason (user, 10 Dec): a list row's title that wraps had its two lines
+    // further apart than the title and its supporting line.
+    val bodyLarge = s(16, 22, FontWeight.Normal)
     val body = s(14, 20, FontWeight.Normal)
     val label = s(12, 16, FontWeight.Medium)
     val keypad = s(24, 32, FontWeight.Normal)

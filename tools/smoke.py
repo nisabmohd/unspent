@@ -1195,7 +1195,7 @@ def review_cards_save_one_by_one():
 @check
 def builtin_rules_list_like_yours_and_rename():
     open_more_row("Auto-capture")
-    assert d.exists("Reads messages from banks", timeout=5), "Bank SMS line isn't the fixed one"
+    assert d.exists("Reads payment SMS from your bank", timeout=5), "Bank SMS line isn't the fixed one"
     d.scroll_to("Message rules")
     d.tap("Message rules")
     d.scroll_to("India")

@@ -69,7 +69,7 @@ Numbers use tabular figures (`tnum`) so amounts line up.
 | `headline` | 28 / 36 | 500 | Tab titles; welcome/intro headline uses 36 / 44 |
 | `title` | 22 / 28 | 500 | Widget values, sheet and top-bar titles, stats |
 | `titleSmall` | 16 / 22 | 500 | Row amounts, header title, note title, card titles (22, not 24: a wrapped title stays one block above its subtitle) |
-| `bodyLarge` | 16 / 24 | 400 | Row headline, text fields |
+| `bodyLarge` | 16 / 22 | 400 | Row headline, text fields (22, not 24: a wrapped row title stays tighter than its gap to the supporting line; user, 10 Dec) |
 | `body` | 14 / 20 | 400 | Supporting line, descriptions |
 | `button` | 14 / 20 | 500 | Buttons, chips, section headers, text buttons |
 | `label` | 12 / 16 | 500 | Widget labels, nav labels, chart axis, legends |
