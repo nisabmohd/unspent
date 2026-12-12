@@ -1,18 +1,17 @@
-"""Draws the Unspent mark ("Acorn, all line", unspent-logo-acorn.zip, 2026-12-10: money you don't spend is put
-away for later, the way a squirrel stashes an acorn; it replaced "Mound and door", a burrow) into every file
-that shows it, from one geometry, each centred exactly on its canvas (as Weft's tools/weft_mark.py).
+"""Draws the Unspent mark ("Two notes, window through", unspent-logo.zip, 2026-12-25: two banknotes, the back one
+tilted 10 degrees, a round window punched through both; it replaced the acorn) into every file that shows it, from
+one geometry, each centred exactly on its canvas (as Weft's tools/weft_mark.py).
 
-Two rules, both from the zip (drawn to Asusual's and Unpeep's rule, weft/tools/asusual_mark.py):
-  tile   on a burgundy tile (launcher, store, design icons, wordmark): stroke 36 of the 512 tile, the mark
-         232 of 512 tall (the acorn is tall, so its height sets the size; the sibling box is 299 x 232)
-  small  alone (notification icon, UnspentLogo, widget, tile): a heavier stroke, the mark 380 of 512 tall
-The box (strokes included) is (220 + stroke) x (254 + stroke) in path units, centred on (256, 256), as Asusual's and Unpeep's.
+Two rules, both from the zip:
+  tile   on a tile (launcher, store, design icons, wordmark): the mark 299 of 512 wide, as Asusual's
+  small  alone (notification icon, UnspentLogo, widget, tile): the mark 452 of 512 wide
+Solid shapes in two tones: white front note, rose back note on burgundy; in one colour the back note is at 45%.
 
   launcher  app/src/main/res/drawable/ic_launcher_foreground.xml   tile rule on the 72 dp that show of the
-                                                                   108 dp canvas, white on #A3294A
+                                                                   108 dp canvas, on #A3294A
             app/src/main/res/drawable/ic_launcher_monochrome.xml   the same, for themed icons (Android 13+)
             app/src/main/res/values/colors.xml                     ic_launcher_background
-  in app    app/src/main/res/drawable/ic_notification.xml          small rule on 24, white: the notification
+  in app    app/src/main/res/drawable/ic_notification.xml          small rule on 24, one colour: the notification
                                                                    small icon, and tinted in UnspentLogo
                                                                    (Welcome, About), the widget and the tile
   store     release/icon-512.png (+ fastlane icon.png, design/logo/play-store-icon-512.png): full square,
@@ -28,53 +27,46 @@ import subprocess
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BURGUNDY = "#A3294A"      # the logo's tile (burrow-icon.zip; the acorn zip's #A3294B is the same colour)
+BURGUNDY = "#A3294A"      # the logo's tile (burrow-icon.zip; this zip's #A3294B is the same colour)
+ROSE = "#F2A9BA"          # the back note on burgundy
+LIGHT, LIGHT_FRONT, LIGHT_BACK = "#FCE8EC", "#8E1F3F", "#D9768F"  # the light tile
+BARE_BACK = "#D98A9C"     # the back note beside a burgundy front, on a light page
+ONE_COLOUR_BACK = 0.45    # the back note's opacity when the mark has one colour
 INK = "#20181A"           # the wordmark's text
-PATHS = [
-    "M146 237C146 165 366 165 366 237Q256 259 146 237Z",        # the cap
-    "M256 173C256 151 268 135 292 129",                          # the stem
-    "M180 247C186 319 224 359 256 383C288 359 326 319 332 247",  # the nut
-]  # the zip's paths moved down 1, so the box (strokes included) is centred on (256, 256) as Asusual's and Unpeep's
-PATH_W, PATH_H = 220, 254  # the paths' extent before the stroke
-CX, CY = 256, 256          # the box's centre, the middle of the 512 design space: a copy's offsets are equal
-TILE_SHARE = 232 / 512     # tile rule: the mark's height / the side of the tile that shows
-SMALL_SHARE = 380 / 512    # small rule: the mark's height / the canvas
-
-
-def stroke_for(share, rendered):
-    """The stroke, in path units, that draws `rendered` (of 512) when the box is `share` of 512 tall."""
-    # height_px = share*512 = k*(PATH_H + S); rendered = k*S  →  S = rendered*PATH_H / (share*512 - rendered)
-    return rendered * PATH_H / (share * 512 - rendered)
-
-
-TILE_STROKE = stroke_for(TILE_SHARE, 36)    # 46.653, as the zip
-SMALL_STROKE = stroke_for(SMALL_SHARE, 56)  # 43.901, as the zip
+# The zip draws the curves as short straight segments; these are the same shapes as true arcs (within 0.07 of 512).
+BACK = ("M175.4 156.1A32 32 0 0 0 149.5 193.2L164.4 277.9A32 32 0 0 0 201.5 303.9L214.1 301.6A34 34 0 1 1 280 290"
+        "L370.8 274A32 32 0 0 0 396.8 236.9L381.9 152.2A32 32 0 0 0 344.8 126.3Z")
+FRONT = ("M152 210A34 34 0 0 0 118 244V338A34 34 0 0 0 152 372H338A34 34 0 0 0 372 338V244A34 34 0 0 0 338 210Z"
+         "M280 290A34 34 0 1 1 212 290A34 34 0 1 1 280 290Z")
+PATH_W, PATH_H = 279.28, 246.2  # the mark's box
+CX, CY = 257.64, 248.90         # its centre
+TILE_SHARE = 299 / 512     # tile rule: the mark's width / the side of the tile that shows
+SMALL_SHARE = 452 / 512    # small rule: the mark's width / the canvas
 LAUNCHER_SHOWN = 72                          # dp of the 108 dp launcher canvas inside the mask
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FONT = os.path.join(ROOT, "app", "src", "main", "res", "font", "lexend.ttf")
 
 
-def group(canvas, height, stroke):
-    """Scale and offsets (x, y) that put the mark, `height` tall with `stroke`, in the middle of a `canvas` square."""
-    k = height / (PATH_H + stroke)
+def group(canvas, width):
+    """Scale and offsets (x, y) that put the mark, `width` wide, in the middle of a `canvas` square."""
+    k = width / PATH_W
     return k, canvas / 2 - CX * k, canvas / 2 - CY * k
 
 
 def tile(canvas, shown=None):
-    """The tile rule on a `canvas` square of which `shown` (default all) is seen: (scale, tx, ty, stroke)."""
-    return (*group(canvas, (shown or canvas) * TILE_SHARE, TILE_STROKE), TILE_STROKE)
+    """The tile rule on a `canvas` square of which `shown` (default all) is seen: (scale, tx, ty)."""
+    return group(canvas, (shown or canvas) * TILE_SHARE)
 
 
 def small(canvas):
-    """The small rule on a `canvas` square: (scale, tx, ty, stroke)."""
-    return (*group(canvas, canvas * SMALL_SHARE, SMALL_STROKE), SMALL_STROKE)
+    """The small rule on a `canvas` square: (scale, tx, ty)."""
+    return group(canvas, canvas * SMALL_SHARE)
 
 
-def vector(canvas_dp, fit, color, comment):
-    s, tx, ty, stroke = fit
-    paths = "\n".join(
-        f'        <path android:pathData="{d}" android:strokeColor="{color}" android:strokeWidth="{stroke:.3f}" '
-        f'android:strokeLineCap="round" android:strokeLineJoin="round" />' for d in PATHS)
+def vector(canvas_dp, fit, front, comment, back=None):
+    """`back` is the back note's colour; without one it is `front` at 45%."""
+    s, tx, ty = fit
+    alpha = "" if back else f' android:fillAlpha="{ONE_COLOUR_BACK}"'
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- {comment}
      Generated by tools/unspent_mark.py: edit the geometry there. -->
@@ -82,31 +74,31 @@ def vector(canvas_dp, fit, color, comment):
     android:width="{canvas_dp}dp" android:height="{canvas_dp}dp"
     android:viewportWidth="{canvas_dp}" android:viewportHeight="{canvas_dp}">
     <group android:scaleX="{s:.6f}" android:scaleY="{s:.6f}" android:translateX="{tx:.4f}" android:translateY="{ty:.4f}">
-{paths}
+        <path android:pathData="{BACK}" android:fillColor="{back or front}"{alpha} />
+        <path android:pathData="{FRONT}" android:fillColor="{front}" />
     </group>
 </vector>
 '''
 
 
-def mark_svg(color, fit):
-    s, tx, ty, stroke = fit
-    paths = "".join(f'<path d="{d}"/>' for d in PATHS)
-    return (f'<g transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})" fill="none" stroke="{color}" '
-            f'stroke-width="{stroke:.3f}" stroke-linecap="round" stroke-linejoin="round">{paths}</g>')
+def mark_svg(front, fit, back=None):
+    s, tx, ty = fit
+    alpha = "" if back else f' opacity="{ONE_COLOUR_BACK}"'
+    return (f'<g transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})">'
+            f'<path d="{BACK}" fill="{back or front}"{alpha}/><path d="{FRONT}" fill="{front}"/></g>')
 
 
-def tile_svg(size, fit, radius, bg, fg):
+def tile_svg(size, fit, radius, bg, front, back=None):
     rect = f'<rect width="{size}" height="{size}"' + (f' rx="{radius}"' if radius else "") + f' fill="{bg}"/>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">\n'
-            f'  <!-- The Unspent mark (Acorn, all line, 2026-12-10), centred. Generated by tools/unspent_mark.py. -->\n'
-            f'  {rect}\n  {mark_svg(fg, fit)}\n</svg>\n')
+            f'  <!-- The Unspent mark (Two notes, window through, 2026-12-25), centred. Generated by tools/unspent_mark.py. -->\n'
+            f'  {rect}\n  {mark_svg(front, fit, back)}\n</svg>\n')
 
 
-def bare_svg(color):
-    """The mark alone (small rule), its viewBox the mark's box (for docs and other artwork)."""
-    w, h = PATH_W + SMALL_STROKE, PATH_H + SMALL_STROKE
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{CX - w / 2:.3f} {CY - h / 2:.3f} {w:.3f} {h:.3f}">\n'
-            f'  <!-- Generated by tools/unspent_mark.py. -->\n  {mark_svg(color, (1, 0, 0, SMALL_STROKE))}\n</svg>\n')
+def bare_svg(front, back):
+    """The mark alone, its viewBox the mark's box (for docs and other artwork)."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{CX - PATH_W / 2:.3f} {CY - PATH_H / 2:.3f} {PATH_W:.3f} {PATH_H:.3f}">\n'
+            f'  <!-- Generated by tools/unspent_mark.py. -->\n  {mark_svg(front, (1, 0, 0), back)}\n</svg>\n')
 
 
 def write(rel, text):
@@ -142,7 +134,7 @@ def wordmark():
     """430 x 144, transparent: the rounded tile and "Unspent" in ink."""
     side = 144
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{side}" height="{side}" style="flex:none"><rect width="{side}" height="{side}" rx="32" fill="{BURGUNDY}"/>'
-           f'{mark_svg("#FFFFFF", tile(side))}</svg>')
+           f'{mark_svg("#FFFFFF", tile(side), ROSE)}</svg>')
     body = f'''<div style="width:430px;height:144px;display:flex;align-items:center;gap:22px;font-family:Lexend;color:{INK}">
   {svg}<div style="font-size:62px;font-variation-settings:'wght' 540">Unspent</div></div>'''
     render(page(body, 430, 144), 430, 144, "design/logo/unspent-wordmark.png", transparent=True)
@@ -157,7 +149,8 @@ D = "app/src/main/res/drawable/"
 
 def main():
     write(D + "ic_launcher_foreground.xml", vector(108, tile(108, LAUNCHER_SHOWN), "#FFFFFFFF",
-          "Launcher mark: white on the logo burgundy (ic_launcher_background), the tile rule on the 72 dp that show, centred."))
+          "Launcher mark: two notes on the logo burgundy (ic_launcher_background), the tile rule on the 72 dp that show, centred.",
+          "#FF" + ROSE[1:]))
     write(D + "ic_launcher_monochrome.xml", vector(108, tile(108, LAUNCHER_SHOWN), "#FF000000",
           "Themed-icon mark (Android 13+): the launcher mark in one colour."))
     write(D + "ic_notification.xml", vector(24, small(24), "#FFFFFFFF",
@@ -169,15 +162,16 @@ def main():
     open(colors, "w").write(text)
     print("app/src/main/res/values/colors.xml")
 
-    write("design/logo/unspent-icon.svg", tile_svg(512, tile(512), 112, BURGUNDY, "#FFFFFF"))
-    write("design/logo/unspent-icon-square.svg", tile_svg(512, tile(512), 0, BURGUNDY, "#FFFFFF"))
-    write("design/logo/unspent-adaptive-foreground.svg", tile_svg(108, tile(108, LAUNCHER_SHOWN), 0, "none", "#FFFFFF"))
+    write("design/logo/unspent-icon.svg", tile_svg(512, tile(512), 112, BURGUNDY, "#FFFFFF", ROSE))
+    write("design/logo/unspent-icon-square.svg", tile_svg(512, tile(512), 0, BURGUNDY, "#FFFFFF", ROSE))
+    write("design/logo/unspent-icon-light.svg", tile_svg(512, tile(512), 112, LIGHT, LIGHT_FRONT, LIGHT_BACK))
+    write("design/logo/unspent-adaptive-foreground.svg", tile_svg(108, tile(108, LAUNCHER_SHOWN), 0, "none", "#FFFFFF", ROSE))
     write("design/logo/unspent-monochrome.svg", tile_svg(108, tile(108, LAUNCHER_SHOWN), 0, "none", "#000000"))
-    write("design/logo/unspent-mark-white.svg", bare_svg("#FFFFFF"))
-    write("design/logo/unspent-mark-burgundy.svg", bare_svg(BURGUNDY))
+    write("design/logo/unspent-mark-white.svg", bare_svg("#FFFFFF", ROSE))
+    write("design/logo/unspent-mark-burgundy.svg", bare_svg(BURGUNDY, BARE_BACK))
 
-    icon_png(tile_svg(512, tile(512), 0, BURGUNDY, "#FFFFFF"), "release/icon-512.png")
-    icon_png(tile_svg(512, tile(512), 112, BURGUNDY, "#FFFFFF"), "design/logo/unspent-icon-512.png")
+    icon_png(tile_svg(512, tile(512), 0, BURGUNDY, "#FFFFFF", ROSE), "release/icon-512.png")
+    icon_png(tile_svg(512, tile(512), 112, BURGUNDY, "#FFFFFF", ROSE), "design/logo/unspent-icon-512.png")
     wordmark()
     for src, dst in [("release/icon-512.png", "design/logo/play-store-icon-512.png"),
                      ("release/icon-512.png", "fastlane/metadata/android/en-US/images/icon.png"),
