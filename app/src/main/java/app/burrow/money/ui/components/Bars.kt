@@ -172,12 +172,12 @@ fun AddFab(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     )
 }
 
-/** One bottom-nav destination: the regular icon, and the fill icon shown while selected. */
+/** One bottom-nav destination: the outline icon, and the duotone one shown while selected (docs/ICONS.md). */
 @Immutable
 data class NavItem(val label: String, @DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int)
 
 /**
- * Bottom nav: 80 dp on `surfaceContainerLow`, five items; the selected one gets its fill icon in a
+ * Bottom nav: 80 dp on `surfaceContainerLow`, five items; the selected one goes duotone in a
  * `secondaryContainer` pill. Labels shrink to fit long translations (never below 10 sp) and are
  * capped at 1.3× font scale, since the bar can't grow.
  */
@@ -198,8 +198,11 @@ fun UnspentNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, 
                 onClick = { if (!isSelected) haptics.tick(); onSelect(i) },
                 alwaysShowLabel = allLabels,
                 icon = {
+                    // Both are loaded from the start, so the duotone is there in the tap's own frame.
+                    val on = painterResource(item.selectedIcon)
+                    val off = painterResource(item.icon)
                     Icon(
-                        painterResource(if (isSelected) item.selectedIcon else item.icon),
+                        if (isSelected) on else off,
                         contentDescription = null,
                         modifier = Modifier.size(Size.icon),
                     )
@@ -229,7 +232,7 @@ fun UnspentNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, 
 
 /**
  * Wide screens (≥ 840 dp, docs/PERFORMANCE.md § Responsive): the same five items as a rail on the
- * start side, selected = fill icon in a `secondaryContainer` pill.
+ * start side, selected = duotone icon in a `secondaryContainer` pill.
  */
 @Composable
 fun UnspentNavRail(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
