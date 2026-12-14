@@ -107,13 +107,10 @@
     <string name="hero_label_no_budget">%1$sの支出</string>
     <string name="hero_over">%1$sの予算を超過</string>
     <string name="hero_no_budget">予算はまだ未設定です</string>
-    <string name="sample_title">これはサンプルの取引です</string>
-    <string name="sample_line">自分の取引を追加すると消えます</string>
     <string name="remove">削除</string>
-    <string name="samples_removed">サンプルデータを削除しました</string>
     <string name="recent">最近</string>
     <string name="see_all">すべて表示</string>
-    <string name="empty_today_line">最初の支出を追加するか、銀行の SMS から支払いを自動で記録させましょう。</string>
+    <string name="empty_today_line">最初の支出を追加するか、銀行の SMS をオンにすると支払いが自動で記録されます。</string>
 
     <string name="channel_capture">見つかった支払い</string>
     <string name="channel_capture_line">銀行や決済アプリの支払いのカテゴリを尋ねます</string>
@@ -530,11 +527,11 @@
     <string name="less_than_before">前より %1$s 少ない</string>
     <string name="more_than_before">前より %1$s 多い</string>
 
-    <string name="spent_in_7_days">過去 7 日間の支出</string>
+    <string name="spent_in_7_days">7 日間の支出</string>
     <string name="next_bill">次の請求</string>
     <string name="this_month_change">今月 %1$s</string>
     <string name="top_category">トップのカテゴリ</string>
-    <string name="of_spending">今月の支出の %1$d%%</string>
+    <string name="of_spending">支出の %1$d%%</string>
     <string name="goal">目標</string>
     <string name="goal_widget_line">%1$s のうち · %2$s</string>
     <string name="a_month_to_finish">期限に間に合うには月 %1$s</string>
@@ -736,7 +733,7 @@
     <string name="welcome_currency_title">メイン通貨</string>
     <string name="welcome_currency_line">合計と予算に使われます。口座は他の通貨のままでもかまいません。</string>
     <string name="welcome_accounts_title">お金はどこにありますか？</string>
-    <string name="welcome_accounts_line">支払いに使う口座を追加してください。残高はおおよそで大丈夫です。あとでいつでも直せます。</string>
+    <string name="welcome_accounts_line">支払いに使う口座を追加してください。スキップすると現金から始まります。残りはいつでも追加できます。</string>
     <string name="card">カード</string>
     <string name="remove_account">%1$s を削除</string>
     <string name="customise">カスタマイズ</string>
@@ -1468,6 +1465,7 @@
     <string name="n_of_m">%1$d / %2$d</string>
     <string name="unspent_read_it_as">Unspent の読み取り</string>
     <string name="from_your_sms">SMS の内容</string>
+    <string name="from_your_email">メールから</string>
     <string name="is_this_right">合っていますか?</string>
     <string name="no_fix_it">いいえ、直す</string>
     <string name="yes_save">はい、保存</string>
@@ -1495,4 +1493,134 @@
     <string name="rate_line">Play ストアで</string>
     <string name="change_password">パスワードを変更</string>
     <string name="backup_explain_drive">バックアップはパスワードで暗号化され、選んだフォルダか、接続した場合はあなた自身の Google ドライブに保存されます。それ以外は端末の外に出ません。</string>
+    <plurals name="payments_moved">
+        <item quantity="other">%d 件の支払いを移動</item>
+    </plurals>
+    <plurals name="move_n_here">
+        <item quantity="other">%d 件の支払いをここへ移動</item>
+    </plurals>
+    <plurals name="n_new_accounts">
+        <item quantity="other">新しい口座 %d 件</item>
+    </plurals>
+    <string name="new_account_digits">新しい口座 ••%1$s</string>
+    <string name="new_card_digits">新しいカード ••%1$s</string>
+    <string name="found_from_bank">%1$s のメッセージで見つかりました</string>
+    <string name="found_from_bank_card">%1$s のメッセージで見つかりました · カード ••%2$s</string>
+    <string name="found_several_line">%1$s · メッセージで見つかりました</string>
+    <string name="and_n_more">%1$s ほか %2$d 件</string>
+    <string name="see">見る</string>
+    <string name="found_sheet_line">追加すると、支払いが正しい口座に記録されます。</string>
+    <string name="wont_ask_about">%1$s については今後たずねません</string>
+    <string name="account_name_hint_found">給与、共同、貯蓄…</string>
+    <string name="balance_today_optional">今日の残高 · 任意</string>
+    <string name="balance_today_line">空のままなら、残高が書かれた次のメッセージから入ります</string>
+    <string name="move_here_line">••%1$s から、%3$s 以降 %2$s に保存</string>
+    <string name="account_added">%1$s を追加しました</string>
+    <string name="account_kind">口座</string>
+    <string name="setup_line">すべて任意です。役立つものを、いつでもオンにできます。</string>
+    <string name="set_up">設定する</string>
+    <string name="setup_later">その他 › 自動記録 と バックアップ にあります</string>
+    <string name="setup_sheet_line">役立つものをオンにしてください。必須のものはありません。</string>
+    <string name="setup_sheet_end">あとで「その他」から見つけられます。</string>
+    <string name="setup_refused">まだ許可されていません。設定で許可してください</string>
+    <string name="setup_sms_line">銀行の SMS から支払いを記録</string>
+    <string name="setup_apps_line">GPay、PhonePe、Paytm も</string>
+    <string name="setup_backup_line">暗号化して、フォルダか Drive へ</string>
+    <string name="setup_backup_line_folder">暗号化して、選んだフォルダへ</string>
+    <string name="setup_name_sms">銀行の SMS</string>
+    <string name="setup_name_apps">決済アプリ</string>
+    <string name="setup_name_emails">銀行のメール</string>
+    <string name="setup_name_backup">バックアップ</string>
+    <string name="empty_today_line_on">支払いがあると、ここに表示されます。</string>
+    <string name="bank_emails">銀行のメール</string>
+    <string name="bank_emails_off">銀行がメールだけで知らせる支払いに</string>
+    <string name="bank_emails_on">メールアプリの通知から読み取ります</string>
+    <string name="bank_emails_no_access">通知へのアクセスが必要です</string>
+    <string name="mail_sheet_title">銀行のメールを読み取る</string>
+    <string name="mail_sheet_line">通知だけから読み取ります。Unspent が受信トレイを開くことはありません。</string>
+    <string name="mail_need_email">銀行にメールアドレスを登録済み</string>
+    <string name="mail_need_email_line">支払いのたびにメールが届きます</string>
+    <string name="mail_need_notify">メールアプリがすべてのメールを通知</string>
+    <string name="mail_need_notify_line">Gmail: 通知を「高優先度のみ」ではなく「すべて」に</string>
+    <string name="mail_need_access">通知へのアクセス</string>
+    <string name="mail_access_on">すでにオン</string>
+    <string name="mail_access_on_apps">決済アプリ用にすでにオン</string>
+    <string name="mail_access_next">次に Android が確認します</string>
+    <string name="turn_on">オンにする</string>
+    <string name="mail_on_snack">銀行のメールをオンにしました · これから届く分を読み取ります</string>
+    <string name="mail_off_snack">銀行のメールをオフにしました</string>
+    <string name="mail_how">メールの読み取り方</string>
+    <string name="mail_how_title">通知からだけ</string>
+    <string name="mail_how_line">Unspent は、銀行のメールが届いたときにメールアプリが出す通知を読み取ります。受信トレイを開くことも、メールのパスワードや Google アカウントを求めることもありません。</string>
+    <string name="mail_how_none">通知がなければ記録されません</string>
+    <string name="mail_how_none_line">メール通知がオフ、銀行をミュート中、オンにする前のメール</string>
+    <string name="mail_how_other">その他のメール</string>
+    <string name="mail_how_other_line">送信者だけを確認し、何も保存しません</string>
+    <string name="mail_how_from">Gmail · HDFC Bank InstaAlerts · 今</string>
+    <string name="mail_note_title">少額の支払いは SMS が届かないことがあります</string>
+    <string name="mail_note_line">₹500 以下は銀行がメールで知らせます</string>
+    <string name="wont_show_again">今後は表示しません</string>
+    <string name="from_email">メール · %1$s</string>
+    <string name="from_sms_and_email">SMS とメール · 保存は 1 回 · %1$s</string>
+    <string name="recorded_from_email">メールから記録</string>
+
+    <!-- One note, More's cases, a goal saved in full (kit 25 Dec part 2) -->
+    <string name="mail_quiet_title">7日間、銀行のメールがありません</string>
+    <string name="mail_quiet_line">メールアプリの通知がオンか確認してください</string>
+    <string name="check">確認</string>
+    <string name="needs_mail_app">Gmail などのメールアプリが必要です</string>
+    <string name="install_mail_app">先にメールアプリを入れてください</string>
+    <string name="found_bank_message">銀行のメッセージで見つかりました</string>
+    <string name="account_dots">口座 ••%1$s</string>
+    <string name="card_dots">カード ••%1$s</string>
+    <string name="found_both_added">2件とも追加しました</string>
+    <string name="amount_over_budget">予算を%1$s超過</string>
+    <string name="see_where_it_went">使い道を見る</string>
+    <string name="goal_took">かかった期間</string>
+    <string name="goal_ahead_by">早く達成</string>
+    <string name="goal_late_by">遅れ</string>
+    <string name="goal_on_time">予定どおり</string>
+    <string name="goal_was_due">期限は%1$s</string>
+    <string name="goal_a_month">1か月あたり</string>
+    <string name="goal_average">平均</string>
+    <string name="goal_biggest">最大 %1$s</string>
+    <string name="from_to">%1$s〜%2$s</string>
+    <string name="what_next">次にすること</string>
+    <string name="i_bought_it">購入した</string>
+    <string name="i_bought_it_line">この目標からの支出として記録</string>
+    <string name="keep_saving">貯金を続ける</string>
+    <string name="keep_saving_line">目標額を上げて続ける</string>
+    <string name="start_new_goal">新しい目標を始める</string>
+    <string name="start_new_goal_line">お金はそのままです</string>
+    <string name="goal_bought">%1$sの支出として保存しました</string>
+    <string name="nothing_yet_this_month">今月はまだありません</string>
+    <string name="bank_emails_only">銀行メールのみ</string>
+    <string name="apps_need_access">決済アプリの許可が必要</string>
+    <string name="emails_need_access">銀行メールの許可が必要</string>
+    <string name="sms_needs_access">銀行SMSの許可が必要</string>
+    <string name="didnt_save">保存できません</string>
+    <string name="folder_missing">フォルダなし</string>
+    <string name="pick_folder_again">フォルダを選び直す</string>
+    <string name="last_on_day">前回 %1$s</string>
+    <string name="drive_short">Drive</string>
+    <string name="pin_only">PINのみ</string>
+    <string name="only_cash">今は現金のみ</string>
+    <string name="update_ready">バージョン%1$sの準備ができました</string>
+    <string name="update_ready_line">GitHub からダウンロード済み。データはそのままです。</string>
+    <string name="find_in_about">あとで「情報」から見つかります</string>
+    <plurals name="found_all_added">
+        <item quantity="other">%d件すべて追加しました</item>
+    </plurals>
+    <plurals name="over_budget_line">
+        <item quantity="other">残り%d日 · 支出は続いています</item>
+    </plurals>
+    <plurals name="months_early">
+        <item quantity="other">%dか月早く</item>
+    </plurals>
+    <plurals name="n_times">
+        <item quantity="other">%d回</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="other">%d日前</item>
+    </plurals>
 </resources>
