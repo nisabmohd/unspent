@@ -90,9 +90,10 @@ fun TimeWheelSheet(title: String, line: String?, time: LocalTime, onPick: (Local
     UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss, line)
         // Drags in the wheel area belong to the wheels: the sheet must not move or close when a
-        // wheel runs past its first or last row, or when the drag starts between the columns (as Weft).
+        // wheel runs past its first or last row, when the drag starts between the columns, or when flicks
+        // follow each other quickly (holdsSheet).
         Box(
-            Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.small)
+            Modifier.fillMaxWidth().holdsSheet().padding(horizontal = Space.screen, vertical = Space.small)
                 .nestedScroll(KeepScrollInside)
                 .pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } },
             contentAlignment = Alignment.Center,

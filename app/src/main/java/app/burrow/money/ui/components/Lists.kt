@@ -32,6 +32,7 @@ import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import app.burrow.money.ui.theme.container
 import app.burrow.money.ui.theme.categoryColors
 
 /*
@@ -147,8 +148,7 @@ fun ListRow(
             .fillMaxWidth()
             .heightIn(min = if (supporting == null) Size.rowOneLine else Size.row)
             .then(if (lifted) Modifier.shadow(Size.dragLift, shape) else Modifier)
-            .clip(shape)
-            .background(when { lifted -> colors.surfaceContainerHigh; selected -> colors.secondaryContainer; else -> colors.surfaceContainerLow })
+            .container(shape, when { lifted -> colors.surfaceContainerHigh; selected -> colors.secondaryContainer; else -> colors.surfaceContainerLow })
             .then(
                 when {
                     onLongClick != null -> Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onLongClick() })

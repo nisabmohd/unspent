@@ -118,8 +118,8 @@ fun <T> ChipWrap(items: List<T>, label: (T) -> String, selected: (T) -> Boolean,
 }
 
 /** The kinds of button (docs/COMPONENTS.md § Buttons). [OFF] looks disabled but still takes taps. */
-/** OUTLINED: a quiet second action beside a filled one (a CheckCard's Edit, 44). */
-enum class ButtonKind { FILLED, TONAL, DANGER, OFF, OUTLINED }
+/** OUTLINED: a quiet second action beside a filled one (a CheckCard's Edit, 44). SURFACE: the page's colour on a tinted note or card, text in its colour. */
+enum class ButtonKind { FILLED, TONAL, DANGER, OFF, OUTLINED, SURFACE }
 
 /**
  * Every button: a 48 dp pill (56 dp at the bottom of a screen or sheet: pass [height]).
@@ -141,6 +141,7 @@ fun UnspentButton(
         ButtonKind.DANGER -> c.errorContainer to c.onErrorContainer
         ButtonKind.OFF -> c.onSurface.copy(alpha = app.burrow.money.ui.theme.Alpha.disabledContainer) to c.onSurface.copy(alpha = app.burrow.money.ui.theme.Alpha.disabledContent)
         ButtonKind.OUTLINED -> androidx.compose.ui.graphics.Color.Transparent to c.onSurface
+        ButtonKind.SURFACE -> c.background to androidx.compose.material3.LocalContentColor.current
     }
     Button(
         onClick = onClick,
