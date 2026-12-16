@@ -96,11 +96,13 @@ fun ReviewScreen(
     onEdit: (Long) -> Unit,
     onTeach: (Long) -> Unit,
     start: ReviewTab = ReviewTab.TO_REVIEW,
+    onAddFound: (app.burrow.money.capture.FoundAccount, Int) -> Unit = { _, _ -> },
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val missedState by missedVm.state.collectAsStateWithLifecycle()
     val items = state ?: return
     val missed = missedState ?: return
+    val found by vm.foundAccounts.collectAsStateWithLifecycle()
     // To review just emptied (every payment saved or ignored): a calm moment for Play's rating card.
     val activity = LocalContext.current.findActivity()
     var hadItems by remember { mutableStateOf(false) }
@@ -135,6 +137,7 @@ fun ReviewScreen(
                 ReviewTab.TO_REVIEW -> ToReviewTab(
                     items, missed.size, onChoose = vm::choose, onMore = { gridFor = it }, onEdit = onEdit,
                     onSave = save, onIgnore = ignore, onBack = onBack, onMissed = { tab = ReviewTab.NOT_UNDERSTOOD },
+                    top = if (found.isEmpty()) null else ({ m -> app.burrow.money.ui.accounts.FoundAccountsNote(found, onAddFound, vm::dismissFound, m) }),
                 )
                 ReviewTab.NOT_UNDERSTOOD -> NotUnderstoodTab(
                     missed, onEdit = onTeach, onType = missedVm::pickType,
@@ -188,6 +191,8 @@ private fun ToReviewTab(
     onIgnore: (Long) -> Unit,
     onBack: () -> Unit,
     onMissed: () -> Unit,
+    /** The note above the cards (an account found in them). */
+    top: (@Composable (Modifier) -> Unit)? = null,
 ) {
     if (items.isEmpty()) {
         EmptyState(
@@ -204,10 +209,14 @@ private fun ToReviewTab(
     }
     val money = LocalMoney.current
     val dates = rememberDateText()
+    // The note arrives after the cards: keep it in sight instead of scrolled off above them.
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    app.burrow.money.ui.components.KeepTopVisible(list, top != null)
     LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = Space.screen),
+        Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(horizontal = Space.screen),
         verticalArrangement = Arrangement.spacedBy(Space.block),
     ) {
+        if (top != null) item(key = "found", contentType = "note") { top(Modifier.animateItem()) }
         items(items, key = { it.capture.id }, contentType = { "card" }) { item ->
             val cap = item.capture
             val picked = item.category?.id.takeIf { item.sure }
@@ -219,12 +228,20 @@ private fun ToReviewTab(
                 title = item.title(),
                 line = listOfNotNull(item.accountName, whenText(cap.receivedAt, dates)).joinToString(" · "),
                 amount = item.amountText(money),
-                messageFrom = item.from,
+                messageFrom = when {
+                    item.twice -> stringResource(R.string.from_sms_and_email, item.from)
+                    item.mail -> stringResource(R.string.from_email, cap.sender)
+                    else -> item.from
+                },
+                mail = item.mail,
                 message = cap.body,
                 // What was read, all marked (44), each as its whole word ("XX1234", not just the digits the rule takes).
                 marks = item.spans.values.map { r ->
                     val word = app.burrow.money.capture.RuleBuilder.tokenAt(cap.body, r.first)
-                    Mark(if (word == null) r else minOf(word.first, r.first)..maxOf(word.last, r.last), MarkStyle.STRONG)
+                    val first = if (word == null) r.first else minOf(word.first, r.first)
+                    var last = if (word == null) r.last else maxOf(word.last, r.last)
+                    while (last > first && cap.body[last] in ".,;:") last-- // the sentence's full stop isn't part of it (287)
+                    Mark(first..last, MarkStyle.SOFT)
                 },
                 question = if (item.sure) null else stringResource(R.string.review_not_sure),
                 questionColor = MaterialTheme.colorScheme.primary,
@@ -290,7 +307,8 @@ private fun NotUnderstoodTab(
                 line = listOfNotNull(app.burrow.money.ui.teach.accountText(r), whenText(m.receivedAt, dates)).joinToString(" · "),
                 // Unsigned until the type is known (116: "₹899"), then "−₹899" (244).
                 amount = if (r.typeUnknown) (r.read?.let { money.plain(it.amountMinor) } ?: "") else app.burrow.money.ui.teach.amountText(r, money),
-                messageFrom = row.bank ?: app.burrow.money.ui.capture.senderName(m.sender),
+                messageFrom = if (m.source == app.burrow.money.capture.SOURCE_EMAIL) stringResource(R.string.from_email, m.sender) else row.bank ?: app.burrow.money.ui.capture.senderName(m.sender),
+                mail = m.source == app.burrow.money.capture.SOURCE_EMAIL,
                 message = m.body,
                 marks = app.burrow.money.ui.teach.readMarks(r),
                 question = stringResource(if (r.typeUnknown) R.string.did_money_go else R.string.read_marked_right),

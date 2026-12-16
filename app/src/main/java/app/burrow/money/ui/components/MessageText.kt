@@ -124,6 +124,8 @@ fun MessageBox(
     header: String?, text: String, marks: List<Mark>, modifier: Modifier = Modifier, onTap: ((Int) -> Unit)? = null,
     /** Inside a CheckCard (44, 116): the page's colour and a 16 dp corner, to stand off the card. The text never changes. */
     inCard: Boolean = false,
+    /** It came as a bank email: the envelope instead of the SMS bubble. */
+    mail: Boolean = false,
 ) {
     val c = MaterialTheme.colorScheme
     Column(
@@ -133,7 +135,7 @@ fun MessageBox(
     ) {
         // No header when the card above already says who sent it (Not understood, 116).
         if (header != null) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-            Icon(painterResource(R.drawable.ic_sms_duotone), null, tint = c.onSurfaceVariant, modifier = Modifier.size(Size.iconSmall))
+            Icon(painterResource(if (mail) R.drawable.ic_envelope_duotone else R.drawable.ic_sms_duotone), null, tint = c.onSurfaceVariant, modifier = Modifier.size(Size.iconSmall))
             Text(header, style = UnspentType.label, color = c.onSurfaceVariant)
         }
         MessageText(text, marks, onTap = onTap)

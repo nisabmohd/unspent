@@ -32,7 +32,7 @@ import app.burrow.money.ui.theme.Space
  * message text); an optional question; chips that wrap (category chips as New expense, or type chips); then two
  * equal buttons, [secondary] (outlined, pencil) and [primary] (tonal, ✓, off until [primaryEnabled]).
  *
- * The one card allowed to hold buttons (DESIGN rule 4's exception): you approve each item right in the list.
+ * One of the two cards allowed to hold buttons, with Note (DESIGN rule 4's exceptions): you approve each item right in the list.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -54,6 +54,8 @@ fun CheckCard(
     question: String? = null,
     questionColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
     chips: (@Composable FlowRowScope.() -> Unit)? = null,
+    /** It came as a bank email. */
+    mail: Boolean = false,
 ) {
     val c = MaterialTheme.colorScheme
     // The design's gaps are 12 between the parts; chips and buttons keep their 48 dp touch area, so the gaps around
@@ -79,7 +81,7 @@ fun CheckCard(
             TonalIconButton(painterResource(R.drawable.ic_close_regular), stringResource(R.string.ignore), onIgnore)
         }
         Spacer(Modifier.height(Space.small))
-        MessageBox(messageFrom, message, marks, inCard = true)
+        MessageBox(messageFrom, message, marks, inCard = true, mail = mail)
         if (question != null) {
             Spacer(Modifier.height(Space.block))
             Text(question, style = UnspentType.body, color = questionColor, modifier = Modifier.padding(horizontal = Space.grid))
