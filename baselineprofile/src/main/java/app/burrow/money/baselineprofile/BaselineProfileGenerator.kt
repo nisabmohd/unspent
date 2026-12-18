@@ -33,6 +33,13 @@ class BaselineProfileGenerator {
     private fun UiDevice.finishWelcome() {
         if (!wait(Until.hasObject(By.text("Get started")), 2_000L)) return
         for (button in listOf("Get started", "Continue", "Continue", "Done")) tap(By.text(button))
+        // The app opens empty: a few payments, so Today's and Activity's rows are in the profile.
+        for (amount in listOf("2", "3", "5")) {
+            tap(By.desc("Add expense"))
+            tap(By.text(amount))
+            tap(By.text("Food & drinks"))
+            tap(By.text("Save"))
+        }
     }
 
     private fun UiDevice.visitTabs() {

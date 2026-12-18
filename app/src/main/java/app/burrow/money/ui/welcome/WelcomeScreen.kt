@@ -89,14 +89,10 @@ data class WelcomeState(val currency: String, val accounts: List<AccountWithBala
 class WelcomeViewModel(private val app: AppContainer) : ViewModel() {
     val currency: StateFlow<String> = app.settings.settings.map { it.mainCurrency }.stateIn(viewModelScope, SharingStarted.Eagerly, defaultCurrency())
 
-    /** The user's own accounts (not the sample month's). */
-    val accounts: StateFlow<List<AccountWithBalance>> = app.money.accounts.map { l -> l.filter { !it.account.isSample } }
+    val accounts: StateFlow<List<AccountWithBalance>> = app.money.accounts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun setCurrency(code: String) = viewModelScope.launch {
-        app.settings.setMainCurrency(code)
-        app.money.resampleIn(code)
-    }
+    fun setCurrency(code: String) = viewModelScope.launch { app.settings.setMainCurrency(code) }
 
     fun remove(a: AccountEntity) = viewModelScope.launch { app.money.updateAccount(a.copy(archived = true)) }
 
@@ -107,6 +103,7 @@ class WelcomeViewModel(private val app: AppContainer) : ViewModel() {
     }
 
     fun finish(onDone: () -> Unit) = viewModelScope.launch {
+        app.money.ensureAccount() // the accounts step skipped: Cash, so a payment can be saved
         app.settings.setOnboarded()
         onDone()
     }
@@ -176,7 +173,7 @@ fun WelcomeScreen(app: AppContainer, vm: WelcomeViewModel, onAddAccount: (String
 
 /** 01: the logo, a panel of what Unspent does, the promise. */
 @Composable
-private fun Pitch(onRestore: () -> Unit) {
+internal fun Pitch(onRestore: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val money = LocalMoney.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -210,6 +207,10 @@ private fun Pitch(onRestore: () -> Unit) {
         Text(stringResource(R.string.welcome_headline), style = UnspentType.intro, color = c.onSurface, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Space.block))
         Text(stringResource(R.string.welcome_line), style = UnspentType.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.small))
+        app.burrow.money.ui.components.IntroFacts(
+            listOf(R.drawable.ic_sms_regular to R.string.bank_sms, R.drawable.ic_receipt_long_regular to R.string.bills, R.drawable.ic_pie_chart_regular to R.string.budgets),
+            Modifier.padding(vertical = Space.sheet),
+        )
     }
 }
 
@@ -270,7 +271,8 @@ private fun AccountsStep(vm: WelcomeViewModel, onAdd: (String) -> Unit) {
             Spacer(Modifier.height(Space.block))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
-            listOf(AccountType.BANK to R.string.account_bank, AccountType.CARD to R.string.card, AccountType.WALLET to R.string.account_wallet, AccountType.CASH to R.string.account_cash, AccountType.LOAN to R.string.account_loan).forEach { (type, label) ->
+            // No Cash: skipping starts with it.
+            listOf(AccountType.BANK to R.string.account_bank, AccountType.CARD to R.string.card, AccountType.WALLET to R.string.account_wallet, AccountType.LOAN to R.string.account_loan).forEach { (type, label) ->
                 Chip(stringResource(label), false, { onAdd(type) }, icon = painterResource(R.drawable.ic_add_regular))
             }
         }

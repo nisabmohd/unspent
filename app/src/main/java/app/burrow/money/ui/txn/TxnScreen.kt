@@ -206,11 +206,11 @@ fun TxnScreen(
                 }
             }
             s.capture?.let { m ->
-                app.burrow.money.ui.components.SectionHeader(stringResource(if (m.source == "SMS") R.string.recorded_from_sms else R.string.recorded_from_app))
+                app.burrow.money.ui.components.SectionHeader(stringResource(when (m.source) { "SMS" -> R.string.recorded_from_sms; app.burrow.money.capture.SOURCE_EMAIL -> R.string.recorded_from_email; else -> R.string.recorded_from_app }))
                 if (m.body.isBlank()) {
                     androidx.compose.material3.Text(stringResource(R.string.message_forgotten), style = app.burrow.money.ui.theme.UnspentType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    app.burrow.money.ui.components.MessageBox(stringResource(R.string.dot_join, m.sender, dates.time(m.receivedAt)), m.body, emptyList())
+                    app.burrow.money.ui.components.MessageBox(stringResource(R.string.dot_join, m.sender, dates.time(m.receivedAt)), m.body, emptyList(), mail = m.source == app.burrow.money.capture.SOURCE_EMAIL)
                 }
             }
             // Delete is a red row at the bottom, never a button (21).

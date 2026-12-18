@@ -113,7 +113,7 @@ fun TxnActionsHost(actions: TxnActions) {
                     val now = System.currentTimeMillis()
                     val copy = t.txn.copy(
                         id = 0, at = now, createdAt = now, updatedAt = now, status = TxnStatus.POSTED, source = "MANUAL",
-                        isSample = false, billOccurrenceId = null, linkedId = null,
+                        billOccurrenceId = null, linkedId = null,
                     )
                     val id = app.money.save(copy)
                     done(R.string.duplicated_today) { app.money.delete(id) }

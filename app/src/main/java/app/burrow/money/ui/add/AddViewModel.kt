@@ -220,9 +220,7 @@ class AddViewModel(
         viewModelScope.launch {
             val s = app.settings.settings.first()
             val accounts = repo.accounts.first()
-            // The user's own accounts first: a sample one was picked by default and stayed forever (QA 12 Nov).
             val pay = accounts.filter { it.account.type != AccountType.LOAN && it.account.type != AccountType.SAVINGS }
-                .sortedBy { it.account.isSample }
             val source = (if (editId != 0L) editId else duplicateId).takeIf { it != 0L }?.let { repo.get(it) }
             original = source?.takeIf { editId != 0L }
             val capture = captureId.takeIf { it != 0L }?.let { app.capture.get(it) }
@@ -401,7 +399,6 @@ class AddViewModel(
                 source = base?.source ?: if (captureId != 0L) app.capture.get(captureId)?.source ?: "MANUAL" else "MANUAL",
                 // Money lent out isn't spending; money borrowed isn't income.
                 excludeFromStats = (base?.excludeFromStats ?: false) || (lend == Lend.LENT && f.type == TxnType.EXPENSE) || (lend == Lend.BORROWED && f.type == TxnType.INCOME),
-                isSample = base?.isSample ?: false,
                 createdAt = base?.createdAt ?: now,
                 updatedAt = now,
                 status = if (s.upcoming) TxnStatus.UPCOMING else TxnStatus.POSTED,

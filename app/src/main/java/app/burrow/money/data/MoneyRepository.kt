@@ -2,6 +2,7 @@ package app.burrow.money.data
 
 import androidx.compose.runtime.Immutable
 import androidx.room.withTransaction
+import app.burrow.money.R
 import app.burrow.money.Strings
 import app.burrow.money.domain.BudgetPeriod
 import app.burrow.money.domain.MoneyFormat
@@ -45,49 +46,41 @@ class MoneyRepository(
     private val seedLock = Mutex()
     @Volatile private var seeded = false
 
-    /** First open: default categories and the sample month. Runs once; later calls return at once. */
+    /** First open: the default categories, nothing else. Runs once; later calls return at once. */
     suspend fun ensureSeeded() {
         if (seeded) return
         seedLock.withLock {
             if (seeded) return
             if (db.categories().count() == 0) {
-                val s = settings.settings.first()
-                settings.setMainCurrency(s.mainCurrency) // pin the region's currency from now on
-                val digits = MoneyFormat.of(s.mainCurrency).digits
-                val withSamples = !settings.samplesDone()
-                db.withTransaction {
-                    val ids = db.categories().insertAll(defaultCategories(strings))
-                    if (withSamples) insertSamples(ids, s.mainCurrency, digits, s.monthStartDay)
-                }
-                settings.setSamplesDone()
+                settings.setMainCurrency(settings.settings.first().mainCurrency) // pin the region's currency from now on
+                db.categories().insertAll(defaultCategories(strings))
+            }
+            // Before 0.5.0 the first open added a made-up month; an install still showing it loses it, once.
+            if (!settings.samplesCleared()) {
+                if (db.txns().sampleCount() > 0) { db.clearSamples(); addCashIfNone() }
+                settings.setSamplesCleared()
             }
             seeded = true
         }
     }
 
+    /**
+     * Every payment needs an account: with none (Welcome's accounts step skipped, all data deleted), a plain Cash
+     * account at 0. Last in the lists, so an account added later is the one New expense starts with.
+     */
+    suspend fun ensureAccount() {
+        ensureSeeded()
+        addCashIfNone()
+    }
 
-    /** The sample month (docs/DATA.md § Sample data), once per install, mapped onto the real ids. */
-    private suspend fun insertSamples(ids: List<Long>, currency: String, digits: Int, monthStartDay: Int) {
-        val sample = SampleData.build(
-            today = LocalDate.now(), now = System.currentTimeMillis(), currency = currency,
-            digits = digits, monthStartDay = monthStartDay, categoryIds = ids,
+    private suspend fun addCashIfNone() = db.withTransaction {
+        if (db.accounts().openCount() > 0) return@withTransaction
+        db.accounts().insert(
+            AccountEntity(
+                name = strings(R.string.account_cash), type = AccountType.CASH, currency = settings.settings.first().mainCurrency, openingBalance = 0,
+                colorHue = 140f, icon = "payments", sortOrder = 90, createdAt = System.currentTimeMillis(),
+            ),
         )
-        val accountIds = sample.accounts.map { db.accounts().insert(it) }
-        fun acc(i: Long) = accountIds[i.toInt()]
-        // Accounts that point at another account (a deposit's payout) get the real id.
-        sample.accounts.forEachIndexed { i, a ->
-            a.payoutAccountId?.let { db.accounts().update(a.copy(id = accountIds[i], payoutAccountId = acc(it))) }
-        }
-        db.txns().insertAll(sample.txns.map { t -> t.copy(accountId = acc(t.accountId), toAccountId = t.toAccountId?.let(::acc)) })
-        sample.budgets.forEach { db.budgets().insert(it) }
-        sample.bills.forEach { sb ->
-            val billId = db.bills().upsert(sb.bill.copy(accountId = acc(sb.bill.accountId), toAccountId = sb.bill.toAccountId?.let(::acc)))
-            db.bills().insertOccurrences(sb.occurrences.map { it.copy(billId = billId) })
-        }
-        sample.goals.forEach { sg ->
-            val goalId = db.goals().upsert(sg.goal.copy(accountId = acc(sg.goal.accountId)))
-            db.txns().insertAll(sg.added.map { it.copy(accountId = acc(it.accountId), goalId = goalId) })
-        }
     }
 
     private fun <T> seededFlow(source: () -> Flow<T>): Flow<T> = flow { ensureSeeded(); emitAll(source()) }
@@ -232,6 +225,9 @@ class MoneyRepository(
 
     suspend fun updateAccount(account: AccountEntity) = db.accounts().update(account)
 
+    /** Whether [accountId] was added without a balance and still waits for a message that shows it. */
+    suspend fun setBalanceWaits(accountId: Long, waits: Boolean) = settings.setBalanceWaits(accountId, waits)
+
     /** Savings (202–204, 211): money put in, newest first; its instalment bill; instalments paid by account. */
     fun moneyIn(accountId: Long): Flow<List<SavingsIn>> = seededFlow { db.savings().moneyIn(accountId) }
     fun savingsBill(accountId: Long): Flow<BillEntity?> = seededFlow { db.savings().billFlow(accountId) }
@@ -298,11 +294,8 @@ class MoneyRepository(
 
     val txnCount: Flow<Int> = seededFlow { db.txns().count() }
 
-    val hasSamples: Flow<Boolean> = seededFlow { db.txns().hasSamples() }
-
     /**
-     * Saves a new or edited transaction and returns its id. The first real entry removes the sample
-     * month (CLAUDE.md § Behaviour), keeping any sample account the entry uses.
+     * Saves a new or edited transaction and returns its id.
      */
     suspend fun save(input: TxnEntity): Long {
         val txn = withBase(input)
@@ -311,7 +304,6 @@ class MoneyRepository(
             val id = db.txns().upsert(txn).let { if (it == -1L) txn.id else it }
             // A split no longer adds up once the amount or type changes: it becomes one category again.
             if (before != null && (before.amount != txn.amount || txn.type != TxnType.EXPENSE)) db.next().clearSplits(id)
-            if (!txn.isSample) removeSamplesInTransaction()
             id
         }
         afterSave?.invoke(txn.copy(id = id), before)
@@ -403,25 +395,12 @@ class MoneyRepository(
 
     /**
      * Delete all data (More › About): every table emptied. The default categories come back on the
-     * next read; the sample month does not.
+     * next read; [ensureAccount] gives the account every payment needs.
      */
     suspend fun deleteAll() {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
         seedLock.withLock { seeded = false }
     }
-
-    /**
-     * Welcome's currency step: the sample month again, sized for [currency], while nothing real has
-     * been added. It was made on first open in the region's currency (₹47 samples otherwise).
-     */
-    suspend fun resampleIn(currency: String) = db.withTransaction {
-        if (!samplesShown() || db.txns().realCount() > 0) return@withTransaction
-        removeSamplesInTransaction()
-        val s = settings.settings.first()
-        insertSamples(db.categories().idsInOrder(), currency, MoneyFormat.of(currency).digits, s.monthStartDay)
-    }
-
-    private suspend fun samplesShown() = db.txns().hasSamples().first()
 
     /** Accounts of yours in [currency]: asked about when the main currency changes. */
     suspend fun accountsIn(currency: String): Int = db.accounts().countIn(currency)
@@ -455,19 +434,17 @@ class MoneyRepository(
         val a = minorDigits(from); val b = minorDigits(to)
         return if (b >= a) pow(b - a) to 1L else 1L to pow(a - b)
     }
+}
 
-    /** "Remove" on the sample note. */
-    suspend fun removeSamples() = db.withTransaction { removeSamplesInTransaction() }
-
-    private suspend fun removeSamplesInTransaction() {
-        db.txns().deleteSamples()
-        db.budgets().deleteSamples()
-        db.bills().deleteSampleOccurrences()
-        db.bills().deleteSamples()
-        db.goals().deleteSamples()
-        db.accounts().keepUsedSampleAccounts()
-        db.accounts().deleteSamples()
-    }
+/** The made-up month of installs and backups from before 0.5.0. An account the user really used stays, from zero. */
+suspend fun UnspentDatabase.clearSamples() = withTransaction {
+    txns().deleteSamples()
+    budgets().deleteSamples()
+    bills().deleteSampleOccurrences()
+    bills().deleteSamples()
+    goals().deleteSamples()
+    accounts().keepUsedSampleAccounts()
+    accounts().deleteSamples()
 }
 
 fun BudgetPeriod.startMillis(zone: ZoneId = ZoneId.systemDefault()) = start.atStartOfDay(zone).toInstant().toEpochMilli()

@@ -66,7 +66,7 @@ data class ImportPlan(
 
 /**
  * The next round (burrow-next): splits, refunds, favourites, import, trust in capture. Uses the
- * same database and saves through [MoneyRepository] so samples go and budgets are checked.
+ * same database and saves through [MoneyRepository] so budgets are checked.
  */
 class NextRepository(private val db: UnspentDatabase, private val money: MoneyRepository) {
     private val zone = ZoneId.systemDefault()
@@ -107,8 +107,6 @@ class NextRepository(private val db: UnspentDatabase, private val money: MoneyRe
 
     /**
      * Money back for [original] into [accountId]: lowers its category's spending, never income.
-     * A refund of a sample payment is a sample too: as a real entry it would clear the sample month,
-     * the refunded payment with it ("This transaction was deleted" right after saving).
      */
     suspend fun addRefund(original: TxnEntity, amount: Long, accountId: Long): suspend () -> Unit {
         val now = System.currentTimeMillis()
@@ -118,7 +116,7 @@ class NextRepository(private val db: UnspentDatabase, private val money: MoneyRe
                 baseAmount = if (original.amount == 0L) amount else original.baseAmount * amount / original.amount,
                 accountId = accountId, categoryId = original.categoryId, payee = original.payee,
                 at = now.coerceAtLeast(original.at), source = "MANUAL", excludeFromStats = original.excludeFromStats,
-                createdAt = now, updatedAt = now, refundOf = original.id, isSample = original.isSample,
+                createdAt = now, updatedAt = now, refundOf = original.id,
             ),
         )
         return { money.delete(id) }
@@ -153,7 +151,7 @@ class NextRepository(private val db: UnspentDatabase, private val money: MoneyRe
 
     // Trust in capture (15)
     fun trust(period: BudgetPeriod): Flow<Trust> = seeded { db.next().sourceCounts(period.startMillis(), period.endMillis()) }.map { l ->
-        Trust(found = l.filter { it.source == "SMS" || it.source == "NOTIFICATION" }.sumOf { it.count }, total = l.sumOf { it.count })
+        Trust(found = l.filter { it.source in app.burrow.money.data.CAPTURED_SOURCES }.sumOf { it.count }, total = l.sumOf { it.count })
     }
 
 
@@ -242,7 +240,6 @@ class NextRepository(private val db: UnspentDatabase, private val money: MoneyRe
                     accountFor.map { (name, id) -> ImportMapEntity(plan.source, "ACCOUNT", name, id) },
             )
         }
-        if (added > 0) money.removeSamples()
         return added
     }
 

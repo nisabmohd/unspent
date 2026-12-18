@@ -20,11 +20,10 @@ class DepositReminderTest {
         type: String = AccountType.SAVINGS,
         remind: Boolean = true,
         archived: Boolean = false,
-        sample: Boolean = false,
         matures: LocalDate? = maturity,
     ) = AccountEntity(
         id = id, name = "Fixed deposit", type = type, currency = "INR", openingBalance = 0, colorHue = 0f, icon = "savings",
-        createdAt = 0, remind = remind, archived = archived, isSample = sample,
+        createdAt = 0, remind = remind, archived = archived,
         maturityDate = matures?.atStartOfDay(zone)?.toInstant()?.toEpochMilli(),
     )
 
@@ -46,7 +45,6 @@ class DepositReminderTest {
             deposit(id = 1),
             deposit(id = 2, remind = false),
             deposit(id = 3, archived = true),
-            deposit(id = 4, sample = true),
             deposit(id = 5, matures = null),
             deposit(id = 6, type = AccountType.BANK),
             deposit(id = 7, type = AccountType.CARD),

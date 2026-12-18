@@ -1,6 +1,8 @@
 package app.burrow.money.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,15 +10,19 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -26,6 +32,7 @@ import app.burrow.money.R
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import app.burrow.money.ui.theme.UnspentType
 
 /** Step dots (Welcome, Auto-capture intro): the current one is a 24 dp pill. */
 @Composable
@@ -71,12 +78,35 @@ fun IntroTile(modifier: Modifier = Modifier, tilt: Float = 0f, content: @Composa
     )
 }
 
-/** The Unspent mark on a rounded square (Welcome, About). */
+/** What the app covers, under Welcome's line (01): outlined pills, nothing to tap. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun IntroFacts(facts: List<Pair<Int, Int>>, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        facts.forEach { (icon, label) ->
+            Row(
+                Modifier.heightIn(min = Size.chip).border(Size.outline, c.outline, Shapes.pill).padding(horizontal = Space.block),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small),
+            ) {
+                Icon(painterResource(icon), null, tint = c.onSurfaceVariant, modifier = Modifier.size(Size.iconSmall))
+                Text(stringResource(label), style = UnspentType.button, color = c.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/**
+ * The Unspent mark on a rounded square of the chosen colour (Welcome, About): white and rose notes, as on the
+ * launcher. In dark the tile is pale, so the notes are drawn in one dark colour.
+ */
 @Composable
 fun UnspentLogo(size: Dp, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Box(modifier.size(size).clip(app.burrow.money.ui.theme.Shapes.logo(size)).background(c.primary), contentAlignment = Alignment.Center) {
-        // The mark takes the launcher icon's share of the tile (44 of 72 dp; tools/unspent_mark.py): 0.733 × 20/24.
-        Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.733f))
+    Box(modifier.size(size).clip(Shapes.logo(size)).background(c.primary), contentAlignment = Alignment.Center) {
+        // The launcher's own drawing: 72 of its 108 dp canvas show (tools/unspent_mark.py).
+        if (c.primary.luminance() < c.onPrimary.luminance()) Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(size * 1.5f))
+        // The mark takes the launcher icon's share of the tile (299 of 512 wide): 299/452.
+        else Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.661f))
     }
 }

@@ -198,20 +198,18 @@ class ImportCheckViewModel(private val app: AppContainer, val source: ImportSour
                 ?: ofKind.firstOrNull { it.name.equals(name.trim(), true) }?.id
                 ?: Importer.guessIcon(name, kind == CategoryKind.INCOME)?.let { icon -> ofKind.firstOrNull { it.icon == icon }?.id }
         }
-        // Sample accounts go with the first real entry, so nothing is matched onto them; and only the
-        // same name counts ("ICICI" is not "ICICI Amazon Pay"): anything else becomes a new account.
-        val real = accounts.filter { !it.account.isSample }
-        val pay = real.filter { it.account.type != AccountType.LOAN && it.account.type != AccountType.SAVINGS }
+        // Only the same name counts ("ICICI" is not "ICICI Amazon Pay"): anything else becomes a new account.
+        val pay = accounts.filter { it.account.type != AccountType.LOAN && it.account.type != AccountType.SAVINGS }
         val accountFor = parsed.accounts.keys.associateWith { name ->
-            saved.firstOrNull { it.kind == "ACCOUNT" && it.theirName == name }?.targetId?.takeIf { id -> real.any { it.account.id == id } }
-                ?: real.firstOrNull { it.account.name.trim().equals(name.trim(), true) }?.account?.id
+            saved.firstOrNull { it.kind == "ACCOUNT" && it.theirName == name }?.targetId?.takeIf { id -> accounts.any { it.account.id == id } }
+                ?: accounts.firstOrNull { it.account.name.trim().equals(name.trim(), true) }?.account?.id
         }
         val dups = app.next.duplicates(parsed.rows).size
         val spent = app.money.spentByCategory(BudgetPeriod.containing(LocalDate.now(), app.settings.settings.first().monthStartDay)).first()
         val before = _state.value as? ImportState.Ready
         _state.value = ImportState.Ready(
             parsed, categoryFor, incomeNames, accountFor,
-            before?.fallbackAccount ?: pay.firstOrNull()?.account?.id, before?.skip ?: true, dups, cats, real, spent,
+            before?.fallbackAccount ?: pay.firstOrNull()?.account?.id, before?.skip ?: true, dups, cats, accounts, spent,
             here = app.next.realTxnCount(), replace = before?.replace ?: false,
         )
     }
