@@ -29,6 +29,7 @@ data class AccountEntity(
     val icon: String,
     val sortOrder: Int = 0,
     val archived: Boolean = false,
+    /** Here and below: rows of the made-up month before 0.5.0. Never set now; kept so old data and backups still open ([clearSamples]). */
     val isSample: Boolean = false,
     val createdAt: Long,
     /** Last digits of the account or card number ("1234"), to match "A/c XX1234" in bank messages. */

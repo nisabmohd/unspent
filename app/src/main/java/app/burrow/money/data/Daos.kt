@@ -142,6 +142,10 @@ interface AccountDao {
     @Query("SELECT * FROM AccountEntity WHERE archived = 0 ORDER BY sortOrder, id")
     fun all(): Flow<List<AccountEntity>>
 
+    /** Last digits of archived accounts: their messages never offer them as new. */
+    @Query("SELECT number FROM AccountEntity WHERE archived = 1 AND number IS NOT NULL AND number != ''")
+    fun archivedNumbers(): Flow<List<String>>
+
     /** One account, archived or not (a bill from an archived account can still be paid). */
     @Query("SELECT * FROM AccountEntity WHERE id = :id")
     suspend fun byId(id: Long): AccountEntity?
@@ -163,14 +167,17 @@ interface AccountDao {
     suspend fun update(account: AccountEntity)
 
     /** A sample account the user really used stays, starting from zero (its sample history is gone). */
-    @Query("UPDATE AccountEntity SET isSample = 0, openingBalance = 0 WHERE isSample = 1 AND id IN (SELECT accountId FROM TxnEntity WHERE isSample = 0 UNION SELECT toAccountId FROM TxnEntity WHERE isSample = 0 AND toAccountId IS NOT NULL)")
+    @Query("UPDATE AccountEntity SET isSample = 0, openingBalance = 0 WHERE isSample = 1 AND id IN (SELECT accountId FROM TxnEntity WHERE isSample = 0 UNION SELECT toAccountId FROM TxnEntity WHERE isSample = 0 AND toAccountId IS NOT NULL UNION SELECT accountId FROM BillEntity WHERE isSample = 0 UNION SELECT accountId FROM GoalEntity WHERE isSample = 0)")
     suspend fun keepUsedSampleAccounts()
 
     @Query("DELETE FROM AccountEntity WHERE isSample = 1")
     suspend fun deleteSamples()
 
-    /** The user's own accounts in [currency], for "Move your accounts to …?". */
-    @Query("SELECT COUNT(*) FROM AccountEntity WHERE currency = :currency AND isSample = 0 AND archived = 0")
+    @Query("SELECT COUNT(*) FROM AccountEntity WHERE archived = 0")
+    suspend fun openCount(): Int
+
+    /** Accounts in [currency], for "Move your accounts to …?". */
+    @Query("SELECT COUNT(*) FROM AccountEntity WHERE currency = :currency AND archived = 0")
     suspend fun countIn(currency: String): Int
 
     @Query("UPDATE AccountEntity SET currency = :to WHERE currency = :from")
@@ -182,7 +189,7 @@ interface CategoryDao {
     @Query("SELECT * FROM CategoryEntity WHERE archived = 0 ORDER BY sortOrder, id")
     fun all(): Flow<List<CategoryEntity>>
 
-    /** Every category id in default order (expense, then income), as the sample month expects. */
+    /** Every category id in default order (expense, then income). */
     @Query("SELECT id FROM CategoryEntity ORDER BY sortOrder, id")
     suspend fun idsInOrder(): List<Long>
 
@@ -220,6 +227,13 @@ interface TxnDao {
     /** Payments in [currency] whose baseAmount was never converted (saved before it was). */
     @Query("SELECT * FROM TxnEntity WHERE currency = :currency AND baseAmount = amount AND amount != 0")
     suspend fun unconverted(currency: String): List<TxnEntity>
+
+    @Query("SELECT * FROM TxnEntity WHERE id IN (:ids)")
+    suspend fun byIds(ids: List<Long>): List<TxnEntity>
+
+    /** Payments found in an account's messages move to it once it is added; [cardId] on a bill with several cards. */
+    @Query("UPDATE TxnEntity SET accountId = :to, cardId = :cardId WHERE id IN (:ids)")
+    suspend fun moveTo(ids: List<Long>, to: Long, cardId: Long?)
 
     @Query("UPDATE TxnEntity SET baseAmount = :base WHERE id = :id")
     suspend fun setBase(id: Long, base: Long)
@@ -319,7 +333,7 @@ interface TxnDao {
     @Query(
         """
         SELECT payee FROM TxnEntity
-        WHERE payee IS NOT NULL AND isSample = 0 AND (
+        WHERE payee IS NOT NULL AND (
             merchant = :merchant COLLATE NOCASE OR
             id IN (SELECT txnId FROM CaptureEntity WHERE txnId IS NOT NULL AND payee = :raw COLLATE NOCASE)
         )
@@ -328,17 +342,17 @@ interface TxnDao {
     )
     suspend fun aliasFor(merchant: String, raw: String): String?
 
-    @Query("SELECT categoryId FROM TxnEntity WHERE type = :type AND categoryId IS NOT NULL AND isSample = 0 ORDER BY at DESC LIMIT 1")
+    @Query("SELECT categoryId FROM TxnEntity WHERE type = :type AND categoryId IS NOT NULL ORDER BY at DESC LIMIT 1")
     suspend fun lastCategory(type: String): Long?
 
     /** Categories used most often for [type], for the other suggestions. */
     @Query("SELECT categoryId FROM TxnEntity WHERE type = :type AND categoryId IS NOT NULL GROUP BY categoryId ORDER BY COUNT(*) DESC LIMIT :limit")
     suspend fun topCategories(type: String, limit: Int): List<Long>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM TxnEntity WHERE isSample = 1)")
-    fun hasSamples(): Flow<Boolean>
+    @Query("SELECT COUNT(*) FROM TxnEntity WHERE isSample = 1")
+    suspend fun sampleCount(): Int
 
-    @Query("SELECT COUNT(*) FROM TxnEntity WHERE isSample = 0")
+    @Query("SELECT COUNT(*) FROM TxnEntity")
     suspend fun realCount(): Int
 
     /** Transactions of the accounts just moved to [to] follow them. */
@@ -449,10 +463,10 @@ interface TxnDao {
     @Query("SELECT MIN(at) FROM TxnEntity WHERE status = 'UPCOMING'")
     suspend fun nextUpcoming(): Long?
 
-    /** The latest entries of [type] typed in or captured (not samples, upcoming or lend), for New expense's Recent chips. */
+    /** The latest entries of [type] typed in or captured (not upcoming or lend), for New expense's Recent chips. */
     @Query(
         """
-        SELECT * FROM TxnEntity WHERE type = :type AND isSample = 0 AND status = 'POSTED' AND lend IS NULL
+        SELECT * FROM TxnEntity WHERE type = :type AND status = 'POSTED' AND lend IS NULL
         AND categoryId IS NOT NULL AND billOccurrenceId IS NULL ORDER BY at DESC LIMIT :limit
         """,
     )
@@ -612,6 +626,9 @@ object CaptureStatus {
     const val UNREAD = "UNREAD"
 }
 
+/** One way a sender writes an account's digits ([CaptureDao.accountsNamed]). */
+data class AccountNamed(val account: String, val sender: String, val source: String, val ruleId: String?, val count: Int, val since: Long, val body: String?)
+
 @Dao
 interface CaptureDao {
     @Insert
@@ -631,6 +648,31 @@ interface CaptureDao {
 
     @Query("SELECT COUNT(*) FROM CaptureEntity WHERE status = :status")
     fun count(status: String): Flow<Int>
+
+    /**
+     * The accounts named by payments read (waiting or saved), one row for each way a sender writes them, so years of
+     * messages stay a few rows. `body`: one message that still has its text, to tell a card from an account.
+     */
+    @Query(
+        "SELECT account, sender, source, ruleId, COUNT(*) AS count, MIN(receivedAt) AS since, MAX(body) AS body FROM CaptureEntity " +
+            "WHERE account IS NOT NULL AND status IN ('REVIEW', 'SAVED') GROUP BY account, sender, source, ruleId",
+    )
+    fun accountsNamed(): Flow<List<AccountNamed>>
+
+    /** Saved payments whose message named an account, to move them to a new one. */
+    @Query("SELECT * FROM CaptureEntity WHERE status = 'SAVED' AND txnId IS NOT NULL AND account IS NOT NULL ORDER BY receivedAt")
+    suspend fun savedWithAccount(): List<CaptureEntity>
+
+    /** Bank emails not read since [since]: the SMS of the same payment settles them. */
+    @Query("SELECT * FROM CaptureEntity WHERE status = 'UNREAD' AND source = 'EMAIL' AND receivedAt >= :since")
+    suspend fun unreadMailSince(since: Long): List<CaptureEntity>
+
+    /** Payments that came twice, from [since] on: "SMS and email · saved once". */
+    @Query("SELECT * FROM CaptureEntity WHERE status = 'MERGED' AND receivedAt >= :since")
+    suspend fun mergedSince(since: Long): List<CaptureEntity>
+
+    @Query("SELECT MAX(receivedAt) FROM CaptureEntity WHERE source = :source")
+    fun lastFrom(source: String): Flow<Long?>
 
     /** Which rule read each message (built-in rules keep no count of their own). */
     @Query("SELECT ruleId FROM CaptureEntity WHERE ruleId IS NOT NULL AND status != 'UNREAD'")
@@ -745,12 +787,12 @@ data class TxnKey(val at: Long, val amount: Long, val payee: String?)
 /** The next round (docs/IDEAS.md, unspent-next): split parts, refunds, favourites, import mappings, trust. */
 @Dao
 interface NextDao {
-    // Import › Replace: the user's own transactions and what hangs off them (samples are left alone).
-    @Query("DELETE FROM SplitEntity WHERE txnId IN (SELECT id FROM TxnEntity WHERE isSample = 0)") suspend fun clearRealSplits()
-    @Query("DELETE FROM TxnTagEntity WHERE txnId IN (SELECT id FROM TxnEntity WHERE isSample = 0)") suspend fun clearRealTags()
-    @Query("DELETE FROM AttachmentEntity WHERE txnId IN (SELECT id FROM TxnEntity WHERE isSample = 0)") suspend fun clearRealAttachments()
-    @Query("DELETE FROM TxnEntity WHERE isSample = 0") suspend fun clearRealTxns()
-    @Query("SELECT COUNT(*) FROM TxnEntity WHERE isSample = 0") suspend fun realTxnCount(): Int
+    // Import › Replace: the user's own transactions and what hangs off them .
+    @Query("DELETE FROM SplitEntity") suspend fun clearRealSplits()
+    @Query("DELETE FROM TxnTagEntity") suspend fun clearRealTags()
+    @Query("DELETE FROM AttachmentEntity") suspend fun clearRealAttachments()
+    @Query("DELETE FROM TxnEntity") suspend fun clearRealTxns()
+    @Query("SELECT COUNT(*) FROM TxnEntity") suspend fun realTxnCount(): Int
 
     @Query(
         """
@@ -773,7 +815,7 @@ interface NextDao {
     @Insert
     suspend fun insertSplits(parts: List<SplitEntity>)
 
-    /** Parts of payments that are gone (deleted, or the sample month) — run at app start. */
+    /** Parts of payments that are gone (deleted) — run at app start. */
     @Query("DELETE FROM SplitEntity WHERE txnId NOT IN (SELECT id FROM TxnEntity)")
     suspend fun cleanOrphanSplits()
 
@@ -811,7 +853,7 @@ interface NextDao {
     @Upsert
     suspend fun putImportMaps(maps: List<ImportMapEntity>)
 
-    @Query("SELECT at, amount, payee FROM TxnEntity WHERE at >= :from AND at < :to AND isSample = 0")
+    @Query("SELECT at, amount, payee FROM TxnEntity WHERE at >= :from AND at < :to")
     suspend fun keysBetween(from: Long, to: Long): List<TxnKey>
 
     /** The message a payment was recorded from (21 "Recorded from SMS"). */
@@ -819,7 +861,7 @@ interface NextDao {
     fun captureFor(txnId: Long): Flow<CaptureEntity?>
 
     /** Real payments in the period by source, for "Recorded by itself" (15). Imports and transfers aren't payments typed or found. */
-    @Query("SELECT source, COUNT(*) AS count FROM TxnEntity WHERE at >= :from AND at < :to AND type IN ('EXPENSE', 'INCOME') AND isSample = 0 AND status = 'POSTED' AND source != 'IMPORT' GROUP BY source")
+    @Query("SELECT source, COUNT(*) AS count FROM TxnEntity WHERE at >= :from AND at < :to AND type IN ('EXPENSE', 'INCOME') AND status = 'POSTED' AND source != 'IMPORT' GROUP BY source")
     fun sourceCounts(from: Long, to: Long): Flow<List<SourceCount>>
 }
 data class PersonSince(val personId: Long, val since: Long)
@@ -834,7 +876,7 @@ interface BackupDao {
     @Query("SELECT * FROM BudgetEntity") suspend fun budgets(): List<BudgetEntity>
     @Query("SELECT * FROM GoalEntity") suspend fun goals(): List<GoalEntity>
     @Query("SELECT * FROM CaptureRuleEntity") suspend fun rules(): List<CaptureRuleEntity>
-    @Query("SELECT COUNT(*) FROM TxnEntity WHERE isSample = 0") suspend fun realTxnCount(): Int
+    @Query("SELECT COUNT(*) FROM TxnEntity") suspend fun realTxnCount(): Int
     @Query("SELECT * FROM PersonEntity") suspend fun people(): List<PersonEntity>
     @Query("SELECT * FROM TagEntity") suspend fun tags(): List<TagEntity>
     @Query("SELECT * FROM TxnTagEntity") suspend fun txnTags(): List<TxnTagEntity>
@@ -910,7 +952,7 @@ interface CardDao {
     @Query("UPDATE TxnEntity SET cardId = NULL WHERE cardId = :cardId") suspend fun forgetCard(cardId: Long)
     @Query("UPDATE TxnEntity SET cardId = NULL WHERE accountId = :accountId") suspend fun forgetCards(accountId: Long)
 
-    /** Cards of accounts that are gone (deleted samples) — run at app start. */
+    /** Cards of accounts that are gone (deleted) — run at app start. */
     @Query("DELETE FROM CardEntity WHERE accountId NOT IN (SELECT id FROM AccountEntity)") suspend fun cleanOrphans()
 }
 

@@ -122,7 +122,7 @@ fun cardBanks(ruleNames: List<String>): List<String> = ruleNames
     .sortedBy { it.lowercase() }
 
 /** An account name that is the bank's ("ICICI Credit", "IDFC FIRST Wealth", "Kotak"). */
-private fun ofBank(accountName: String, bank: String): Boolean {
+internal fun ofBank(accountName: String, bank: String): Boolean {
     val short = bankShortName(bank)
     return accountName.equals(short, ignoreCase = true) || accountName.startsWith("$short ", ignoreCase = true)
 }

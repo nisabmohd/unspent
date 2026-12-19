@@ -592,12 +592,13 @@ private enum class FormSheet { FIX, STATEMENT, DUE, MATURITY, LIMIT, LIMIT_AMOUN
  * Editing a card (188) lists the cards on its bill instead of one set of digits.
  */
 @Composable
-fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (String?) -> Unit, onArchived: (suspend () -> Unit) -> Unit = {}) {
+fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (String?, Int) -> Unit, onArchived: (suspend () -> Unit) -> Unit = {}) {
     val formState by vm.form.collectAsStateWithLifecycle()
     val otherCards by vm.otherCards.collectAsStateWithLifecycle()
     val banks by vm.banks.collectAsStateWithLifecycle()
     val accountNames by vm.accountNames.collectAsStateWithLifecycle()
     val f = formState ?: return
+    val foundPayments by vm.foundPayments.collectAsStateWithLifecycle()
     val c = MaterialTheme.colorScheme
     val money = LocalMoney.current
     val dates = rememberDateText()
@@ -660,7 +661,19 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         listOfNotNull(f.name.ifBlank { stringResource(R.string.new_account) }, f.number.takeIf { it.isNotBlank() }?.let { "••$it" }).joinToString(" "),
                         style = app.burrow.money.ui.theme.UnspentType.titleSmall, color = c.onSurface,
                     )
-                    Text(if (savings) savingsModeLabel(f.savingsMode) else typeLabels.getValue(f.type), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant)
+                    Text(if (savings) savingsModeLabel(f.savingsMode) else vm.foundBank?.let { stringResource(R.string.found_from_bank, it) } ?: typeLabels.getValue(f.type), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            // Payments of a found account that are saved somewhere else: they move here unless switched off.
+            val moveHere: @Composable () -> Unit = {
+                val p = foundPayments
+                if (p != null && p.txns.isNotEmpty()) ListGroup {
+                    ListRow(
+                        pluralStringResource(R.plurals.move_n_here, p.txns.size, p.txns.size), 0, 1,
+                        supporting = stringResource(R.string.move_here_line, f.number, p.savedTo.orEmpty(), p.since?.let { dates.shortDay(dates.date(it)) }.orEmpty()),
+                        lead = { IconCircle(painterResource(R.drawable.ic_swap_horiz_duotone)) },
+                        trailing = { app.burrow.money.ui.components.UnspentSwitch(f.move, { on -> vm.edit { it.copy(move = on) } }) },
+                    )
                 }
             }
             val colourAndIcon: @Composable () -> Unit = {
@@ -686,6 +699,10 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
             } else if (newCard) {
                 // The bank (191/192): a card from a bank you already have a card from may join that card's bill.
                 // Names only, no lead: a letter or a generic icon looks like a placeholder (196, user 2026-11-08).
+                if (vm.foundBank != null) Text(
+                    stringResource(R.string.found_from_bank_card, vm.foundBank, f.number), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Space.headingInset),
+                )
                 app.burrow.money.ui.components.SelectField(stringResource(R.string.bank), f.bank, stringResource(R.string.choose_bank), { sheet = FormSheet.BANK })
                 if (joins != null) {
                     SectionHeader(stringResource(R.string.you_already_have, joins.name))
@@ -714,6 +731,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         leading = painterResource(R.drawable.ic_pin_regular), clearLabel = stringResource(R.string.clear), keyboardType = KeyboardType.Number,
                     )
                 }
+                moveHere()
                 if (sameBill) {
                     Text(
                         stringResource(R.string.same_bill_note, joins!!.name), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
@@ -764,26 +782,36 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         ChipWrap(kinds, { typeLabels.getValue(it) }, { it == f.type }, { t -> vm.edit { it.copy(type = t) } })
                     }
                 }
+                if (vm.foundBank != null) app.burrow.money.ui.components.SelectField(stringResource(R.string.bank), f.bank, stringResource(R.string.choose_bank), { sheet = FormSheet.BANK })
                 LabeledField(stringResource(R.string.name)) {
-                    PillTextField(f.name, { v -> vm.edit { it.copy(name = v) } }, stringResource(R.string.account_name_hint), leading = painterResource(R.drawable.ic_edit_note_regular), clearLabel = stringResource(R.string.clear))
+                    PillTextField(f.name, { v -> vm.edit { it.copy(name = v) } }, stringResource(if (vm.foundBank != null) R.string.account_name_hint_found else R.string.account_name_hint), leading = painterResource(R.drawable.ic_edit_note_regular), clearLabel = stringResource(R.string.clear))
                 }
+                val digits: @Composable () -> Unit = {
+                    // A card's digits are its cards' (188), listed under Icon.
+                    if (f.type != AccountType.CASH && f.type != AccountType.CARD) {
+                        LabeledField(stringResource(R.string.last_digits)) {
+                            PillTextField(f.number, { v -> vm.edit { it.copy(number = v.filter { ch -> ch.isDigit() }.take(app.burrow.money.ui.accounts.MAX_DIGITS)) } }, "1234", leading = painterResource(R.drawable.ic_pin_regular), clearLabel = stringResource(R.string.clear), keyboardType = KeyboardType.Number)
+                        }
+                    }
+                }
+                // Found in a message: its digits are already in, right under the name.
+                if (vm.foundBank != null) digits()
                 if (!vm.isEdit) {
                     val label = when (f.type) {
                         AccountType.CARD -> R.string.amount_due_now
                         AccountType.LOAN -> R.string.left_to_pay_now
                         AccountType.SAVINGS -> R.string.put_in_label
-                        else -> R.string.balance_now
+                        else -> if (vm.foundBank != null) R.string.balance_today_optional else R.string.balance_now
                     }
                     LabeledField(stringResource(label)) {
                         app.burrow.money.ui.components.AmountField(f.balance, { v -> vm.edit { it.copy(balance = v) } }, stringResource(label))
                     }
+                    if (vm.foundBank != null) Text(
+                        stringResource(R.string.balance_today_line), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Space.headingInset),
+                    )
                 }
-                // A card's digits are its cards' (188), listed under Icon.
-                if (f.type != AccountType.CASH && f.type != AccountType.CARD) {
-                    LabeledField(stringResource(R.string.last_digits)) {
-                        PillTextField(f.number, { v -> vm.edit { it.copy(number = v.filter { ch -> ch.isDigit() }.take(app.burrow.money.ui.accounts.MAX_DIGITS)) } }, "1234", leading = painterResource(R.drawable.ic_pin_regular), clearLabel = stringResource(R.string.clear), keyboardType = KeyboardType.Number)
-                    }
-                }
+                if (vm.foundBank == null) digits()
                 when (f.type) {
                     AccountType.LOAN -> {
                         LabeledField(stringResource(R.string.emi_label)) {
@@ -799,6 +827,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     }
                 }
             }
+            if (!savings && !newCard) moveHere()
             if (!savings) colourAndIcon()
             if (vm.isEdit && f.type == AccountType.CARD) {
                 // Cards on this bill (188): ✕ removes one while two or more are left; a row opens its name and digits.

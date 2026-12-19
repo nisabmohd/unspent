@@ -259,7 +259,7 @@ class AccountViewModel(
         val txnId = money.save(
             TxnEntity(
                 type = TxnType.TRANSFER, amount = amount, currency = s.account.currency, baseAmount = amount, accountId = from, toAccountId = id,
-                isSample = s.account.isSample, at = at, createdAt = now, updatedAt = now,
+                at = at, createdAt = now, updatedAt = now,
             ),
         )
         onDone { money.delete(txnId) }
@@ -280,7 +280,7 @@ class AccountViewModel(
         val txnId = money.addDeposit(
             TxnEntity(
                 type = TxnType.TRANSFER, amount = amount, currency = s.account.currency, baseAmount = amount, accountId = from, toAccountId = id,
-                isSample = s.account.isSample, at = atMillis(day), createdAt = now, updatedAt = now,
+                at = atMillis(day), createdAt = now, updatedAt = now,
             ),
             rate, maturity.millis(),
         )
@@ -341,6 +341,8 @@ data class AccountForm(
     val savingsMode: String = app.burrow.money.data.SavingsMode.ONCE,
     val market: Boolean = false,
     val fromId: Long? = null,
+    /** Found in messages: move the payments already saved from them here. */
+    val move: Boolean = true,
 )
  {
     val shownIcon get() = icon ?: defaultAccountIcon(type)
@@ -393,7 +395,13 @@ class NewAccountViewModel(
     private val plan: app.burrow.money.data.PlanRepository? = null,
     /** Sets the reminder alarm again after a deposit is saved (its maturity may have moved). */
     private val onDepositChanged: suspend () -> Unit = {},
+    /** Found in a message (Today's note): the bank and digits it named, and where its payments are. */
+    val foundBank: String? = null,
+    private val foundDigits: String = "",
+    private val capture: app.burrow.money.data.CaptureRepository? = null,
 ) : ViewModel() {
+    /** Payments already saved from this account's messages: "Move 3 payments here". */
+    val foundPayments = MutableStateFlow<app.burrow.money.data.FoundPayments?>(null)
     val form = MutableStateFlow<AccountForm?>(null)
     private var original: AccountEntity? = null
 
@@ -405,8 +413,7 @@ class NewAccountViewModel(
 
     /** Other cards, for "Shares the limit of" (one credit line for several cards). */
     val otherCards: StateFlow<List<AccountEntity>> = money.accounts
-        // Never a sample card: a real card joined to one went away with the samples (QA 12 Nov).
-        .map { list -> list.map { it.account }.filter { it.type == AccountType.CARD && it.id != editId && !it.archived && !it.isSample } }
+        .map { list -> list.map { it.account }.filter { it.type == AccountType.CARD && it.id != editId && !it.archived } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val isEdit get() = editId != 0L
 
@@ -417,7 +424,7 @@ class NewAccountViewModel(
 
     /** Your accounts' names, for "Your banks" in the Bank sheet (196). */
     val accountNames: StateFlow<List<String>> = money.accounts
-        .map { list -> list.filter { !it.account.archived && !it.account.isSample }.map { it.account.name } }
+        .map { list -> list.filter { !it.account.archived }.map { it.account.name } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
@@ -439,7 +446,11 @@ class NewAccountViewModel(
                     else f.copy(balance = txt(if (f.savingsMode == app.burrow.money.data.SavingsMode.MONTHLY) it.emi else it.principal ?: it.openingBalance))
                 }
             } ?: AccountForm(type = startType ?: AccountType.BANK).let { f ->
-                if (f.type != AccountType.SAVINGS) f
+                if (foundBank != null) {
+                    foundPayments.value = capture?.paymentsFrom(foundBank, foundDigits)
+                    val same = if (f.type == AccountType.CARD) cardOfBank(f.copy(bank = foundBank), money.accounts.first().map { it.account }.filter { it.type == AccountType.CARD && !it.archived }) else null
+                    f.copy(number = foundDigits, bank = foundBank, sameBill = same != null, sharesLimitWith = same?.id)
+                } else if (f.type != AccountType.SAVINGS) f
                 else f.copy(maturity = LocalDate.now().plusYears(2), fromId = money.accounts.first().firstOrNull { it.account.type == AccountType.BANK }?.account?.id)
             }
         }
@@ -498,8 +509,8 @@ class NewAccountViewModel(
         }
     }
 
-    /** Saves; [onSaved] gets the snackbar text when it isn't "Saved" (a card added to a bill). */
-    fun save(onSaved: (String?) -> Unit) {
+    /** Saves; [onSaved] gets the snackbar text when it isn't "Saved" (a card added to a bill), and how many found payments moved. */
+    fun save(onSaved: (String?, moved: Int) -> Unit) {
         val f = form.value ?: return
         if (!canSave(f)) {
             edit { it.copy(tried = true) }
@@ -510,7 +521,8 @@ class NewAccountViewModel(
             val joins = if (!isEdit && f.type == AccountType.CARD && f.sameBill) cardOfBank(f, otherCards.value) else null
             if (joins != null) {
                 money.addCard(joins.id, f.name.trim(), f.number)
-                onSaved(strings(R.string.card_added_to, f.name.trim(), joins.name))
+                val moved = adoptFound(joins.id, f, null, keepBalance = true)
+                onSaved(withMoved(strings(R.string.card_added_to, f.name.trim(), joins.name), moved), moved)
                 return@launch
             }
             fun amt(t: String) = TypedAmount.parse(t, digits).takeIf { it > 0 }
@@ -523,7 +535,7 @@ class NewAccountViewModel(
                 includeInNetWorth = f.countsInNetWorth,
             )
             // A new card is named by its bank and its own name ("ICICI" + "Sapphiro").
-            val name = if (!isEdit && f.type == AccountType.CARD && f.bank != null) "${app.burrow.money.capture.bankShortName(f.bank)} ${f.name.trim()}" else f.name.trim()
+            val name = if (!isEdit && f.bank != null && (f.type == AccountType.CARD || foundBank != null)) "${app.burrow.money.capture.bankShortName(f.bank)} ${f.name.trim()}" else f.name.trim()
             val firstCard = if (isEdit && f.type == AccountType.CARD) f.cards.firstOrNull()?.number else null
             val a = base.copy(
                 name = name, type = f.type, icon = f.shownIcon, colorHue = f.hue, includeInNetWorth = f.countsInNetWorth,
@@ -538,16 +550,35 @@ class NewAccountViewModel(
                 principal = if (f.type == AccountType.SAVINGS) (base.principal ?: entered) else null,
                 startDate = base.startDate ?: if (f.type == AccountType.LOAN || f.type == AccountType.SAVINGS) LocalDate.now().millis() else null,
                 maturityDate = if (f.type == AccountType.SAVINGS) f.maturity?.millis() else null,
-                isSample = false,
             )
             val saved = if (a.type == AccountType.SAVINGS) savingsAccount(a, f, entered) else a
             val newId = if (original == null) money.addAccount(saved, cardName = if (a.type == AccountType.CARD) f.name.trim() else "") else { money.updateAccount(saved); saved.id }
             if (saved.type == AccountType.SAVINGS || original?.type == AccountType.SAVINGS) plan?.syncSavingsBill(saved.copy(id = newId))
             if (isEdit && a.type == AccountType.CARD) money.setCards(a.id, f.cards.map { CardEntity(it.id, a.id, it.name, it.number) })
             if (a.type == AccountType.SAVINGS || original?.type == AccountType.SAVINGS) onDepositChanged()
-            onSaved(if (!isEdit && a.type == AccountType.CARD) strings(R.string.card_added) else null)
+            val moved = if (foundBank == null) 0 else adoptFound(newId, f, opening.takeIf { entered != 0L }, keepBalance = false)
+            onSaved(
+                when {
+                    !isEdit && a.type == AccountType.CARD -> withMoved(strings(R.string.card_added), moved)
+                    foundBank != null -> withMoved(strings(R.string.account_added, name), moved)
+                    else -> null
+                },
+                moved,
+            )
         }
     }
+
+    /** Moves the found payments when asked, and lets the next message fill in a balance that was left out. */
+    private suspend fun adoptFound(accountId: Long, f: AccountForm, balance: Long?, keepBalance: Boolean): Int {
+        val repo = capture ?: return 0
+        if (foundBank == null) return 0
+        val move = foundPayments.value?.txns.orEmpty().takeIf { f.move }.orEmpty()
+        repo.adopt(accountId, f.number, move, balance, keepBalance)
+        if (f.type == AccountType.BANK && balance == null) money.setBalanceWaits(accountId, true)
+        return move.size
+    }
+
+    private fun withMoved(text: String, n: Int) = if (n == 0) text else strings(R.string.dot_join, text, strings.plural(R.plurals.payments_moved, n, n))
 }
 
 /**
@@ -644,13 +675,14 @@ fun savingsInfo(
  */
 suspend fun MoneyRepository.fixBalance(account: AccountEntity, current: Long, actual: Long, strings: Strings): (suspend () -> Unit)? {
     val diff = actual - current
+    setBalanceWaits(account.id, false) // set by hand: a message no longer fills it in
     if (diff == 0L) return null
     val now = System.currentTimeMillis()
     val txnId = save(
         TxnEntity(
             type = if (diff > 0) TxnType.ADJUST_UP else TxnType.ADJUST_DOWN, amount = kotlin.math.abs(diff), currency = account.currency,
             baseAmount = kotlin.math.abs(diff), accountId = account.id, payee = strings(R.string.balance_fixed), excludeFromStats = true,
-            isSample = account.isSample, at = now, createdAt = now, updatedAt = now,
+            at = now, createdAt = now, updatedAt = now,
         ),
     )
     return { delete(txnId) }
