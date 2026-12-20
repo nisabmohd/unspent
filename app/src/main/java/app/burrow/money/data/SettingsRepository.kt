@@ -37,6 +37,17 @@ data class Settings(
     /** Auto-capture switches (More › Auto-capture); both off until the intro's Allow. */
     val smsCapture: Boolean = false,
     val notificationCapture: Boolean = false,
+    /** Bank emails, read from the mail app's notifications; [mailSince]: when it was turned on. */
+    val mailCapture: Boolean = false,
+    val mailSince: Long? = null,
+    /** Today's "Small payments may skip SMS" note was closed. */
+    val mailNoteOff: Boolean = false,
+    /** "No bank email in 7 days" was answered Not now; asked again only after Bank emails is turned on again. */
+    val mailQuietOff: Boolean = false,
+    /** The setup card on the empty Today was answered with Not now. */
+    val setupOff: Boolean = false,
+    /** Accounts found in messages that were dismissed: never asked about again ([app.burrow.money.capture.FoundAccount.key]). */
+    val dismissedAccounts: Set<String> = emptySet(),
     /** Built-in rule packs that are on (ids from BUILT_IN_PACKS). */
     val enabledPacks: Set<String> = defaultPacks(),
     /** Widgets Today shows (Edit home, 10), by key: week, bill, networth, topcat, goal, inout. */
@@ -67,6 +78,8 @@ data class Settings(
     val backupFolder: String? = null,
     val backupSchedule: String = "OFF", // OFF, DAILY, WEEKLY
     val lastBackupAt: Long? = null,
+    /** The last backup to the folder failed. */
+    val backupFailed: Boolean = false,
     val hasBackupPassword: Boolean = false,
     // Google Drive backup (play and github; docs/DATA.md § Drive backup)
     /** The connected Google account's email; null = not connected. */
@@ -184,7 +197,7 @@ class SettingsRepository(context: Context) {
     suspend fun lastUpdateCheckAt(): Long? = store.data.first()[LAST_UPDATE_CHECK]
     suspend fun dismissedUpdate(): String? = store.data.first()[DISMISSED_UPDATE]
     suspend fun setUpdateCheck(at: Long) = store.edit { it[LAST_UPDATE_CHECK] = at }
-    suspend fun dismissUpdate(version: String) = store.edit { it[DISMISSED_UPDATE] = version }
+    suspend fun dismissUpdate(version: String?) = store.edit { if (version == null) it.remove(DISMISSED_UPDATE) else it[DISMISSED_UPDATE] = version }
     suspend fun setDynamicColor(enabled: Boolean) = store.edit { it[DYNAMIC_COLOR] = enabled }
     suspend fun setAccentHue(hue: Float) = store.edit { it[ACCENT_HUE] = hue }
     suspend fun setFont(font: BodyFont) = store.edit { it[FONT] = font.name }
@@ -243,9 +256,10 @@ class SettingsRepository(context: Context) {
     suspend fun pinHash(): String? = store.data.first()[PIN_HASH]
     suspend fun setPinHash(hash: String?) = store.edit { if (hash == null) it.remove(PIN_HASH) else it[PIN_HASH] = hash }
 
-    suspend fun setBackupFolder(uri: String?) = store.edit { if (uri == null) it.remove(BACKUP_FOLDER) else it[BACKUP_FOLDER] = uri }
-    suspend fun setBackupSchedule(s: String) = store.edit { it[BACKUP_SCHEDULE] = s }
-    suspend fun setLastBackupAt(at: Long) = store.edit { it[LAST_BACKUP_AT] = at }
+    suspend fun setBackupFolder(uri: String?) = store.edit { it.remove(BACKUP_FAILED); if (uri == null) it.remove(BACKUP_FOLDER) else it[BACKUP_FOLDER] = uri }
+    suspend fun setBackupSchedule(s: String) = store.edit { it[BACKUP_SCHEDULE] = s; if (s == "OFF") it.remove(BACKUP_FAILED) }
+    suspend fun setLastBackupAt(at: Long) = store.edit { it[LAST_BACKUP_AT] = at; it.remove(BACKUP_FAILED) }
+    suspend fun setBackupFailed() = store.edit { it[BACKUP_FAILED] = true }
     suspend fun setDriveAccount(email: String?) = store.edit { if (email == null) it.remove(DRIVE_ACCOUNT) else it[DRIVE_ACCOUNT] = email }
     suspend fun setDriveWifiOnly(on: Boolean) = store.edit { it[DRIVE_WIFI_ONLY] = on }
     suspend fun setDriveBackupDone(at: Long, count: Int) = store.edit { it[LAST_DRIVE_BACKUP_AT] = at; it[DRIVE_BACKUP_COUNT] = count; it.remove(DRIVE_BACKUP_ERROR) }
@@ -266,7 +280,7 @@ class SettingsRepository(context: Context) {
         val keep = prefs[ONBOARDED]
         prefs.clear()
         if (keep != null) prefs[ONBOARDED] = keep
-        prefs[SAMPLES_DONE] = true
+        prefs[SAMPLES_CLEARED] = true
     }
 
     /** Puts back the settings from a backup in one write; a missing (older-backup) field keeps today's value. */
@@ -293,6 +307,8 @@ class SettingsRepository(context: Context) {
         b.homeWidgetOrder?.let { p[WIDGET_ORDER] = it.joinToString(",") }
         b.homeRecentCount?.let { p[RECENT_COUNT] = it }
         b.homeShowReview?.let { p[SHOW_REVIEW] = it }
+        b.dismissedAccounts?.let { p[DISMISSED_ACCOUNTS] = it }
+        p.remove(BALANCE_WAITS) // account ids of the data this backup replaces
         b.formExtras?.let { x ->
             p[FORM_EXTRAS] = x - FormExtra.FAVOURITE - FormExtra.RECENT
             p[FAVOURITE_OFF] = FormExtra.FAVOURITE !in x
@@ -314,12 +330,25 @@ class SettingsRepository(context: Context) {
         b.decimals?.let { p[DECIMALS] = it }
     }
 
-    /** True once the sample month was seeded or declined: it never comes back after Delete all data. */
-    suspend fun samplesDone(): Boolean = store.data.first()[SAMPLES_DONE] == true
-    suspend fun setSamplesDone() = store.edit { it[SAMPLES_DONE] = true }
+    /** True once the made-up month of before 0.5.0 has been looked for and cleared (MoneyRepository.ensureSeeded). */
+    suspend fun samplesCleared(): Boolean = store.data.first()[SAMPLES_CLEARED] == true
+    suspend fun setSamplesCleared() = store.edit { it[SAMPLES_CLEARED] = true }
 
     suspend fun setSmsCapture(on: Boolean) = store.edit { it[SMS_CAPTURE] = on }
     suspend fun setNotificationCapture(on: Boolean) = store.edit { it[NOTIFICATION_CAPTURE] = on }
+    suspend fun setMailCapture(on: Boolean) = store.edit { it[MAIL_CAPTURE] = on; it.remove(MAIL_QUIET_OFF); if (on) it[MAIL_SINCE] = System.currentTimeMillis() else it.remove(MAIL_SINCE) }
+    suspend fun setMailNoteOff(off: Boolean) = store.edit { it[MAIL_NOTE_OFF] = off }
+    suspend fun setMailQuietOff(off: Boolean) = store.edit { it[MAIL_QUIET_OFF] = off }
+    suspend fun setSetupOff(off: Boolean) = store.edit { it[SETUP_OFF] = off }
+    suspend fun dismissAccounts(keys: Set<String>) = store.edit { it[DISMISSED_ACCOUNTS] = (it[DISMISSED_ACCOUNTS] ?: emptySet()) + keys }
+    suspend fun undismissAccounts(keys: Set<String>) = store.edit { it[DISMISSED_ACCOUNTS] = (it[DISMISSED_ACCOUNTS] ?: emptySet()) - keys }
+
+    /** Accounts added without a balance: the next message that shows it fills it in (CaptureRepository). */
+    suspend fun balanceWaits(accountId: Long): Boolean = accountId.toString() in (store.data.first()[BALANCE_WAITS] ?: emptySet())
+    suspend fun setBalanceWaits(accountId: Long, waits: Boolean) = store.edit {
+        val now = it[BALANCE_WAITS] ?: emptySet()
+        it[BALANCE_WAITS] = if (waits) now + accountId.toString() else now - accountId.toString()
+    }
     suspend fun setPackEnabled(id: String, on: Boolean) = store.edit {
         val now = it[ENABLED_PACKS] ?: defaultPacks()
         it[ENABLED_PACKS] = if (on) now + id else now - id
@@ -347,6 +376,12 @@ class SettingsRepository(context: Context) {
             monthStartDay = this[MONTH_START_DAY] ?: 1,
             smsCapture = this[SMS_CAPTURE] ?: false,
             notificationCapture = this[NOTIFICATION_CAPTURE] ?: false,
+            mailCapture = this[MAIL_CAPTURE] ?: false,
+            mailSince = this[MAIL_SINCE],
+            mailNoteOff = this[MAIL_NOTE_OFF] ?: false,
+            mailQuietOff = this[MAIL_QUIET_OFF] ?: false,
+            setupOff = this[SETUP_OFF] ?: false,
+            dismissedAccounts = this[DISMISSED_ACCOUNTS] ?: emptySet(),
             enabledPacks = this[ENABLED_PACKS] ?: defaultPacks(),
             homeWidgets = this[HOME_WIDGETS] ?: DEFAULT_HOME_WIDGETS,
             onboarded = this[ONBOARDED] ?: false,
@@ -365,6 +400,7 @@ class SettingsRepository(context: Context) {
             backupFolder = this[BACKUP_FOLDER],
             backupSchedule = this[BACKUP_SCHEDULE] ?: "OFF",
             lastBackupAt = this[LAST_BACKUP_AT],
+            backupFailed = this[BACKUP_FAILED] ?: false,
             hasBackupPassword = this[BACKUP_PASSWORD] != null,
             driveAccount = this[DRIVE_ACCOUNT],
             driveWifiOnly = this[DRIVE_WIFI_ONLY] ?: true,
@@ -407,12 +443,19 @@ class SettingsRepository(context: Context) {
         val MONTH_START_DAY = intPreferencesKey("monthStartDay")
         val SMS_CAPTURE = booleanPreferencesKey("smsCapture")
         val NOTIFICATION_CAPTURE = booleanPreferencesKey("notificationCapture")
+        val MAIL_CAPTURE = booleanPreferencesKey("mailCapture")
+        val MAIL_SINCE = longPreferencesKey("mailCaptureSince")
+        val MAIL_NOTE_OFF = booleanPreferencesKey("mailNoteOff")
+        val MAIL_QUIET_OFF = booleanPreferencesKey("mailQuietOff")
+        val SETUP_OFF = booleanPreferencesKey("setupCardOff")
+        val DISMISSED_ACCOUNTS = stringSetPreferencesKey("dismissedAccounts")
+        val BALANCE_WAITS = stringSetPreferencesKey("balanceWaits")
         val ENABLED_PACKS = stringSetPreferencesKey("enabledPacks")
         val BILLS_CHECKED_AT = longPreferencesKey("billsCheckedAt")
         val BUDGET_ALERTS = stringSetPreferencesKey("budgetAlerts")
         val HOME_WIDGETS = stringSetPreferencesKey("homeWidgets")
         val ONBOARDED = booleanPreferencesKey("onboarded")
-        val SAMPLES_DONE = booleanPreferencesKey("samplesDone")
+        val SAMPLES_CLEARED = booleanPreferencesKey("samplesCleared")
         val HIDE_AMOUNTS = booleanPreferencesKey("hideAmounts")
         val APP_LOCK = booleanPreferencesKey("appLock")
         val PIN_HASH = stringPreferencesKey("pinHash")
@@ -428,6 +471,7 @@ class SettingsRepository(context: Context) {
         val BACKUP_FOLDER = stringPreferencesKey("backupFolderUri")
         val BACKUP_SCHEDULE = stringPreferencesKey("backupSchedule")
         val LAST_BACKUP_AT = longPreferencesKey("lastBackupAt")
+        val BACKUP_FAILED = booleanPreferencesKey("backupFailed")
         val BACKUP_PASSWORD = stringPreferencesKey("backupPassword")
         val DRIVE_ACCOUNT = stringPreferencesKey("driveAccount")
         val DRIVE_WIFI_ONLY = booleanPreferencesKey("driveWifiOnly")

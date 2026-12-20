@@ -24,6 +24,9 @@ class RuleEngine {
     @Synchronized
     private fun regex(pattern: String): Regex? = cache.getOrPut(pattern) { runCatching { Regex(pattern) }.getOrNull() }
 
+    /** Whether [rule] is for messages from [sender]. */
+    fun isFrom(rule: Rule, sender: String): Boolean = regex(rule.sender)?.containsMatchIn(sender) == true
+
     /** True for OTPs, offers and failed payments: never stored, never parsed. */
     fun isNoise(body: String): Boolean = skip.any { it.containsMatchIn(body) }
 

@@ -2,7 +2,17 @@ package app.burrow.money.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import app.burrow.money.capture.AccountMention
 import app.burrow.money.capture.AccountRef
+import app.burrow.money.capture.DEDUPE_WINDOW_MS
+import app.burrow.money.capture.FoundAccount
+import app.burrow.money.capture.SOURCE_EMAIL
+import app.burrow.money.capture.accountKind
+import app.burrow.money.capture.amountsIn
+import app.burrow.money.capture.balanceIn
+import app.burrow.money.capture.foundAccounts
+import app.burrow.money.capture.isOf
+import app.burrow.money.capture.sameAccount
 import app.burrow.money.capture.CardRef
 import app.burrow.money.capture.matchCard
 import app.burrow.money.capture.withCards
@@ -23,10 +33,18 @@ import app.burrow.money.domain.BudgetPeriod
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+
+/** Payments that recorded themselves: bank SMS, payment apps and bank emails. */
+val CAPTURED_SOURCES = setOf("SMS", "NOTIFICATION", app.burrow.money.capture.SOURCE_EMAIL)
+
+/** Payments already saved from one found account's messages, for "Move 3 payments here". */
+data class FoundPayments(val txns: List<TxnEntity>, val savedTo: String?, val since: Long?)
 
 /** What happened to an incoming message. */
 sealed interface CaptureResult {
@@ -61,7 +79,7 @@ class CaptureRepository(
     /** Your rules, newest first. */
     val userRules: Flow<List<Rule>> = db.rules().all().map { list ->
         list.mapNotNull { e -> runCatching { RuleFiles.decodeRule(e.json).copy(enabled = e.enabled, userMade = true) }.getOrNull() }
-    }
+    }.flowOn(Dispatchers.Default)
 
     fun rule(id: String): Flow<Rule?> = combine(userRules, settings.settings) { mine, _ ->
         mine.firstOrNull { it.id == id } ?: packs.values.firstNotNullOfOrNull { f -> f.rules.firstOrNull { it.id == id } }
@@ -102,6 +120,8 @@ class CaptureRepository(
         val main = settings.settings.first().mainCurrency
         val parsed = engine.parse(sender, body, rules) { c -> minorDigits(c ?: main) }
         if (parsed == null) {
+            // An email no rule reads, about a payment its SMS or app already recorded: nothing to teach.
+            if (source == SOURCE_EMAIL && recordedElsewhere(body, at, main)) return@withContext CaptureResult.Ignored
             if (!looksLikePayment(sender, body)) return@withContext CaptureResult.Ignored
             db.captures().insert(CaptureEntity(source = source, sender = sender, body = body, receivedAt = at, status = CaptureStatus.UNREAD))
             return@withContext CaptureResult.NotUnderstood
@@ -124,7 +144,106 @@ class CaptureRepository(
             name = nameFor(parsed.payee, body),
         )
         val id = db.captures().insert(capture)
+        // The email of this payment came first and wasn't understood: it is this payment.
+        if (source != SOURCE_EMAIL) db.captures().unreadMailSince(at - DEDUPE_WINDOW_MS).filter { m -> names(m.body, parsed.amountMinor, capture.currency ?: main) }
+            .forEach { db.captures().update(it.copy(status = CaptureStatus.MERGED)) }
+        fillBalance(capture, main)
         if (dup != null) CaptureResult.Duplicate else CaptureResult.Found(capture.copy(id = id))
+    }
+
+    private fun names(body: String, amount: Long, currency: String): Boolean =
+        amountsIn(body).any { runCatching { it.movePointRight(minorDigits(currency)).longValueExact() }.getOrNull() == amount }
+
+    /** Whether the SMS or payment app already recorded the payment an email from [at] is about. */
+    private suspend fun recordedElsewhere(body: String, at: Long, main: String): Boolean =
+        db.captures().since(at - DEDUPE_WINDOW_MS).any { it.source != SOURCE_EMAIL && it.receivedAt <= at + DEDUPE_WINDOW_MS && names(body, it.amount ?: 0, it.currency ?: main) }
+
+    /**
+     * An account added without its balance gets it from the first message that shows one ("Avl Bal Rs.12,345"): the
+     * opening balance is set so that the balance is right once the payments still waiting for this account are saved.
+     */
+    private suspend fun fillBalance(c: CaptureEntity, main: String) {
+        val shown = c.account?.let { balanceIn(c.body) } ?: return
+        val all = money.accounts.first()
+        val from = bankOf(c.source, c.sender)?.let { app.burrow.money.capture.bankShortName(it) }
+        val others = bankRules().map { app.burrow.money.capture.bankShortName(it.name) }.filter { !it.equals(from, ignoreCase = true) }.toSet()
+        val account = all.firstOrNull { a ->
+            a.account.type == AccountType.BANK && a.account.number?.let { sameAccount(c.account, it) && app.burrow.money.capture.sharedDigits(c.account, it) >= 3 } == true &&
+                // An account named after another bank with the same last digits keeps waiting for its own.
+                others.none { Regex("(?i)\\b" + Regex.escape(it) + "\\b").containsMatchIn(a.account.name) }
+        } ?: return
+        if (!settings.balanceWaits(account.account.id)) return
+        val balance = runCatching { shown.movePointRight(minorDigits(c.currency ?: main)).longValueExact() }.getOrNull() ?: return
+        val waiting = db.captures().listWithStatus(CaptureStatus.REVIEW)
+            .filter { it.account?.let { n -> sameAccount(n, account.account.number!!) } == true }
+            .sumOf { effect(txnTypeOf(app.burrow.money.capture.MoneyType.ofStored(it.direction)), it.amount ?: 0) }
+        money.updateAccount(account.account.copy(openingBalance = account.account.openingBalance + balance - waiting - account.balance))
+        settings.setBalanceWaits(account.account.id, false)
+    }
+
+    private fun effect(type: String, amount: Long) = if (type == TxnType.INCOME || type == TxnType.REFUND) amount else -amount
+
+    // --- accounts found in messages ---
+
+    /**
+     * Accounts and cards that messages name but you don't have, oldest first; the dismissed ones never come back.
+     * A payment app's own notification names no bank, so only banks count.
+     */
+    val foundAccounts: Flow<List<FoundAccount>> = combine(
+        db.captures().accountsNamed(), money.accounts, money.cards, db.accounts().archivedNumbers(),
+        settings.settings.map { it.dismissedAccounts }.distinctUntilChanged(),
+    ) { named, accounts, cards, archived, dismissed ->
+        val banks = HashMap<String, String?>()
+        val mentions = named.mapNotNull { n ->
+            val bank = banks.getOrPut(n.sender) { bankOf(n.source, n.sender) } ?: return@mapNotNull null
+            AccountMention(n.account, bank, accountKind(n.ruleId, n.body.orEmpty(), n.account), n.count, n.since, named = bankRules().any { engine.isFrom(it, n.sender) })
+        }
+        val refs = accounts.map { AccountRef(it.account.id, it.account.name, it.account.number, it.account.type) }
+        foundAccounts(mentions, withCards(refs, cards.map { CardRef(it.id, it.accountId, it.number) }), archived, dismissed)
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    /** The bank a message is from, for a found account; null for payment apps and Try it's own sample. */
+    fun bankOf(source: String, sender: String): String? {
+        if (sender == SAMPLE_SENDER || sender == SAMPLE_SENDER_INDIA) return null
+        val known = bankRules().firstOrNull { engine.isFrom(it, sender) }?.name
+        return if (source == "NOTIFICATION") known?.takeIf { it.contains("Bank", ignoreCase = true) } else known ?: RuleBuilder.senderCore(sender)
+    }
+
+    suspend fun dismissAccounts(list: List<FoundAccount>) = settings.dismissAccounts(list.map { it.key }.toSet())
+    suspend fun undismissAccounts(list: List<FoundAccount>) = settings.undismissAccounts(list.map { it.key }.toSet())
+
+    /** The payments already saved from [bank]'s messages about [digits], and the account most of them went to. */
+    suspend fun paymentsFrom(bank: String, digits: String): FoundPayments = withContext(Dispatchers.Default) {
+        val found = FoundAccount(bank, false, digits, 0, 0)
+        val banks = HashMap<String, String?>()
+        val mine = db.captures().savedWithAccount().filter { c -> found.isOf(banks.getOrPut(c.sender) { bankOf(c.source, c.sender) }, c.account) }
+        val txns = mine.mapNotNull { it.txnId }.distinct().chunked(SQL_IDS).flatMap { db.txns().byIds(it) }
+        val to = txns.groupingBy { it.accountId }.eachCount().maxByOrNull { it.value }?.key
+        FoundPayments(txns, to?.let { db.accounts().byId(it)?.name }, mine.firstOrNull { c -> txns.any { it.id == c.txnId } }?.receivedAt)
+    }
+
+    /**
+     * A found account was added as [accountId]: [move] its payments to it. A bank account then holds [balance], or 0
+     * until a message shows it when none was typed; a new card owes [balance] when one was typed, else what moved.
+     * [keepBalance]: a card that joined an existing bill, whose opening balance is not this screen's to set.
+     */
+    suspend fun adopt(accountId: Long, digits: String, move: List<TxnEntity>, balance: Long?, keepBalance: Boolean) = db.withTransaction {
+        val cardId = matchCard(digits, accountId, cardRefs())
+        move.map { it.id }.chunked(SQL_IDS).forEach { db.txns().moveTo(it, accountId, cardId) }
+        val a = db.accounts().byId(accountId) ?: return@withTransaction
+        if (keepBalance || (a.type == AccountType.CARD && balance == null)) return@withTransaction
+        val moved = move.sumOf { effect(it.type, it.amount) }
+        money.updateAccount(a.copy(openingBalance = (balance ?: 0) - moved))
+    }
+
+    /** When the last bank email was read, for "None in 7 days · check mail notifications". */
+    val lastMailAt: Flow<Long?> = db.captures().lastFrom(SOURCE_EMAIL)
+
+    /** The banks whose emails are read: those in the packs that are on, and your own rules named after a bank. */
+    suspend fun mailBanks(): Set<String> {
+        val yours = userRules.first().map { it.id }.toSet()
+        val (mine, packs) = activeRules.first().partition { it.id in yours }
+        return app.burrow.money.capture.mailBankNames(packs.map { it.name }, mine.map { it.name })
     }
 
     /**
@@ -132,12 +251,54 @@ class CaptureRepository(
      * then latest: what you chose wins), then the one the words in the message point at ("petrol",
      * "medicines", "Swiggy"), then the most used overall, then the defaults.
      */
-    suspend fun suggestions(payee: String?, type: String, body: String = "", count: Int = 3): List<Long> {
-        val usual = payee?.let { db.txns().usualCategoriesFor(tidyPayee(it), it.trim(), type, count) }.orEmpty()
-        val ofKind = money.categories.first().filter { !it.archived && it.kind == if (type == TxnType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE }
-        val words = categoryWords(payee, body)?.let { w -> ofKind.filter { it.icon == w.icon }.minByOrNull { it.sortOrder }?.id }
-        val top = db.txns().topCategories(type, count + 1)
-        return (usual + listOfNotNull(words) + top + ofKind.map { it.id }).distinct().take(count)
+    suspend fun suggestions(payee: String?, type: String, body: String = "", count: Int = OFFERED): List<Long> {
+        val ofKind = ofKind(money.categories.first(), type)
+        return offer(usual(payee, type, count), wordCategory(payee, body, ofKind), db.txns().topCategories(type, count + 1), ofKind, count)
+    }
+
+    private suspend fun usual(payee: String?, type: String, count: Int): List<Long> =
+        payee?.let { db.txns().usualCategoriesFor(tidyPayee(it), it.trim(), type, count) }.orEmpty()
+
+    private fun ofKind(categories: List<CategoryEntity>, type: String) =
+        categories.filter { !it.archived && it.kind == if (type == TxnType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE }
+
+    private fun wordCategory(payee: String?, body: String, ofKind: List<CategoryEntity>): Long? =
+        categoryWords(payee, body)?.let { w -> ofKind.filter { it.icon == w.icon }.minByOrNull { it.sortOrder }?.id }
+
+    private fun offer(usual: List<Long>, words: Long?, top: List<Long>, ofKind: List<CategoryEntity>, count: Int): List<Long> =
+        (usual + listOfNotNull(words) + top + ofKind.map { it.id }).distinct().take(count)
+
+    /** What To review shows of a payment besides its own fields. [known]: see [CaptureRepository.knownCategory]. */
+    data class ReviewFacts(val accountId: Long?, val suggestions: List<Long>, val known: Long?, /** It came by SMS and by email, and is kept once. */ val twice: Boolean = false)
+
+    /**
+     * [ReviewFacts] of every payment in [list], by id: the same answers as [accountFor], [suggestions] and
+     * [knownCategory], but accounts, cards, rules and the most used categories are read once for the whole list,
+     * and each merchant once (docs/PERFORMANCE.md).
+     */
+    suspend fun reviewFacts(
+        list: List<CaptureEntity>, categories: List<CategoryEntity>, accounts: List<AccountWithBalance>, rules: List<Rule>,
+    ): Map<Long, ReviewFacts> {
+        if (list.isEmpty()) return emptyMap()
+        val refs = accountRefs(accounts)
+        val kinds = listOf(TxnType.INCOME, TxnType.EXPENSE).associateWith { ofKind(categories, it) }
+        val top = kinds.mapValues { (type, _) -> db.txns().topCategories(type, OFFERED + 1) }
+        val usual = HashMap<Pair<String?, String>, List<Long>>()
+        val merged = db.captures().mergedSince(list.minOf { it.receivedAt } - DEDUPE_WINDOW_MS)
+        return list.associate { c ->
+            val account = matchAccount(c.account, rules.firstOrNull { it.id == c.ruleId }?.name, refs)
+            val type = categoryTypeOf(app.burrow.money.capture.MoneyType.ofStored(c.direction))
+            val pair = setOf("SMS", SOURCE_EMAIL)
+            val twice = c.source in pair && merged.any { m ->
+                m.source in pair && m.source != c.source && kotlin.math.abs(m.receivedAt - c.receivedAt) <= DEDUPE_WINDOW_MS &&
+                    (m.amount?.let { it == c.amount } ?: names(m.body, c.amount ?: 0, c.currency ?: "INR"))
+            }
+            c.id to if (type == null) ReviewFacts(account, emptyList(), null, twice) else {
+                val picked = usual.getOrPut(c.payee to type) { usual(c.payee, type, OFFERED) }
+                val words = wordCategory(c.payee, c.body, kinds.getValue(type))
+                ReviewFacts(account, offer(picked, words, top.getValue(type), kinds.getValue(type), OFFERED), picked.firstOrNull() ?: words, twice)
+            }
+        }
     }
 
     /**
@@ -155,13 +316,12 @@ class CaptureRepository(
 
     /** The account a capture is about, from its digits or its bank's name. */
     suspend fun accountFor(capture: CaptureEntity): Long? {
-        // Your own accounts only, once you have one: a sample's ••1234 matched real messages (QA 12 Nov).
-        val all = money.accounts.first()
-        val mine = all.filter { !it.account.isSample }.ifEmpty { all }
-        val accounts = mine.map { AccountRef(it.account.id, it.account.name, it.account.number, it.account.type) }
         val bank = activeRules.first().firstOrNull { it.id == capture.ruleId }?.name
-        return matchAccount(capture.account, bank, withCards(accounts, cardRefs()))
+        return matchAccount(capture.account, bank, accountRefs(money.accounts.first()))
     }
+
+    private suspend fun accountRefs(all: List<AccountWithBalance>): List<AccountRef> =
+        withCards(all.map { AccountRef(it.account.id, it.account.name, it.account.number, it.account.type) }, cardRefs())
 
     private suspend fun cardRefs() = db.cards().allNow().map { CardRef(it.id, it.accountId, it.number) }
 
@@ -227,9 +387,8 @@ class CaptureRepository(
      * "your most used", so To review asks (Pick a category).
      */
     suspend fun knownCategory(payee: String?, type: String, body: String = ""): Long? {
-        payee?.let { db.txns().usualCategoriesFor(tidyPayee(it), it.trim(), type, 1).firstOrNull() }?.let { return it }
-        val ofKind = money.categories.first().filter { !it.archived && it.kind == if (type == TxnType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE }
-        return categoryWords(payee, body)?.let { w -> ofKind.filter { it.icon == w.icon }.minByOrNull { it.sortOrder }?.id }
+        usual(payee, type, 1).firstOrNull()?.let { return it }
+        return wordCategory(payee, body, ofKind(money.categories.first(), type))
     }
 
     /**
@@ -237,7 +396,7 @@ class CaptureRepository(
      * catch-all "any bank" rules left out. Null when no rule knows the sender (show the sender itself).
      */
     suspend fun bankName(sender: String): String? = activeRules.first().firstOrNull { r ->
-        ".any." !in r.id && runCatching { Regex(r.sender).containsMatchIn(sender) }.getOrDefault(false)
+        ".any." !in r.id && engine.isFrom(r, sender)
     }?.name
 
     suspend fun get(id: Long): CaptureEntity? = db.captures().get(id)
@@ -264,7 +423,7 @@ class CaptureRepository(
      */
     suspend fun ruleNameFor(sender: String): String? = withContext(Dispatchers.IO) {
         val s = sender.trim().ifBlank { return@withContext null }
-        val base = bankRules().firstOrNull { r -> runCatching { Regex(r.sender).containsMatchIn(s) }.getOrDefault(false) }?.name
+        val base = bankRules().firstOrNull { r -> engine.isFrom(r, s) }?.name
             ?: if (RuleBuilder.isPackage(s)) runCatching {
                 context.packageManager.run { getApplicationLabel(getApplicationInfo(s, 0)).toString() }
             }.getOrElse { s.substringAfterLast('.').replaceFirstChar { it.uppercase() } }
@@ -367,8 +526,18 @@ fun upiName(raw: String): String? {
     return words.joinToString(" ") { w -> w.filter { it.isLetterOrDigit() }.lowercase().replaceFirstChar { it.uppercase() } }
 }
 
+/** Try it's made-up messages come from these: never a found account. The India one still reads as HDFC. */
+const val SAMPLE_SENDER = "UNSPENT"
+const val SAMPLE_SENDER_INDIA = "UN-HDFCBK"
+
+/** Ids in one SQL statement (SQLite allows 999). */
+private const val SQL_IDS = 900
+
 /** Longest rule name kept (it shows as a row title and a header). */
 const val RULE_NAME_MAX = 40
+
+/** How many categories a payment is offered. */
+private const val OFFERED = 3
 
 /** How far back a refund looks for the expense it pays back. */
 const val REFUND_WINDOW_MS = 60L * 24 * 3_600_000

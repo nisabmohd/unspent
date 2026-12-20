@@ -1,6 +1,6 @@
 # Privacy policy — Unspent: Expense Tracker
 
-_Last updated: 8 November 2026_
+_Last updated: 25 December 2026_
 
 Unspent is built so your money stays yours.
 
@@ -15,14 +15,20 @@ carries nothing about you or your money; GitHub sees it like any visit to a web 
 
 **What stays on your phone**
 - The transactions, accounts, bills, budgets, goals, people, tags and rates you enter or the app records.
-- Bank and payment messages it reads to record payments (with your permission). The message text is
+- Bank and payment messages, and bank emails if you turn them on, that it reads to record payments (with your permission). The message text is
   deleted after 30 days; only the amount, payee and account it read are kept with the transaction.
   One-time passwords and offers are skipped and never stored.
+- The last digits of an account you chose not to add, so it never asks about it again.
 - Receipts and bills you attach, kept in the app's private storage.
 
 **SMS and notifications.** If you turn on auto-capture, Unspent reads incoming SMS from banks (where the
 build allows it) and notifications from payment apps, only to find payments. Everything is processed on
 the phone. You can turn this off at any time in More › Auto-capture or in Android settings.
+
+**Bank emails (optional, off until you turn it on).** Emails are captured only from notifications. Unspent
+reads the notification your mail app shows for a bank email. It never opens your inbox, and never asks for
+your email password or Google account. No notification means no capture. For any other email it checks only
+who sent it, and keeps nothing.
 
 **Backups.** Backups are encrypted with a password you choose (AES-256-GCM) and saved to a folder you pick.
 If that folder is synced by another app (for example a cloud drive), that app's policy applies to the

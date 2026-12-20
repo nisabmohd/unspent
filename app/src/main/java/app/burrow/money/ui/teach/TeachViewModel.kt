@@ -29,6 +29,8 @@ data class TeachState(
     val text: String,
     val sender: String,
     val receivedAt: Long?,
+    /** It came as a bank email. */
+    val mail: Boolean = false,
     /** Fix it: the part the next tap picks (239); null = the What's wrong? list (235), or nothing to pick (CHECK). */
     val step: Part?,
     val picks: Map<Part, IntRange>,
@@ -162,7 +164,7 @@ class TeachViewModel(
         current = id
         _state.value = read(
             TeachState(
-                text = c.body, sender = c.sender, receivedAt = c.receivedAt, step = null, picks = emptyMap(),
+                text = c.body, sender = c.sender, receivedAt = c.receivedAt, mail = c.source == app.burrow.money.capture.SOURCE_EMAIL, step = null, picks = emptyMap(),
                 position = position, total = queue.size, bank = bankOf(c.sender),
             ),
         )

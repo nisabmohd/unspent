@@ -10,6 +10,7 @@ Read `docs/CAPTURE.md` first. Code: `app/src/main/java/app/burrow/money/capture/
 1. Collect 3+ real messages for the sender (anonymise: change account digits, amounts and names, keep the exact shape and punctuation).
 2. Write the failing test first in `RuleEngineTest` (or `<Country>PackTest`): sender + body → expected amount (minor units), currency, payee, account, direction.
 3. Write the rule: `sender` regex on the sender id; `pattern` with named groups `amount` (required), `payee`, `account`, `currency`. Pick the `numberStyle`. Keep patterns anchored on stable words ("debited from", "spent on"), never on dates or reference numbers.
+   Bank email rules (id `<cc>.<bank>.mail.<kind>`) match the sender name a mail notification shows, then its text (`capture/BankMail.kt`).
 4. Guard against slow regexes: no nested quantifiers like `(.+)+`; prefer `[^,]+` over `.*`.
 5. Add it to the pack JSON (id `<cc>.<bank>.<kind>`), run `./gradlew :app:testFossDebugUnitTest`.
 6. Check OTP / offer / failed messages from the same sender are still dropped.

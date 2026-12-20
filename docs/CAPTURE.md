@@ -7,6 +7,13 @@ Code: `capture/` (pure Kotlin, unit-tested), `SmsReceiver`, `PaymentNotification
 1. **Receive**: bank SMS (`SMS_RECEIVED`, foss/github flavors; play after the Play SMS declaration is
    approved) or a payment-app notification (`NotificationListenerService`, package allow-list: GPay,
    PhonePe, Paytm, bank apps). Anything else is ignored and never stored.
+   **Bank emails** (`capture/BankMail.kt`, off by default): the same listener, for known mail apps. Order: the switch,
+   then the sender (known banks only), then the text; stored with source `EMAIL`. No inbox access. The mail rules in
+   `in.json` follow public formats and still need checking against real mails. An email no rule reads waits in Not understood and is taught like an SMS. An email about a payment an SMS or app
+   already gave is merged by step 4.
+   **Accounts not in the app** (`capture/FoundAccounts.kt`): last digits no account has are offered on Today and in To
+   review; Add can move their payments. Dismissed digits are kept (`dismissedAccounts`) and never asked again. An account
+   of the same bank with no digits yet takes the first digits found, without asking.
 2. **Drop**: OTPs, offers, failed/declined/reversed payments (`RuleEngine.skip`).
 3. **Match a rule**: user rules first (newest first), then enabled built-in packs. A rule = sender regex +
    pattern with named groups `amount` (required), `payee`, `account`, `currency`, `balance`.
@@ -111,5 +118,5 @@ and anyone can open with Import. The app never fetches them (it never goes onlin
 Import validates every regex (compile + a 50 ms timeout guard against catastrophic patterns) before saving.
 
 ## Privacy promises (say them in the intro, keep them in code)
-Messages are never sent anywhere. Only financial senders/apps are read. OTPs and offers are skipped.
+Messages are never sent anywhere. Only financial senders/apps are read; for email, only the notification, never the inbox. OTPs and offers are skipped.
 The app keeps the amount and who you paid; message text is deleted after 30 days.

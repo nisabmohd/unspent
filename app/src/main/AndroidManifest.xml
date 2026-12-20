@@ -28,6 +28,15 @@
         <package android:name="com.sbi.lotusintouch" />
         <package android:name="com.msf.kbank.mobile" />
         <package android:name="com.axis.mobile" />
+        <!-- Mail apps whose notifications bank emails are read from: is there one? -->
+        <package android:name="com.google.android.gm" />
+        <package android:name="com.google.android.gm.lite" />
+        <package android:name="com.microsoft.office.outlook" />
+        <package android:name="com.samsung.android.email.provider" />
+        <package android:name="com.yahoo.mobile.client.android.mail" />
+        <package android:name="ch.protonmail.android" />
+        <package android:name="com.fsck.k9" />
+        <package android:name="net.thunderbird.android" />
     </queries>
 
     <application

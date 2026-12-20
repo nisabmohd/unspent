@@ -166,8 +166,8 @@ private fun CheckBody(s: TeachState, modifier: Modifier, onType: (MoneyType) -> 
             if (line.isNotEmpty()) Text(line, style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         Column {
-            SectionHeader(stringResource(R.string.from_your_sms))
-            MessageBox(s.bank.ifBlank { stringResource(R.string.message) }, s.text, readMarks(s))
+            SectionHeader(stringResource(if (s.mail) R.string.from_your_email else R.string.from_your_sms))
+            MessageBox(s.bank.ifBlank { stringResource(R.string.message) }, s.text, readMarks(s), mail = s.mail)
         }
         if (s.picks[Part.AMOUNT] != null && s.rule == null) {
             Text(stringResource(R.string.teach_fails), style = UnspentType.body, color = c.error, modifier = Modifier.padding(start = Space.headingInset))
@@ -245,9 +245,9 @@ private fun FixBody(s: TeachState, modifier: Modifier, onChoose: (Part) -> Unit,
             )
         }
         Column {
-            SectionHeader(stringResource(R.string.from_your_sms))
+            SectionHeader(stringResource(if (s.mail) R.string.from_your_email else R.string.from_your_sms))
             MessageBox(
-                s.bank.ifBlank { stringResource(R.string.message) }, s.text, fixMarks(s),
+                s.bank.ifBlank { stringResource(R.string.message) }, s.text, fixMarks(s), mail = s.mail,
                 onTap = if (s.step != null || s.addingWord) onTap else null,
             )
         }

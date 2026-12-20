@@ -45,6 +45,12 @@ class IndiaPackTest {
         Case("in.bob.credit", "BP-BOBTXN", 500_00, "rahul@okaxis", "1234", Direction.IN),
         Case("in.pnb.credit", "AD-PNBSMS", 500_00, null, "1234", Direction.IN),
         Case("in.canara.credit", "VM-CANBNK", 500_00, "RAHUL SHARMA", "1234", Direction.IN),
+        // Bank emails: the sender is the name the mail app's notification shows.
+        Case("in.hdfc.mail.upi", "HDFC Bank InstaAlerts", 320_00, "swiggy@icici", "1234"),
+        Case("in.hdfc.mail.card", "HDFC Bank InstaAlerts", 1_499_00, "MYNTRA", "5678"),
+        Case("in.hdfc.mail.card2", "HDFC Bank InstaAlerts", 250_00, "SWIGGY", "5678"),
+        Case("in.icici.mail.card", "ICICI Bank", 649_00, "NETFLIX", "9012"),
+        Case("in.sbi.mail.card", "SBI Card", 500_00, "BIGBASKET", "4321"),
         Case("in.any.credit", "AD-FEDBNK", 2_000_00, "ACME PVT LTD", "9012", Direction.IN),
     )
 

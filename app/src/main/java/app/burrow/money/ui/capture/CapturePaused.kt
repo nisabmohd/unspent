@@ -17,21 +17,23 @@ import app.burrow.money.capture.CaptureStatus
  * comes back (the user may have just changed it in system settings).
  */
 @Composable
-fun rememberCaptureStatus(smsWanted: Boolean, appsWanted: Boolean): CaptureStatus {
+fun rememberCaptureStatus(smsWanted: Boolean, appsWanted: Boolean, mailWanted: Boolean): CaptureStatus {
     val context = LocalContext.current
     var smsAllowed by remember { mutableStateOf(CaptureAccess.smsGranted(context)) }
     var appsAllowed by remember { mutableStateOf(CaptureAccess.listenerEnabled(context)) }
+    var mailApp by remember { mutableStateOf(CaptureAccess.mailAppInstalled(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        mailApp = CaptureAccess.mailAppInstalled(context)
         smsAllowed = CaptureAccess.smsGranted(context)
         appsAllowed = CaptureAccess.listenerEnabled(context)
     }
-    return CaptureStatus(smsWanted, appsWanted, smsAllowed, appsAllowed, CaptureAccess.smsInThisBuild)
+    return CaptureStatus(smsWanted, appsWanted, smsAllowed, appsAllowed, CaptureAccess.smsInThisBuild, mailWanted, mailApp)
 }
 
 /** Why auto-capture can't run although it is on (Today's paused note, 07). Null when all is well. */
 @Composable
-fun rememberCapturePaused(smsOn: Boolean, appsOn: Boolean): Int? =
-    when (rememberCaptureStatus(smsOn, appsOn).blocked) {
+fun rememberCapturePaused(smsOn: Boolean, appsOn: Boolean, mailOn: Boolean): Int? =
+    when (rememberCaptureStatus(smsOn, appsOn, mailOn).blocked) {
         CaptureStatus.Blocked.NOTIFICATIONS -> R.string.capture_paused_listener
         CaptureStatus.Blocked.SMS -> R.string.capture_paused_sms
         null -> null
