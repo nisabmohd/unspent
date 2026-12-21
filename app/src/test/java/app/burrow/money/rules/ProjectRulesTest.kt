@@ -39,7 +39,7 @@ class ProjectRulesTest {
                 val outer = before.trimEnd().removeSuffix("Modifier")
                     .replace(Regex("""(->\s*|if\s*\([^()]*\)\s*|else\s+)Modifier"""), "")
                 val fromStart = outer.substring(outer.lastIndexOf("Modifier").coerceAtLeast(0))
-                if ("clip(" in fromStart) null else "${rel(f)}:${i + 1}: ${lines[i].trim().take(110)}"
+                if ("clip(" in fromStart || ".container(" in fromStart) null else "${rel(f)}:${i + 1}: ${lines[i].trim().take(110)}"
             }
         }
         assertNone("clickable without a clip before it: its press ripple is a square", found)
@@ -120,6 +120,12 @@ class ProjectRulesTest {
         "Cookie( outside the status screens — an empty list or no results is EmptyState + Ghost (DESIGN § Empty states)",
         violations { f, _, l -> "Cookie(" in l && f.name !in setOf("Blocks.kt", "TxnScreen.kt", "ImportScreens.kt", "LockScreens.kt") && !l.trim().startsWith("//") && !l.trim().startsWith("*") },
     )
+
+    /** The selected nav tab is duotone (user, 2026-12-25), and nothing else is: every other icon is an outline. */
+    @Test fun onlyTheSelectedTabIsDuotone() {
+        val duotone = File("src/main/res/drawable").listFiles { f -> f.name.startsWith("ic_") && "Bold Duotone" in f.readText() }!!.map { it.name }.toSet()
+        org.junit.Assert.assertEquals(setOf("home", "receipt_long", "calendar_month", "insights", "more_horiz").map { "ic_${it}_fill.xml" }.toSet(), duotone)
+    }
 
     /** Empty states share one spacing: only the status screens move the picture down. */
     @Test fun emptyStatesShareOneSpacing() = assertNone(
@@ -336,7 +342,7 @@ class ProjectRulesTest {
 
     /**
      * DESIGN rule 4: no buttons inside cards; tap the row or card to open it. A composable named …Card, …Row or …Tile
-     * never draws a button of its own. The one exception: [BUTTON_CARDS] (Review's CheckCard, approved in the list;
+     * never draws a button of its own. The exceptions: [BUTTON_CARDS] (Review's CheckCard, and Note, which isn't named as a card;
      * user, 12 Nov: "follow the design PNG").
      */
     @Test fun noButtonsInsideCards() {

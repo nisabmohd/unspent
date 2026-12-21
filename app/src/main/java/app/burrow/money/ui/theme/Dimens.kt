@@ -142,6 +142,7 @@ object Size {
     val outline = 1.dp
     val ring = 2.dp
     val pinDot = 16.dp        // a PIN digit: a ring, filled once typed (71)
+    val iconCluster = 14.dp   // each icon of a note that covers several things (286)
     val legendDot = 16.dp     // a heatmap legend step (Less … More, 41)
     val notificationIcon = 26.dp // the Unspent mark in the capture notification preview
 }

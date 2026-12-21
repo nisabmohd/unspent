@@ -67,7 +67,7 @@ fun unspentTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typog
     val display = s(44, 52, FontWeight.Medium, -0.5f)
     val headline = s(28, 36, FontWeight.Medium)
     val title = s(22, 28, FontWeight.Medium)
-    // 22, not 24: a wrapped title ("These are sample / transactions") had more space between its
+    // 22, not 24: a wrapped title had more space between its
     // own lines than above its subtitle (user, 2026-10-24). 22 matches the gap to a 14 / 20 line.
     val titleSmall = s(16, 22, FontWeight.Medium)
     // 22, not 24, for the same reason (user, 10 Dec): a list row's title that wraps had its two lines
@@ -123,7 +123,7 @@ object UnspentType {
     val tiny: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelSmall
 
     /** 36/44 Medium: the welcome and intro headlines only. */
-    val intro: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayMedium
+    val intro: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayMedium.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
 
     /** 24/32 Regular: keypad digits only (the prototype's keys). */
     val keypad: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displaySmall
