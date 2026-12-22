@@ -29,6 +29,7 @@ import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import app.burrow.money.ui.theme.container
 
 /**
  * The one hero in the app (docs/DESIGN.md rule 1): primaryContainer, "October budget · 13 days
@@ -67,7 +68,7 @@ fun BudgetHero(hero: HeroState, modifier: Modifier = Modifier, topCard: String =
     val reveal = app.burrow.money.ui.LocalRevealAmounts.current
     val revealLabel = stringResource(R.string.show_amounts)
     Column(
-        modifier.fillMaxWidth().clip(Shapes.surface).background(bg)
+        modifier.fillMaxWidth().container(Shapes.surface, bg)
             // With Hide amounts on, a tap shows them (and hides them again).
             .then(if (reveal != null) Modifier.clickable(onClickLabel = revealLabel) { reveal() } else Modifier)
             .padding(Space.hero)
