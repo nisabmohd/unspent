@@ -147,7 +147,6 @@ class NewBillViewModel(
                     kind = f.kind, name = f.name.trim(), amount = s.amountMinor(digits), accountId = f.accountId!!, categoryId = f.categoryId,
                     repeatRule = f.repeat.encode(), onDue = f.onDue,
                     startDate = base?.startDate ?: today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-                    isSample = false,
                 ),
             )
             onSaved()

@@ -57,7 +57,6 @@ import androidx.compose.foundation.layout.Spacer
 import app.burrow.money.ui.components.ListRow
 import app.burrow.money.ui.components.LocalSnackbar
 import app.burrow.money.ui.components.Note
-import app.burrow.money.ui.components.NoteKind
 import app.burrow.money.ui.components.RingPercent
 import app.burrow.money.ui.components.SectionHeader
 import app.burrow.money.ui.components.TabScreen

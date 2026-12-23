@@ -36,6 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
+import app.burrow.money.domain.GoalMoney
+import app.burrow.money.domain.GoalStats
+import app.burrow.money.domain.goalStats
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
@@ -43,11 +46,11 @@ import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.ConfirmDialog
 import app.burrow.money.ui.components.HeaderIcon
 import app.burrow.money.ui.components.LabeledField
+import app.burrow.money.ui.components.Fact
 import app.burrow.money.ui.components.ListGroup
 import app.burrow.money.ui.components.ListRow
 import app.burrow.money.ui.components.LocalSnackbar
 import app.burrow.money.ui.components.Note
-import app.burrow.money.ui.components.NoteKind
 import app.burrow.money.ui.components.PillTextField
 import app.burrow.money.ui.components.ScreenTopBar
 import app.burrow.money.ui.components.SectionHeader
@@ -64,6 +67,7 @@ import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import app.burrow.money.ui.txn.TxnRow
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 /** A pushed screen's frame: top bar, then a scrolling column with the screen margin. */
 @Composable
@@ -93,12 +97,13 @@ fun LazyDetailFrame(
     onBack: () -> Unit,
     title: String? = null,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    state: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         ScreenTopBar(painterResource(R.drawable.ic_arrow_back_regular), stringResource(R.string.back), onBack, title = title, actions = actions)
         androidx.compose.foundation.lazy.LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.weight(1f).fillMaxWidth(), state = state,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(start = Space.screen, end = Space.screen, bottom = Space.screen),
             content = content,
         )
@@ -117,7 +122,6 @@ fun SubscriptionsScreen(vm: SubscriptionsViewModel, onBack: () -> Unit, onAdd: (
     }) {
         s.hint?.let { h ->
             Note(
-                kind = NoteKind.INFO,
                 icon = painterResource(R.drawable.ic_lightbulb_duotone),
                 title = stringResource(R.string.looks_like_sub, h.payee),
                 line = stringResource(R.string.paid_in_a_row, money.plain(h.amount)),
@@ -176,10 +180,19 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit, onOpenCategory: (Long)
     val cat = line?.category
     val today = remember { LocalDate.now() }
     val days = remember(s.txns) { s.txns.groupBy { dates.date(it.txn.at) }.toList() }
-    LazyDetailFrame(onBack, actions = {
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LazyDetailFrame(onBack, state = list, actions = {
         TonalIconButton(painterResource(R.drawable.ic_edit_regular), stringResource(R.string.edit), { edit = true })
     }) {
       item(key = "top", contentType = "top") { Column {
+        if (line?.over == true) Note(
+            icon = painterResource(R.drawable.ic_error_duotone),
+            title = stringResource(R.string.amount_over_budget, money.plain(-line.left)),
+            line = pluralStringResource(R.plurals.over_budget_line, s.daysLeft, s.daysLeft),
+            action = stringResource(R.string.see_where_it_went), onAction = { scope.launch { list.animateScrollToItem(1) } },
+            bad = true, modifier = Modifier.padding(bottom = Space.block),
+        )
         CenterHeader(
             icon = { if (cat != null) CategoryCircle(cat.icon, cat.colorHue, Size.iconCircleBig) else HeaderIcon(painterResource(R.drawable.ic_donut_large_regular)) },
             title = cat?.name ?: stringResource(R.string.month_budget, month),
@@ -192,10 +205,7 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit, onOpenCategory: (Long)
             progress = line?.fraction,
             bad = line?.over == true,
         )
-        if (vm.categoryId == null) {
-            SectionHeader(stringResource(R.string.categories))
-            BudgetRows(s.categories, onOpenCategory)
-        } else if (s.txns.isEmpty() && cat != null) {
+        if (vm.categoryId != null && s.txns.isEmpty() && cat != null) {
             app.burrow.money.ui.components.EmptyState(
                 shape = { app.burrow.money.ui.components.Ghost(painterResource(app.burrow.money.ui.components.duotoneIcon(cat.icon)), cat.colorHue) },
                 title = stringResource(R.string.nothing_spent_yet),
@@ -203,6 +213,10 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit, onOpenCategory: (Long)
             )
         }
       } }
+        if (vm.categoryId == null) item(key = "categories", contentType = "categories") { Column {
+            SectionHeader(stringResource(R.string.categories))
+            BudgetRows(s.categories, onOpenCategory)
+        } }
         if (vm.categoryId != null) days.forEach { (day, list) ->
             item(key = "day-$day", contentType = "header") { SectionHeader(dates.day(day, today), meta = money.signed(-list.sumOf { it.txn.amount })) }
             item(key = "group-$day", contentType = "group") { ListGroup { list.forEachIndexed { i, t -> TxnRow(t, i, list.size, dates, today, { onOpenTxn(t.txn.id) }) } } }
@@ -220,13 +234,27 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit, onOpenCategory: (Long)
 }
 
 /**
- * A goal (33; 34 once reached, with the Goal reached note first): centred header, the bar, what
- * was added and from where, Add money (35).
+ * A goal (33): centred header, the bar, what was added and from where, Add money (35). Saved in full (292): the Goal
+ * reached note first, four facts about it, then What next, then everything that was added.
  */
 @Composable
-fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, onOpenTxn: (Long) -> Unit = {}) {
+fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, onOpenTxn: (Long) -> Unit = {}, onNewGoal: () -> Unit = {}) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val s = state ?: return
+    GoalContent(state ?: return, onBack, onEdit, onOpenTxn, onNewGoal, onBought = vm::bought, onAddMoney = vm::addMoney, onDelete = vm::delete)
+}
+
+/** The goal page from its state alone (tested in GoalScreenTest). */
+@Composable
+fun GoalContent(
+    s: GoalState,
+    onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
+    onOpenTxn: (Long) -> Unit,
+    onNewGoal: () -> Unit,
+    onBought: ((suspend () -> Unit) -> Unit) -> Unit,
+    onAddMoney: (Long, Long, (suspend () -> Unit) -> Unit) -> Unit,
+    onDelete: (() -> Unit) -> Unit,
+) {
     val money = LocalMoney.current
     val dates = rememberDateText()
     val snackbar = LocalSnackbar.current
@@ -234,6 +262,7 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
     var adding by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val g = s.line.goal
+    val stats = remember(s) { if (s.line.reached) goalStats(s.added.map { GoalMoney(it.accountId, it.amount, it.at.toDate()) }, g.reachedAt?.toDate(), g.targetDate?.toDate()) else null }
     DetailFrame(
         onBack,
         actions = { TonalIconButton(painterResource(R.drawable.ic_edit_regular), stringResource(R.string.edit), { onEdit(g.id) }) },
@@ -243,10 +272,12 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
     ) {
         if (s.line.reached) {
             Note(
-                kind = NoteKind.INFO,
                 icon = painterResource(R.drawable.ic_celebration_duotone),
                 title = stringResource(R.string.goal_reached),
-                line = g.reachedAt?.let { stringResource(R.string.saved_in_full_on, dates.shortDay(it.toDate())) },
+                line = stats?.let { st ->
+                    val on = stringResource(R.string.saved_in_full_on, dates.shortDay(st.to))
+                    if ((st.ahead ?: 0) > 0) stringResource(R.string.dot_join, on, pluralStringResource(R.plurals.months_early, st.ahead!!, st.ahead)) else on
+                },
                 modifier = Modifier.padding(bottom = Space.block),
             )
         }
@@ -261,6 +292,28 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
             ).joinToString(" · "),
             progress = s.line.fraction,
         )
+        if (stats != null) {
+            GoalFacts(stats, g.targetDate?.toDate())
+            SectionHeader(stringResource(R.string.what_next))
+            ListGroup {
+                ListRow(
+                    stringResource(R.string.i_bought_it), 0, 3, supporting = stringResource(R.string.i_bought_it_line),
+                    lead = { IconCircle(painterResource(app.burrow.money.ui.components.duotoneIcon(g.icon))) },
+                    onClick = {
+                        val price = money.plain(g.target)
+                        onBought { undo -> onBack(); snackbar.show(context.getString(R.string.goal_bought, price), undo) }
+                    },
+                )
+                ListRow(
+                    stringResource(R.string.keep_saving), 1, 3, supporting = stringResource(R.string.keep_saving_line),
+                    lead = { IconCircle(painterResource(R.drawable.ic_add_duotone)) }, onClick = { onEdit(g.id) },
+                )
+                ListRow(
+                    stringResource(R.string.start_new_goal), 2, 3, supporting = stringResource(R.string.start_new_goal_line),
+                    lead = { IconCircle(painterResource(R.drawable.ic_flag_duotone)) }, onClick = onNewGoal,
+                )
+            }
+        }
         // Nothing added (233): the empty state's tonal Add money replaces the docked button.
         if (s.added.isEmpty()) {
             val pace = by?.let { end ->
@@ -276,7 +329,7 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
             )
         }
         if (s.added.isNotEmpty()) {
-            SectionHeader(stringResource(R.string.added))
+            SectionHeader(stringResource(R.string.added), meta = if (s.line.reached) s.added.size.toString() else null)
             ListGroup {
                 s.added.forEachIndexed { i, t ->
                     val from = s.accounts.firstOrNull { it.account.id == t.accountId }?.account
@@ -298,16 +351,35 @@ fun GoalScreen(vm: GoalViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, on
     }
     if (adding) AddMoneySheet(s, g.name, onDismiss = { adding = false }) { from, amount ->
         adding = false
-        vm.addMoney(from, amount) { undo -> snackbar.show(context.getString(R.string.money_added), undo) }
+        onAddMoney(from, amount) { undo -> snackbar.show(context.getString(R.string.money_added), undo) }
     }
     if (confirmDelete) {
         ConfirmDialog(
             painterResource(R.drawable.ic_delete_regular), stringResource(R.string.delete_goal_title),
             if (s.line.saved > 0) stringResource(R.string.delete_goal_text_money, money.plain(s.line.saved)) else stringResource(R.string.delete_goal_text_empty),
             stringResource(R.string.delete), stringResource(R.string.cancel),
-            onConfirm = { confirmDelete = false; vm.delete(onBack) }, onDismiss = { confirmDelete = false },
+            onConfirm = { confirmDelete = false; onDelete(onBack) }, onDismiss = { confirmDelete = false },
         )
     }
+}
+
+/** What a goal saved in full took (292): how long, how far ahead, a month on average, times added. No date set: no Ahead by. */
+@Composable
+private fun GoalFacts(st: GoalStats, due: LocalDate?) {
+    val money = LocalMoney.current
+    val dates = rememberDateText()
+    @Composable fun months(n: Int) = pluralStringResource(R.plurals.n_months, n, n)
+    val facts = buildList {
+        add(Fact(R.drawable.ic_event_available_regular, stringResource(R.string.goal_took), if (st.months > 0) months(st.months) else pluralStringResource(R.plurals.n_days, st.days, st.days),
+            if (st.from == st.to) dates.shortDay(st.to) else stringResource(R.string.from_to, dates.shortDay(st.from), dates.shortDay(st.to))))
+        if (st.ahead != null && due != null) add(Fact(
+            R.drawable.ic_schedule_regular, stringResource(if (st.ahead < 0) R.string.goal_late_by else R.string.goal_ahead_by),
+            if (st.ahead == 0) stringResource(R.string.goal_on_time) else months(kotlin.math.abs(st.ahead)), stringResource(R.string.goal_was_due, dates.monthYear(due)),
+        ))
+        add(Fact(R.drawable.ic_trending_up_regular, stringResource(R.string.goal_a_month), money.plain(money.whole(st.aMonth)), stringResource(R.string.goal_average)))
+        add(Fact(R.drawable.ic_savings_regular, stringResource(R.string.added), pluralStringResource(R.plurals.n_times, st.times, st.times), stringResource(R.string.goal_biggest, money.plain(st.biggest))))
+    }
+    app.burrow.money.ui.components.FactGrid(facts, Modifier.padding(top = Space.block))
 }
 
 /** Add money (35): the value sheet with chips, From account (a transfer, not spending), Cancel / Add. */
