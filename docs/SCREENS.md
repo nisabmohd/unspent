@@ -16,7 +16,25 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 |---|---|---|
 | 04-today | normal | title "Today" + date · accounts + add buttons · hero (October budget · days left · ₹13,644 · "left of ₹30,000 · ₹1,050 a day" · wavy progress) · review note "3 payments to review" → Review · widgets |
 | 05-today-widgets | scrolled | This week (bars) · Next bill (Mark paid) · Net worth (line) · Top category (donut) · Goal (wide: ring right) · Money in and out (3 figures + split bar) · Recent (See all) |
-| 06 / 07 / 08 / 09 | sample data / capture paused / over budget / empty | note first; over budget turns the hero red-toned with "₹6,300 over"; empty = empty state with "Record payments for you"; but while payments wait in To review / Not understood, Today shows with that note instead |
+| 06 / 07 / 08 / 09 | ~~sample data~~ (gone since 0.5.0) / capture paused / over budget / empty | note first; over budget turns the hero red-toned with "₹6,300 over"; empty = empty state with "Record payments for you"; but while payments wait in To review / Not understood, Today shows with that note instead |
+
+## Kit 25 Dec, part 2 (280–373)
+The one note, colours, More's cases and the edge cases of the three new features. Dark copies of a few in `screens/dark/`.
+| PNG | Screen | Notes |
+|---|---|---|
+| 280–287 | Today and Review › notes | review · paused + not understood · new account · two accounts · small payments · not understood · extras (2 × 2 icons) · Review's new account |
+| 288–290 | Auto-capture › notes | blocked · off · no bank email in 7 days (Not now = never again until Bank emails is turned on again) |
+| 291 | Budget, over | red note; See where it went scrolls to the spending |
+| 292, 292b | Goal reached | note · `FactGrid` (took, ahead by, a month, added) · What next (I bought it · Keep saving · Start a new goal) · Added |
+| 293 | More, update ready | GitHub build, once a download is checked; Not now leaves it to About |
+| 294, 338 | Largest text (the same rules in every sheet) | notes without the icon, tiles one per row, sheets |
+| no PNG | Today and More in the other six colours (drawn in the design artifact; one set of PNGs, in rose, is kept here: user, 25 Dec) | category colours never change, red stays red |
+| 314, 315 | Phone high contrast | darker words and outlines (a grey wallpaper gives neutral greys) |
+| 318 | The rail; About and Welcome in another colour | the logo tile takes the chosen colour; launcher, widget and notifications stay burgundy |
+| 330–336, 339 | More's tiles and lines | `MoreTiles.kt` decides, `MoreTilesTest` has every case |
+| 350–353 | New accounts | a sheet of three (it comes back after each Add) · no bank name · long bank name · all added |
+| 360, 361 | Bank emails | no mail app: off, "Needs a mail app, like Gmail" · a long email in full |
+| 370–373 | Extras | one, two, three left; the sheet with On beside what is done |
 
 ## Activity
 | PNG | State | Layout |
@@ -56,7 +74,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 23-plan-budgets | Budgets | centred header (₹13,644 left · of ₹30,000 · a day · bar) · Categories rows (circle · name · "₹710 over"/"₹5,310 left" · ring %) |
 | 30 / 31 / 32 | Budget / category budget / edit sheet | centred header (red when over) · rows or that category's transactions · edit button → sheet with − amount + and chips |
 | 24-plan-goals | Goals | centred header (Saved for goals) · goal rows with rings · FAB Add goal |
-| 33 / 34 / 35 | Goal / reached / Add money sheet | centred header + bar · Added rows · Add money (bottom) · "Goal reached" note first when done |
+| 33 / 292 / 35 | Goal / reached / Add money sheet | centred header + bar · Added rows · Add money (bottom); saved in full: see 292 above |
 
 ## Insights
 | PNG | Screen | Layout |
@@ -160,7 +178,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 | 83-currencies | Decimal tiles | check on the title line only; value full width, never "1,240…." |
 | 12 / 110 | Activity day | "All days" plain primary text in the header next to ⌃; small days are round dots |
 | 46 | Capture intro 2 | "Nothing sent" (shield); "Unspent never sends your data anywhere…" |
-| 06, 07, 150–152 | Large text (1.3× / 2×) | wrapped note titles stay one tight block above their line; nav shows only the selected label; widgets and tiles go one per row; rows wrap; the FAB goes icon-only; display amounts shrink to fit |
+| 06, 07, 151 | Large text (1.3× / 2×) | wrapped note titles stay one tight block above their line; nav shows only the selected label; widgets and tiles go one per row; rows wrap; the FAB goes icon-only; display amounts shrink to fit |
 | 158 / 159 | Wide 840 dp | side **nav rail** (same five tabs, same pill), widgets three across |
 
 **C1 decision:** every pick-one list (sheets and Customise) uses the **round check badge** on the right (empty ring → filled primary with ✓); no plain ticks.
@@ -256,7 +274,7 @@ word goes to Not understood; the type picked there adds its word. A Refund links
 within 60 days) and lowers that category; never income.
 
 ## Final round (12 Nov) — 239–242, Review and Check a message (`burrow-design-final-1112.zip`)
-Every PNG was re-captured in light. Dark PNGs stay a few key screens (`design/screens/dark/`, 100), not a copy of every screen (user, 12 Nov): dark follows the tokens and is checked in the app. New expense
+Every PNG was re-captured in light. Dark PNGs stay 12 key screens (`design/screens/dark/`), not a copy of every screen (user, 12 Nov, 25 Dec): dark follows the tokens and is checked in the app. New expense
 stays as it is (labels, two steps and calmer variants were tried and not kept). `CHANGES-1112.md` in the zip has the full notes.
 
 | # | Screen | Design |
@@ -276,7 +294,7 @@ stays as it is (labels, two steps and calmer variants were tried and not kept). 
 | 17 / 91 / 175 / 178 / 238 | Recent pills | filled `surfaceContainerHigh`, amount first in bold, then the name, no circle (like favourites); income shows recents only |
 | 88 | Today, safe to spend | the hero line ends "₹X safe to spend today" |
 | 109 | New expense, type pills | Once · Repeat · Subscription · Lent · Borrowed (income: no Subscription) |
-| 153–157 | 320 dp + 2× text | Today, New expense, Activity, Auto-capture, More at the smallest size |
+| 153, 154 | 320 dp + 2× text | Today and New expense at the smallest size; every other screen follows the same rules |
 
 The type words (debited, spent, credited, refund, reversed…) come from the language pack; a message with none lands in
 Not understood, and the type picked there adds its word.
@@ -299,7 +317,7 @@ Not understood, and the type picked there adds its word.
 | — | Every size (as Weft, user 15 Nov) | Launchers differ: a 2×2 is 172 × 152 dp in the design but 146 × 278 on a tall-row Pixel grid. `home/WidgetLayout.kt` decides what fits at the size the launcher gives (tested at every size in `WidgetLayoutTest`); nothing is cut. Add expense: + row at the top, pills at the bottom (a tall widget has one even gap, as Next bill); "Add expense" beside the + when it fits on one line, else above the pills, else left out; only whole pills. Next bill: title 1–2 lines, due line 0–2, "· N more this week" only where it fits whole. Safe to spend: the amount shrinks to the width (44 → 28 sp), the + from 290 dp wide, the line and bar only when tall enough. Resize limits: Safe 200×120 – 600×320, Add 110×110 – 300×320, Next bill 120×110 – 300×320. Check them all at once on the debug build: `adb shell am start -n app.burrow.money/.WidgetGallery [--es which safe\|add\|bill]` |
 
 ## Edge cases that must exist (each has a design)
-no data · sample data · auto-capture paused · permission denied · can't save yet · foreign currency ·
+no data · auto-capture paused · permission denied · can't save yet · foreign currency ·
 split not balanced · refund larger than payment · nothing to import · search no results · filter shows nothing · after delete (Undo) · no bills · no
 budget · over budget · overdue bill · not enough data for insights · empty range · backup failed ·
 wrong backup password · replace-data confirm · wrong PIN · review all caught up · goal reached.

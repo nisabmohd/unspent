@@ -44,9 +44,9 @@ Room (SQLite) + DataStore Preferences. Schema v1 is in `starter/…/data/Unspent
 
 ## DataStore keys
 homeTopCard, homeWidgetsOrder, homeRecentCount, homeShowReview, formExtras (note,repeat,attach,lend), formDefaultType, formDefaultAccount, formLastCategory, showTime, onPaymentFound (ASK / EDIT_FIRST / SAVE), countUpcoming, confirmDelete, swipeRight, swipeLeft, numberFormat, dateFormat, weekStart, currencyDisplay (SYMBOL / CODE), decimals (AUTO / 0 / 2), theme, dynamicColor (false), accentHue (345), font ("lexend"), textSize, languageTag, mainCurrency,
-monthStartDay (1), numberStyle, smsCapture, notificationCapture, enabledPacks, appLock, lockAfter,
+monthStartDay (1), numberStyle, smsCapture, notificationCapture, mailCapture, mailSince, mailNoteOff, mailQuietOff, backupFailed, setupOff, dismissedAccounts (also in backups), balanceWaits, enabledPacks, appLock, lockAfter,
 hideAmounts, backupFolderUri, backupSchedule, lastBackupAt, driveAccount, driveWifiOnly (true), lastDriveBackupAt,
-driveBackupError, driveBackupCount, reviewAskedAt, firstOpenAt, txnCount, sampleBannerHidden,
+driveBackupError, driveBackupCount, reviewAskedAt, firstOpenAt, txnCount,
 homeWidgets, supportPromptShownAt, supportPromptDismissCount.
 
 ## Backup (folder; Drive below)
@@ -89,8 +89,10 @@ Play's card also shows once when To review empties, after 30 real transactions a
 (`domain/ReviewAsk.kt`). Unspent draws nothing of its own for it.
 
 ## Sample data
-First open seeds a realistic month (flagged `isSample`), with the "These are sample transactions"
-note. Removed on the first real transaction or by "Remove". The Electricity bill's last due date before today
+None since 0.5.0 (user, 2026-12-25): the app opens with the default categories and nothing else. `MoneyRepository.ensureAccount`
+adds one Cash account at 0 when Welcome's accounts step was skipped or all data was deleted, as every payment needs one.
+An install or a backup from before still holding the made-up month (`isSample`) loses it once (`clearSamples`); the columns stay
+so old data opens. Debug builds can add it for store shots and smoke (`src/debug/…/SampleData.kt`, `…debug.SEED_SAMPLES`). The Electricity bill's last due date before today
 stays unpaid (no BESCOM payment that month), so Coming up always has an Overdue example, early in the month too.
 
 ## v5 (2026-10-22, unspent-next)

@@ -7,7 +7,9 @@ JSON and the Kotlin ever disagree, the Kotlin is wrong: fix it to match the prot
 ## Colour
 
 One seed hue makes every chrome colour (HSL formulas in `Color.kt`). Default seed **Rose 345**.
-Other accents in Appearance: Rose 345, Rust 12, Amber 38, Green 150, Teal 192, Blue 215, Purple 275. Dynamic colour (wallpaper) is opt-in, Android 12+, off by default.
+Other accents in Appearance: Rose 345, Rust 12, Amber 38, Green 150, Teal 192, Blue 215, Purple 275. Dynamic colour (wallpaper) is opt-in, Android 12+, off by default; `wallpaperColorScheme` takes containers from the
+wallpaper's palette at fixed tones (light 100 with 900 text, dark 700 with 100), never the system's container roles, which can be dark with
+white text; red stays the app's (`WallpaperColorsTest`).
 
 ### Roles (Rose, light / dark)
 | Token | Light | Dark | Used for |
@@ -23,13 +25,11 @@ Other accents in Appearance: Rose 345, Rust 12, Amber 38, Green 150, Teal 192, B
 | `onPrimary` | #FFFFFF | #45111E | On primary |
 | `primaryContainer` | #FCD4DE | #602937 | Today hero, header icon circles, welcome panel |
 | `onPrimaryContainer` | #4E1221 | #FDD8E1 | On primaryContainer |
-| `secondaryContainer` | #E9D3D8 | #49373B | Selected chip / row / tab pill, info note, bar track |
+| `secondaryContainer` | #E9D3D8 | #49373B | Selected chip / row / tab pill, bar track |
 | `onSecondaryContainer` | #381E25 | #F0DBE0 | On secondaryContainer |
 | `error` | #B82832 | #F9949B | Overdue, over budget, failure text |
-| `errorContainer` | #FCD9DB | #62282C | Error note |
+| `errorContainer` | #FCD9DB | #62282C | Over-budget note and hero |
 | `onErrorContainer` | #5A161B | #FDD8DB | On errorContainer |
-| `warningContainer` | #FBE6C1 | #524128 | Paused / attention note (Unspent extra) |
-| `onWarningContainer` | #533313 | #FBE6C1 | On warningContainer |
 
 **Colour rules**
 - Amounts are never coloured. The only exception: "₹710 over" and an over-budget header amount in `error`.

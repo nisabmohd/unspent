@@ -151,16 +151,15 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/147-more-capture-needs-access.png` | More tile | On "92% by itself" · Needs access "Tap to fix" · Not set up "Tap to turn on" |
 | `screens/148-more-capture-off.png` | More tile | On "92% by itself" · Needs access "Tap to fix" · Not set up "Tap to turn on" |
 | `screens/149-teach-saved.png` | Check a message, all checked | the Ghost "All checked" · Back to Review (final 12 Nov) |
-| `screens/150-today-sample-1_3x.png` | Large text (1.3× / 2×) | wrapped note titles stay one tight block above their line; nav shows only the selected label; widgets and tiles go one per row; rows wrap; the FAB goes icon-only; display amounts shrink to fit |
 | `screens/151-today-sample-2x.png` | Large text (1.3× / 2×) | wrapped note titles stay one tight block above their line; nav shows only the selected label; widgets and tiles go one per row; rows wrap; the FAB goes icon-only; display amounts shrink to fit |
-| `screens/152-today-paused-2x.png` | Large text (1.3× / 2×) | wrapped note titles stay one tight block above their line; nav shows only the selected label; widgets and tiles go one per row; rows wrap; the FAB goes icon-only; display amounts shrink to fit |
 | `screens/158-wide-today.png` | Wide 840 dp | side **nav rail** (same five tabs, same pill), widgets three across |
 | `screens/159-wide-activity.png` | Wide 840 dp | side **nav rail** (same five tabs, same pill), widgets three across |
 | `screens/160-bill-reminder-time.png` | Bill reminder time | the time wheel from More › Notifications › Bill reminders: "A day before it is due", 9 : 00 AM, Done |
 
-## Logos and store art (7)
+## Logos and store art (8)
 
 - `logo/unspent-icon-512.png`
+- `logo/unspent-icon-light.svg` (light tile)
 - `logo/unspent-wordmark.png`
 - `logo/mid-apps/mid-icon-512.png`
 - `logo/mid-apps/mid-play-header-4096x2304.png`
@@ -178,8 +177,8 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/242-review-all-ready.png` | To review, all ready | Save all 3 |
 | `screens/88-today-safe-to-spend.png` | Today | safe to spend in the hero line |
 | `screens/109-expense-type-pills.png` | New expense | type pills |
-| `screens/153–157-small-*-2x.png` | 320 dp + 2× text | five screens at the smallest size |
-| `screens/dark/` | a few key screens, dark | 100; not every screen (user, 12 Nov) |
+| `screens/153, 154-small-*-2x.png` | 320 dp + 2× text | two screens at the smallest size |
+| `screens/dark/` | 12 key screens, dark | not every screen (user, 12 Nov, 25 Dec) |
 
 ## Fixes round (12 Nov, second zip)
 | File | Screen | Notes |
@@ -187,3 +186,11 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/244-not-understood-type-picked.png` | Not understood, type picked in a CheckCard | built: type chips on the card |
 | empty-state PNGs (09, 16, 41, 117, 170, 185, 222, 223, 229–233) | ghost cards | white front, hairline, soft two-layer shadow (built) |
 
+## 25 Dec, part 2 — `unspent-design-1225c.zip`
+| File | Screen | Notes |
+|---|---|---|
+| `screens/280–294` | the one note, everywhere | built |
+| `screens/314, 315, 318` | high contrast, rail (the other colours are only in the design artifact) | built |
+| `screens/330–339` | More's tiles and lines | built |
+| `screens/350–373` | new accounts, bank emails, optional extras: edge cases | built |
+| 01, 66, 71, 72, 72b, 89, 90, 100, 105, 115, 124–127 | the two notes | replaced |
