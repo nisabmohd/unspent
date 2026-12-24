@@ -82,6 +82,8 @@ data class BackupSettings(
     val weekStart: String? = null,
     val currencyDisplay: String? = null,
     val decimals: String? = null,
+    /** Accounts found in messages that were dismissed (0.5.0): still never asked about after a restore. */
+    val dismissedAccounts: Set<String>? = null,
 )
 
 /** The backed-up part of [Settings]. */
@@ -96,7 +98,7 @@ fun Settings.toBackup() = BackupSettings(
     onPaymentFound = onPaymentFound, showTime = showTime, countUpcoming = countUpcoming, upcomingLowersSafe = upcomingLowersSafe,
     confirmDelete = confirmDelete, swipeRight = swipeRight, swipeLeft = swipeLeft,
     numberFormat = numberFormat ?: "AUTO", dateFormat = dateFormat, weekStart = weekStart,
-    currencyDisplay = currencyDisplay, decimals = decimals,
+    currencyDisplay = currencyDisplay, decimals = decimals, dismissedAccounts = dismissedAccounts,
 )
 
 /** Everything in a backup file, as JSON before it is sealed. Message text is never included. */
@@ -168,7 +170,7 @@ class BackupManager(private val context: Context, private val db: UnspentDatabas
         val folder = s.backupFolder?.let(Uri::parse) ?: error("no folder")
         val password = settings.sealedBackupPassword()?.let(PasswordVault::open) ?: error("no password")
         val data = snapshot()
-        val name = "unspent-${LocalDate.now()}-${data.txns.count { !it.isSample }}.unspent"
+        val name = "unspent-${LocalDate.now()}-${data.txns.size}.unspent"
         val sealed = BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray())
         val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
         // Today's backup replaces an earlier one from today.
@@ -187,7 +189,16 @@ class BackupManager(private val context: Context, private val db: UnspentDatabas
     suspend fun sealedWithSavedPassword(): Pair<ByteArray, Int>? = withContext(Dispatchers.IO) {
         val password = settings.sealedBackupPassword()?.let(PasswordVault::open) ?: return@withContext null
         val data = snapshot()
-        BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray()) to data.txns.count { !it.isSample }
+        BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray()) to data.txns.size
+    }
+
+    /** The picked folder was deleted, or Android no longer lets Unspent in (334). */
+    suspend fun folderMissing(uri: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val tree = uri.toUri()
+            val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            context.contentResolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.moveToFirst() } != true
+        }.getOrDefault(true)
     }
 
     /** Backups in the folder, newest first. */
@@ -247,6 +258,7 @@ class BackupManager(private val context: Context, private val db: UnspentDatabas
             b.putPeople(data.people); b.putTags(data.tags); b.putTxnTags(data.txnTags); b.putAttachments(data.attachments); b.putRates(data.rates)
             b.putSplits(data.splits); b.putFavourites(data.favourites); b.putImportMaps(data.importMaps)
             b.putCards(data.cards); b.cardsFromAccounts(); b.putDeposits(data.deposits)
+            db.clearSamples() // a backup from before 0.5.0 may hold the made-up month
         }
         // Attachment files go back into app storage (only under files/attachments/).
         java.io.File(context.filesDir, Attachments.DIR).deleteRecursively()
@@ -258,10 +270,11 @@ class BackupManager(private val context: Context, private val db: UnspentDatabas
             }
         }
         settings.restore(data.settings)
-        settings.setSamplesDone()
+        settings.setSamplesCleared()
         settings.setOnboarded()
         // Restored reminder times and switches take effect now, not at the next app start.
         (context.applicationContext as? UnspentApp)?.container?.let { c ->
+            runCatching { c.money.ensureAccount() }
             runCatching { c.capture.repairShortSenders() }
             runCatching { c.runBillReminders() }
             runCatching { c.scheduleWeeklyReview() }
@@ -289,7 +302,7 @@ class BackupManager(private val context: Context, private val db: UnspentDatabas
             "WEEKLY" -> last == null || last.isBefore(LocalDateTime.now().minusDays(6).minusHours(20))
             else -> false
         }
-        if (due && s.backupFolder != null && s.hasBackupPassword) runCatching { backUpNow() }
+        if (due && s.backupFolder != null && s.hasBackupPassword) runCatching { backUpNow() }.onFailure { settings.setBackupFailed() }
         schedule()
     }
 

@@ -36,6 +36,8 @@ class Notifier(private val context: Context) {
             .setSubText(kind)
             .setAutoCancel(true)
             .setContentIntent(tap)
+            // Its own group: Android bundles loose notifications, and a tap on the bundle opens Today, not this one's screen.
+            .setGroup("$CHANNEL.$id")
             .build()
         postNotification(context, id, n)
     }

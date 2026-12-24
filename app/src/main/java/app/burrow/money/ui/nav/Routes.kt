@@ -54,7 +54,15 @@ import kotlinx.serialization.Serializable
 // Accounts (week 4)
 @Serializable data object AccountsRoute
 @Serializable data class AccountRoute(val id: Long)
-@Serializable data class NewAccountRoute(val editId: Long = 0L, val type: String = "")
+@Serializable data class NewAccountRoute(
+    val editId: Long = 0L,
+    val type: String = "",
+    /** Found in a message: the bank and digits it named. */
+    val bank: String = "",
+    val digits: String = "",
+)
+
+@Serializable data object HowEmailsRoute
 
 /** Where a notification asks the app to go. */
 sealed interface OpenFromNotification {

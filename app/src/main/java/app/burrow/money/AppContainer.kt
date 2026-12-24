@@ -14,6 +14,10 @@ import app.burrow.money.data.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Holds the app's long-lived objects: the only dependency "graph" in the app (no DI framework).
@@ -25,15 +29,25 @@ class AppContainer(val context: Context) {
     val strings: Strings = ResourceStrings(context)
     val rules by lazy { RuleEngine() }
     val settings by lazy { SettingsRepository(context) }
+    private val changes = AtomicInteger()
+    private val redraw = Mutex()
     val money: MoneyRepository by lazy {
         MoneyRepository(database, settings, strings).also { repo ->
             // A captured payment may pay a due bill; any expense may cross a budget line.
             repo.afterSave = { saved, before ->
-                if (saved.source == "SMS" || saved.source == "NOTIFICATION") plan.settleFromPayment(saved)
+                if (saved.source in app.burrow.money.data.CAPTURED_SOURCES) plan.settleFromPayment(saved)
                 checkBudgets(saved, before)
             }
             // The home-screen widget and the Review shortcut follow every change.
-            repo.changed = { app.burrow.money.home.HomeSurfaces.refresh(this) }
+            // Off the main thread, and once for a burst of saves: only the newest change still waiting redraws.
+            // Never awaited: a save inside a database transaction would hold the database while it waits for a redraw
+            // that needs the database. What a transaction changed is redrawn once it commits (UnspentApp.followChanges).
+            repo.changed = {
+                val mine = changes.incrementAndGet()
+                appScope.launch {
+                    redraw.withLock { if (mine == changes.get()) app.burrow.money.home.HomeSurfaces.refresh(this@AppContainer) }
+                }
+            }
         }
     }
     val plan: PlanRepository by lazy { PlanRepository(database, money, strings) }

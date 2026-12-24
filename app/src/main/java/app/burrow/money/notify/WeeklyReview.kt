@@ -70,7 +70,7 @@ fun weeklySummary(
 ): WeeklySummary {
     val week = reviewWeek(today, weekStart)
     val before = DayRange(week.start.minusDays(7), week.start.minusDays(1))
-    val spending = stats.filter { it.txn.type == TxnType.EXPENSE && !it.txn.excludeFromStats && it.txn.status == TxnStatus.POSTED && !it.txn.isSample }
+    val spending = stats.filter { it.txn.type == TxnType.EXPENSE && !it.txn.excludeFromStats && it.txn.status == TxnStatus.POSTED }
     val thisWeek = spending.filter { it.day() in week }
     val top = thisWeek.filter { it.txn.categoryId != null }.groupBy { it.txn.categoryId!! }
         .mapValues { (_, l) -> l.sumOf { it.txn.amount } }.maxByOrNull { it.value }?.takeIf { it.value > 0 }

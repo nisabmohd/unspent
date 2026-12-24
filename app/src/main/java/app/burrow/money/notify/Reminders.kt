@@ -46,7 +46,7 @@ internal data class DepositEvent(val at: Long, val deposit: AccountEntity, val p
 
 /** Each Once savings account's first deposit and every one added after it (205). */
 internal fun depositEvents(accounts: List<AccountEntity>, zone: ZoneId, atMinutes: Int, extra: List<app.burrow.money.data.DepositEntity> = emptyList(), starts: Map<Long, Pair<Long, Long>> = emptyMap()): List<DepositEvent> {
-    val ok = accounts.filter { it.type == AccountType.SAVINGS && it.remind && !it.archived && !it.isSample && app.burrow.money.data.savingsModeOf(it) == app.burrow.money.data.SavingsMode.ONCE && !it.marketValue }
+    val ok = accounts.filter { it.type == AccountType.SAVINGS && it.remind && !it.archived && app.burrow.money.data.savingsModeOf(it) == app.burrow.money.data.SavingsMode.ONCE && !it.marketValue }
     fun at(m: Long) = Instant.ofEpochMilli(m).atZone(zone).toLocalDate().minusDays(7).atStartOfDay(zone).plusMinutes(atMinutes.toLong()).toInstant().toEpochMilli()
     val first = ok.filter { it.maturityDate != null }.map { a -> DepositEvent(at(a.maturityDate!!), a, a.principal ?: 0, a.interestRate, a.startDate, a.maturityDate, a.id) }
     val more = extra.mapNotNull { d ->
@@ -171,7 +171,7 @@ private fun BroadcastReceiver.runInBackground(context: Context, work: suspend Ap
  * so, once each per month (CLAUDE.md § Behaviour).
  */
 suspend fun AppContainer.checkBudgets(saved: TxnEntity, before: TxnEntity?) {
-    if (saved.type != TxnType.EXPENSE || saved.isSample) return
+    if (saved.type != TxnType.EXPENSE) return
     val s = settings.settings.first()
     if (!s.notifyBudgets) return
     val zone = ZoneId.systemDefault()
@@ -211,7 +211,7 @@ suspend fun AppContainer.runMonthlySummary(today: LocalDate = LocalDate.now()) {
     if (settings.budgetAlertSent(key)) return
     val zone = ZoneId.systemDefault()
     val txns = money.between(last.start.atStartOfDay(zone).toInstant().toEpochMilli(), last.endExclusive.atStartOfDay(zone).toInstant().toEpochMilli()).first()
-        .filter { !it.txn.isSample && !it.txn.excludeFromStats }
+        .filter { !it.txn.excludeFromStats }
     val spent = txns.filter { it.txn.type == TxnType.EXPENSE }.sumOf { it.txn.baseAmount }
     val income = txns.filter { it.txn.type == TxnType.INCOME }.sumOf { it.txn.baseAmount }
     settings.markBudgetAlert(key)

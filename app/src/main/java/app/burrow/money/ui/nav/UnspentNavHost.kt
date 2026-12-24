@@ -119,6 +119,7 @@ import app.burrow.money.ui.rules.RulesViewModel
 import app.burrow.money.ui.teach.TeachScreen
 import app.burrow.money.ui.teach.TeachViewModel
 import app.burrow.money.ui.today.TodayScreen
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.burrow.money.notify.scheduleWeeklyReview
 import app.burrow.money.notify.runBillReminders
@@ -179,6 +180,14 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
     val undoLabel = stringResource(R.string.undo)
     val snackbar = remember(undoLabel) { UndoSnackbar(container.appScope, undoLabel) }
     val openAdd = { nav.navigate(AddRoute()) }
+    /** An account found in a message: the New account form with its bank and digits filled in. */
+    // Added from the list of several: once the last is in, one snackbar for all of them (353).
+    var foundListed by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var foundMoved by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    val addFound = { f: app.burrow.money.capture.FoundAccount, listed: Int ->
+        if (listed != foundListed) { foundListed = listed; foundMoved = 0 }
+        nav.navigate(NewAccountRoute(type = if (f.card) app.burrow.money.data.AccountType.CARD else app.burrow.money.data.AccountType.BANK, bank = f.bank, digits = f.digits))
+    }
     val openTxn = { id: Long -> nav.navigate(TxnRoute(id)) }
     // Today stays at the bottom of the stack, so it keeps its scroll; a tap on its tab brings it to the top.
     var todayToTop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -273,6 +282,9 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                             onGoal = { nav.navigate(GoalRoute(it)) },
                             onComingUp = { planSection = app.burrow.money.ui.plan.PlanSection.BILLS; nav.openTab(PlanRoute) },
                             scrollToTop = todayToTop,
+                            onSetUp = { nav.navigate(if (it == app.burrow.money.ui.setup.SetupItem.BACKUP) BackupRoute else AutoCaptureRoute) },
+                            onAddFound = addFound,
+                            onHowEmails = { nav.navigate(HowEmailsRoute) },
                         )
                     }
                     composable<ActivityRoute> {
@@ -339,12 +351,22 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                     composable<NewAccountRoute> { e ->
                         val r = e.toRoute<NewAccountRoute>()
                         val vm = viewModel {
-                            NewAccountViewModel(container.money, container.strings, r.editId, digits, settings.mainCurrency, r.type.ifEmpty { null }, container.plan) { container.runBillReminders() }
+                            NewAccountViewModel(container.money, container.strings, r.editId, digits, settings.mainCurrency, r.type.ifEmpty { null }, container.plan, { container.runBillReminders() }, r.bank.ifEmpty { null }, r.digits, container.capture)
                                 .also { v -> v.loadBanks { container.capture.cardBanks(settings.enabledPacks) } }
                         }
                         val saved = stringResource(R.string.saved)
                         NewAccountScreen(
-                            vm, onClose = { nav.popBackStack() }, onSaved = { msg -> snackbar.show(msg ?: saved); nav.popBackStack() },
+                            vm, onClose = { nav.popBackStack() },
+                            onSaved = { msg, moved ->
+                                nav.popBackStack()
+                                container.appScope.launch {
+                                    val n = foundListed
+                                    val all = r.digits.isNotEmpty() && n > 1 && container.capture.foundAccounts.first().isEmpty()
+                                    foundMoved += moved
+                                    snackbar.show(if (all) context.foundAllAdded(n, foundMoved) else msg ?: saved)
+                                    if (all) { foundListed = 0; foundMoved = 0 }
+                                }
+                            },
                             onArchived = { undo ->
                                 snackbar.show(context.getString(R.string.account_archived), undo)
                                 // Back to the list: the account's own screen has nothing to show now.
@@ -355,7 +377,7 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                     composable<GoalRoute> { e ->
                         val id = e.toRoute<GoalRoute>().id
                         val vm = viewModel { GoalViewModel(container.plan, container.money, id) }
-                        GoalScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(NewGoalRoute(it)) }, onOpenTxn = openTxn)
+                        GoalScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(NewGoalRoute(it)) }, onOpenTxn = openTxn, onNewGoal = { nav.navigate(NewGoalRoute()) })
                     }
                     composable<NewGoalRoute> { e ->
                         val id = e.toRoute<NewGoalRoute>().editId
@@ -421,7 +443,6 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                                     if (move) container.money.moveCurrency(old, code)
                                     container.money.rescaleMain(old, code)
                                     container.settings.setMainCurrency(code)
-                                    container.money.resampleIn(code) // an untouched sample month follows the new currency
                                 }
                                 nav.popBackStack()
                             },
@@ -485,7 +506,7 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                         val vm = viewModel { ReviewViewModel(container.capture, container.money, container.rules, { a -> container.maybeAskForReview(a, fromToReview = true) }) }
                         val fallbackRuleName = stringResource(R.string.my_rule)
                         val missed = viewModel { app.burrow.money.ui.teach.MissedViewModel(container.capture, container.rules, fallbackRuleName) }
-                        ReviewScreen(vm, missed, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(AddRoute(captureId = it)) }, onTeach = { nav.navigate(TeachRoute(captureId = it, fix = true)) })
+                        ReviewScreen(vm, missed, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(AddRoute(captureId = it)) }, onTeach = { nav.navigate(TeachRoute(captureId = it, fix = true)) }, onAddFound = addFound)
                     }
                     composable<CaptureIntroRoute> {
                         CaptureIntroScreen(
@@ -507,10 +528,12 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                             onTeach = { nav.navigate(MissedRoute) },
                             onRules = { nav.navigate(RulesRoute) },
                             onHowItWorks = { nav.navigate(CaptureIntroRoute) },
+                            onHowEmails = { nav.navigate(HowEmailsRoute) },
                             paymentFound = settings.onPaymentFound,
                             onPaymentFound = { nav.navigate(CustomiseRoute("TRANSACTIONS")) },
                         )
                     }
+                    composable<HowEmailsRoute> { app.burrow.money.ui.capture.HowEmailsScreen(onBack = { nav.popBackStack() }) }
                     composable<RulesRoute> {
                         val vm = viewModel { RulesViewModel(container.capture, container.settings) }
                         RulesScreen(
@@ -534,6 +557,7 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
                         ReviewScreen(
                             vm, missed, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(AddRoute(captureId = it)) },
                             onTeach = { nav.navigate(TeachRoute(captureId = it, fix = true)) }, start = app.burrow.money.ui.review.ReviewTab.NOT_UNDERSTOOD,
+                            onAddFound = addFound,
                         )
                     }
                     composable<RuleRoute> { e ->
@@ -624,4 +648,10 @@ fun UnspentNavHost(container: AppContainer, settings: Settings, open: OpenFromNo
         }
         }
     }
+}
+
+/** "Both added · 4 payments moved". */
+private fun android.content.Context.foundAllAdded(n: Int, moved: Int): String {
+    val all = if (n == 2) getString(R.string.found_both_added) else resources.getQuantityString(R.plurals.found_all_added, n, n)
+    return if (moved == 0) all else getString(R.string.dot_join, all, resources.getQuantityString(R.plurals.payments_moved, moved, moved))
 }

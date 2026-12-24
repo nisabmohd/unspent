@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.BuildConfig
 import app.burrow.money.R
 import app.burrow.money.data.update.AppUpdate
@@ -42,6 +43,8 @@ import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.ListRow
+import app.burrow.money.ui.components.LocalSnackbar
+import app.burrow.money.ui.components.Note
 import app.burrow.money.ui.components.SheetBody
 import app.burrow.money.ui.components.SheetFooter
 import app.burrow.money.ui.components.SheetHeader
@@ -183,4 +186,22 @@ fun UpdatePrompt(updates: UpdateManager) {
     found?.let { update ->
         UpdateSheet(update, updates, onLater = { found = null; scope.launch { updates.later(update) } }, onDismiss = { found = null })
     }
+}
+
+/** More's note once an update is downloaded (293): Install opens Android's installer, Not now leaves it to About. */
+@Composable
+fun UpdateReadyNote(updates: UpdateManager, modifier: Modifier = Modifier) {
+    if (!updates.enabled) return
+    val ready by updates.ready.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { updates.findReady() }
+    val update = ready ?: return
+    val scope = rememberCoroutineScope()
+    val snackbar = LocalSnackbar.current
+    val later = stringResource(R.string.find_in_about)
+    Note(
+        icon = painterResource(R.drawable.ic_cloud_download_duotone), title = stringResource(R.string.update_ready, update.version), line = stringResource(R.string.update_ready_line),
+        action = stringResource(R.string.install), onAction = { if (updates.canInstall()) updates.install(update.apk) else updates.openInstallPermission() },
+        onDismiss = { scope.launch { updates.setReadyOff(update, true) }; snackbar.show(later) { updates.setReadyOff(update, false) } },
+        modifier = modifier,
+    )
 }

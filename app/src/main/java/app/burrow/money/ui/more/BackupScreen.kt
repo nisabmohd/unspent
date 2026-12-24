@@ -101,7 +101,7 @@ fun BackupScreen(app: AppContainer, settings: Settings, onBack: () -> Unit) {
                             busy = true
                             runCatching { app.backup.backUpNow() }
                                 .onSuccess { snackbar.show(context.getString(R.string.backup_done)) }
-                                .onFailure { snackbar.show(context.getString(R.string.backup_failed)) }
+                                .onFailure { app.settings.setBackupFailed(); snackbar.show(context.getString(R.string.backup_failed)) }
                             busy = false
                         }
                     }
