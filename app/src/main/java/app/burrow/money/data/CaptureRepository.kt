@@ -165,12 +165,13 @@ class CaptureRepository(
     private suspend fun fillBalance(c: CaptureEntity, main: String) {
         val shown = c.account?.let { balanceIn(c.body) } ?: return
         val all = money.accounts.first()
-        val from = bankOf(c.source, c.sender)?.let { app.burrow.money.capture.bankShortName(it) }
-        val others = bankRules().map { app.burrow.money.capture.bankShortName(it.name) }.filter { !it.equals(from, ignoreCase = true) }.toSet()
+        val from = (bankRules().firstOrNull { engine.isFrom(it, c.sender) }?.name ?: bankOf(c.source, c.sender))?.let { app.burrow.money.capture.bankShortName(it) }
+        fun named(account: String, bank: String) = Regex("(?i)\\b" + Regex.escape(bank) + "\\b").containsMatchIn(account)
+        val others = bankRules().map { app.burrow.money.capture.bankShortName(it.name) }.filter { !it.equals(from, ignoreCase = true) && it.lowercase() !in app.burrow.money.capture.NOT_A_BANK_ALONE }.toSet()
         val account = all.firstOrNull { a ->
             a.account.type == AccountType.BANK && a.account.number?.let { sameAccount(c.account, it) && app.burrow.money.capture.sharedDigits(c.account, it) >= 3 } == true &&
                 // An account named after another bank with the same last digits keeps waiting for its own.
-                others.none { Regex("(?i)\\b" + Regex.escape(it) + "\\b").containsMatchIn(a.account.name) }
+                ((from != null && named(a.account.name, from)) || others.none { named(a.account.name, it) })
         } ?: return
         if (!settings.balanceWaits(account.account.id)) return
         val balance = runCatching { shown.movePointRight(minorDigits(c.currency ?: main)).longValueExact() }.getOrNull() ?: return

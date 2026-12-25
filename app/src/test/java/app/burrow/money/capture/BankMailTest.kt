@@ -23,10 +23,10 @@ class BankMailTest {
     }
 
     @Test fun aNameSharedWithSomethingElseIsNoBank() {
-        val names = mailBankNames(listOf("Google Pay", "PhonePe", "Emirates NBD", "YES Bank", "First Abu Dhabi Bank", "HDFC Bank", "Any bank (UAE)"), listOf("Swiggy", "Saraswat Bank"))
-        assertEquals(setOf("Emirates NBD", "YES Bank", "First Abu Dhabi Bank", "HDFC Bank", "Saraswat Bank"), names)
-        listOf("Google", "Google Alerts", "Emirates", "Emirates Alerts", "First Alert", "Yes", "Yes Alerts", "Swiggy Alerts", "Any Alerts").forEach { assertFalse(it, isBankMail(it, names)) }
-        listOf("Emirates NBD Alerts", "YES BANK", "HDFC Bank InstaAlerts", "Saraswat Bank").forEach { assertTrue(it, isBankMail(it, names)) }
+        val names = mailBankNames(listOf("Google Pay", "PhonePe", "Emirates NBD", "YES Bank", "First Abu Dhabi Bank", "Bank of Baroda", "HDFC Bank", "Any bank (UAE)"), listOf("Swiggy", "Saraswat Bank"))
+        assertEquals(setOf("Emirates NBD", "YES Bank", "First Abu Dhabi Bank", "Bank of Baroda", "HDFC Bank", "Saraswat Bank"), names)
+        listOf("Google", "Google Alerts", "Emirates", "Emirates Alerts", "First Alert", "Yes", "Yes Alerts", "Swiggy Alerts", "Any Alerts", "Bob", "Bob Cards", "Fab", "Fab Alerts").forEach { assertFalse(it, isBankMail(it, names)) }
+        listOf("Emirates NBD Alerts", "YES BANK", "HDFC Bank InstaAlerts", "Saraswat Bank", "FAB", "ENBD Alerts", "Bank of Baroda").forEach { assertTrue(it, isBankMail(it, names)) }
     }
 
     @Test fun readsTheMailOnOneLineAndOnlyItsStart() {

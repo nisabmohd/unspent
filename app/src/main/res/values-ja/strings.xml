@@ -1492,7 +1492,7 @@
     <string name="password_change_line">現在 %1$s。これからのバックアップは新しいパスワードを使い、以前のものは古いパスワードで開きます。</string>
     <string name="rate_line">Play ストアで</string>
     <string name="change_password">パスワードを変更</string>
-    <string name="backup_explain_drive">バックアップはパスワードで暗号化され、選んだフォルダか、接続した場合はあなた自身の Google ドライブに保存されます。それ以外は端末の外に出ません。</string>
+    <string name="backup_explain_drive">バックアップはパスワードで暗号化され、選んだフォルダーか、接続した場合はあなた自身の Google ドライブに保存されます。それ以外は端末の外に出ません。</string>
     <plurals name="payments_moved">
         <item quantity="other">%d 件の支払いを移動</item>
     </plurals>
@@ -1525,8 +1525,8 @@
     <string name="setup_refused">まだ許可されていません。設定で許可してください</string>
     <string name="setup_sms_line">銀行の SMS から支払いを記録</string>
     <string name="setup_apps_line">GPay、PhonePe、Paytm も</string>
-    <string name="setup_backup_line">暗号化して、フォルダか Drive へ</string>
-    <string name="setup_backup_line_folder">暗号化して、選んだフォルダへ</string>
+    <string name="setup_backup_line">暗号化して、フォルダーか Google ドライブへ</string>
+    <string name="setup_backup_line_folder">暗号化して、選んだフォルダーへ</string>
     <string name="setup_name_sms">銀行の SMS</string>
     <string name="setup_name_apps">決済アプリ</string>
     <string name="setup_name_emails">銀行のメール</string>
@@ -1598,11 +1598,11 @@
     <string name="apps_need_access">決済アプリの許可が必要</string>
     <string name="emails_need_access">銀行メールの許可が必要</string>
     <string name="sms_needs_access">銀行SMSの許可が必要</string>
-    <string name="didnt_save">保存できません</string>
-    <string name="folder_missing">フォルダなし</string>
-    <string name="pick_folder_again">フォルダを選び直す</string>
+    <string name="didnt_save">保存できませんでした</string>
+    <string name="folder_missing">フォルダーなし</string>
+    <string name="pick_folder_again">フォルダーを選び直す</string>
     <string name="last_on_day">前回 %1$s</string>
-    <string name="drive_short">Drive</string>
+    <string name="drive_short">ドライブ</string>
     <string name="pin_only">PINのみ</string>
     <string name="only_cash">今は現金のみ</string>
     <string name="update_ready">バージョン%1$sの準備ができました</string>

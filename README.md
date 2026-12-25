@@ -17,7 +17,7 @@ More: [category search](docs/screenshots/category-search.png), [Google Drive bac
 
 ## What it does
 
-When your bank or payment app tells you about a payment, Unspent asks for a category, and one tap saves it. It learns the category you usually pick for each payee, and a payment that matches a due bill marks the bill paid. Message rules make it work for any bank, region and language; when a message isn't understood, teach it once by tapping the amount.
+When your bank or payment app tells you about a payment, Unspent asks for a category, and one tap saves it. It learns the category you usually pick for each payee, and a payment that matches a due bill marks the bill paid. Message rules make it work for any bank, region and language; when a message isn't understood, teach it once by tapping the amount. If your bank only emails you, turn on bank emails: Unspent reads your mail app's notification, never your inbox. When a message names an account you haven't added, it offers to add it.
 
 You can also:
 
@@ -30,7 +30,7 @@ You can also:
 - add notes, tags, receipts, repeating payments and money lent or borrowed, when you want them
 - add home-screen widgets with what is left and safe to spend today
 - export an encrypted backup to a folder you choose, and import it again, or export a CSV for spreadsheets
-- back up to your own Google Drive (coming soon: Google Play and GitHub builds)
+- back up to your own Google Drive, encrypted (Google Play and GitHub builds)
 - lock the app with a PIN or fingerprint
 - choose light or dark, colours from your wallpaper, one of four fonts and a text size
 - use it in English, Hindi, Spanish, German, French, Portuguese (Brazil) or Japanese
@@ -49,7 +49,7 @@ Unspent runs on Android 8.0 and later.
 
 ## Privacy
 
-Unspent has no ads, no analytics, no trackers and no account. It asks to read SMS, or to see notifications from your payment apps, so it can record payments; for notifications, for bill reminders and budget alerts; and for biometrics, if you turn on app lock. One-time passwords and offers are skipped and never stored, and message text is deleted after 30 days. Your data leaves the phone only when you export it yourself or turn on Google Drive backup, which writes a backup encrypted with your password to a hidden folder in your own Drive that only Unspent can see. See the [privacy policy](PRIVACY.md).
+Unspent has no ads, no analytics, no trackers and no account. It asks to read SMS, or to see notifications from your payment apps and, if you turn it on, bank emails in your mail app (never your inbox), so it can record payments; for notifications, for bill reminders and budget alerts; and for biometrics, if you turn on app lock. One-time passwords and offers are skipped and never stored, and message text is deleted after 30 days. Your data leaves the phone only when you export it yourself or turn on Google Drive backup, which writes a backup encrypted with your password to a hidden folder in your own Drive that only Unspent can see. See the [privacy policy](PRIVACY.md).
 
 ## Build
 

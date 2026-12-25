@@ -33,6 +33,7 @@ private val BANK_WORD = Regex("(?i)\\b(?:bank\\w*|cards?|insta\\w*|alerts?|credi
 fun isBankMail(sender: String, banks: Collection<String>): Boolean = banks.any { bank ->
     val short = bankShortName(bank)
     when {
+        MAIL_NAMES[bank].orEmpty().any { Regex("\\b$it\\b").containsMatchIn(sender) } -> true
         short.lowercase() in NOT_A_BANK_ALONE -> ' ' in bank && sender.contains(bank, ignoreCase = true)
         bank.equals("Bank", ignoreCase = true) -> false
         ' ' in bank && sender.contains(bank, ignoreCase = true) -> true
@@ -41,8 +42,11 @@ fun isBankMail(sender: String, banks: Collection<String>): Boolean = banks.any {
     }
 }
 
-/** First words that also name something else ("Emirates", "Google Alerts"): only the bank's whole name counts. */
-private val NOT_A_BANK_ALONE = setOf("emirates", "first", "google", "yes", "bank", "any", "state", "union", "city")
+/** Capitals a bank also signs its mails with; matched in capitals only, as a person can be called Fab. */
+private val MAIL_NAMES = mapOf("First Abu Dhabi Bank" to listOf("FAB"), "Emirates NBD" to listOf("ENBD", "EmiratesNBD"))
+
+/** Short names that also name something else ("Emirates", "Google Alerts", a friend called Bob): only the bank's whole name counts. */
+internal val NOT_A_BANK_ALONE = setOf("bob", "emirates", "first", "google", "yes", "bank", "any", "state", "union", "city")
 
 /** Payment apps in the rule packs: their mails are not a bank's. */
 private val NOT_BANKS = setOf("Google Pay", "PhonePe", "Paytm")

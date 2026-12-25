@@ -5,9 +5,10 @@ _Last updated: 25 December 2026_
 Unspent is built so your money stays yours.
 
 **What Unspent collects: nothing.** Unspent never sends your data anywhere: not to us, not to anyone.
-There is no account, no analytics, no ads, no crash reporting and no third-party code that talks to a
-server. The F-Droid build has no internet permission at all. The Google Play and GitHub builds use the
-internet only for Google Drive backup, and only if you turn it on.
+There is no account, no analytics, no ads, no crash reporting. The F-Droid build has no internet
+permission at all and no Google code. The Google Play build includes Google's own code for Drive backup and Play's rating
+card, and uses the internet for Drive backup only if you turn it on. The GitHub build does the same for Drive backup, and
+checks GitHub for updates (below).
 
 **Update check (GitHub build only).** The APK from GitHub Releases asks GitHub once a day, and when you
 tap Check for updates, whether a newer version exists, and downloads it if you tap Update. The request

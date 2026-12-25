@@ -1661,7 +1661,7 @@
     <string name="goal_bought">Als Ausgabe von %1$s gespeichert</string>
     <string name="nothing_yet_this_month">Diesen Monat noch nichts</string>
     <string name="bank_emails_only">Nur Bank-E-Mails</string>
-    <string name="apps_need_access">Bezahl-Apps brauchen Zugriff</string>
+    <string name="apps_need_access">Zahlungs-Apps brauchen Zugriff</string>
     <string name="emails_need_access">Bank-E-Mails brauchen Zugriff</string>
     <string name="sms_needs_access">Bank-SMS braucht Zugriff</string>
     <string name="didnt_save">Nicht gespeichert</string>

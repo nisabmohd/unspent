@@ -1692,10 +1692,10 @@
 
     <!-- One note, More's cases, a goal saved in full (kit 25 Dec part 2) -->
     <string name="mail_quiet_title">Aucun e-mail bancaire depuis 7 jours</string>
-    <string name="mail_quiet_line">Vérifie que ton appli de messagerie affiche des notifications</string>
+    <string name="mail_quiet_line">Vérifiez que votre appli de messagerie affiche des notifications</string>
     <string name="check">Vérifier</string>
     <string name="needs_mail_app">Nécessite une appli de messagerie, comme Gmail</string>
-    <string name="install_mail_app">Installe d\'abord une appli de messagerie</string>
+    <string name="install_mail_app">Installez d\'abord une appli de messagerie</string>
     <string name="found_bank_message">Trouvé dans un message bancaire</string>
     <string name="account_dots">Compte ••%1$s</string>
     <string name="card_dots">Carte ••%1$s</string>
@@ -1715,7 +1715,7 @@
     <string name="i_bought_it">Je l\'ai acheté</string>
     <string name="i_bought_it_line">L\'enregistrer comme dépense de cet objectif</string>
     <string name="keep_saving">Continuer à épargner</string>
-    <string name="keep_saving_line">Augmente l\'objectif et continue</string>
+    <string name="keep_saving_line">Augmentez l\'objectif et continuez</string>
     <string name="start_new_goal">Commencer un nouvel objectif</string>
     <string name="start_new_goal_line">L\'argent reste où il est</string>
     <string name="goal_bought">Enregistré comme dépense de %1$s</string>
@@ -1726,13 +1726,13 @@
     <string name="sms_needs_access">Les SMS bancaires ont besoin d\'accès</string>
     <string name="didnt_save">Non enregistrée</string>
     <string name="folder_missing">Dossier absent</string>
-    <string name="pick_folder_again">Choisis à nouveau le dossier</string>
+    <string name="pick_folder_again">Choisissez à nouveau le dossier</string>
     <string name="last_on_day">Dernière le %1$s</string>
     <string name="drive_short">Drive</string>
     <string name="pin_only">PIN seul</string>
     <string name="only_cash">Seulement Espèces pour l\'instant</string>
     <string name="update_ready">La version %1$s est prête</string>
-    <string name="update_ready_line">Téléchargée depuis GitHub. Tes données ne changent pas.</string>
+    <string name="update_ready_line">Téléchargée depuis GitHub. Vos données ne changent pas.</string>
     <string name="find_in_about">À retrouver dans À propos</string>
     <plurals name="found_all_added">
         <item quantity="one">Les %d ajoutés</item>

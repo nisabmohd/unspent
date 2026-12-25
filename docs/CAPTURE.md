@@ -4,8 +4,8 @@ The core feature: payments record themselves. All parsing is rules, on the phone
 Code: `capture/` (pure Kotlin, unit-tested), `SmsReceiver`, `PaymentNotificationListener`.
 
 ## Pipeline
-1. **Receive**: bank SMS (`SMS_RECEIVED`, foss/github flavors; play after the Play SMS declaration is
-   approved) or a payment-app notification (`NotificationListenerService`, package allow-list: GPay,
+1. **Receive**: bank SMS (`SMS_RECEIVED`, every flavour; Play needs its SMS declaration
+   approved before release) or a payment-app notification (`NotificationListenerService`, package allow-list: GPay,
    PhonePe, Paytm, bank apps). Anything else is ignored and never stored.
    **Bank emails** (`capture/BankMail.kt`, off by default): the same listener, for known mail apps. Order: the switch,
    then the sender (known banks only), then the text; stored with source `EMAIL`. No inbox access. The mail rules in
@@ -114,7 +114,7 @@ Monzo, Starling, Revolut app notifications, then any UK bank app's "£X spent at
 `WorldPacksTest` checks them. Their examples follow the banks' published shapes and still need real messages to confirm.
 A pack's name is its country in the phone's language (`ui/rules/PackName.kt`).
 **Community packs** live in `community-rules/` in the repository: rules files anyone can send as a pull request
-and anyone can open with Import. The app never fetches them (it never goes online).
+and anyone can open with Import. The app never fetches them (rules never come from the internet).
 Import validates every regex (compile + a 50 ms timeout guard against catastrophic patterns) before saving.
 
 ## Privacy promises (say them in the intro, keep them in code)

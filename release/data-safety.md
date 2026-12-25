@@ -1,7 +1,7 @@
 # Play Console › Data safety answers
 
 - Does your app collect or share any of the required user data types? **No.**
-- Is all of the user data collected by your app encrypted in transit? **Not applicable (no data leaves the device).**
+- Is all of the user data collected by your app encrypted in transit? **Not applicable (no data is collected; the optional Drive backup goes, encrypted, to the user's own Drive).**
 - Do you provide a way for users to request that their data is deleted? **Yes**: More › Delete all data; uninstalling removes everything.
 - Data shared with third parties: **None.** Data collected: **None.**
 - Optional Google Drive backup (2026-11-08): the user's own data goes, encrypted with their own password

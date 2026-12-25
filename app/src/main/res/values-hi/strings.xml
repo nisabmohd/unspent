@@ -1214,7 +1214,7 @@
     <string name="hour">घंटा</string>
     <string name="minute">मिनट</string>
     <string name="am_pm">AM या PM</string>
-    <string name="bill_reminder_row">हर बिल की तारीख़ से एक दिन पहले, %1$s बजे</string>
+    <string name="bill_reminder_row">हर बिल की तारीख़ से एक दिन पहले, %1$s</string>
     <string name="sunday_review_row">30 सेकंड में आपका हफ़्ता · हर रविवार %1$s</string>
     <string name="bill_reminder_time">बिल रिमाइंडर का समय</string>
     <string name="bill_reminder_time_line">नियत तारीख से एक दिन पहले</string>
@@ -1546,7 +1546,7 @@
     <string name="found_from_bank">%1$s के संदेश में मिला</string>
     <string name="found_from_bank_card">%1$s के संदेश में मिला · कार्ड ••%2$s</string>
     <string name="found_several_line">%1$s · आपके संदेशों में मिले</string>
-    <string name="and_n_more">%1$s और %2$d</string>
+    <string name="and_n_more">%1$s और %2$d अन्य</string>
     <string name="see">देखें</string>
     <string name="found_sheet_line">इन्हें जोड़ें, ताकि इनके भुगतान सही जगह दर्ज हों।</string>
     <string name="wont_ask_about">%1$s के बारे में फिर नहीं पूछेंगे</string>
