@@ -2,7 +2,7 @@
 #!/usr/bin/env python3
 """End-to-end smoke check of every Unspent feature on a connected emulator or phone.
 
-Installs a fresh debug build (which seeds the sample month on first launch), then runs one short
+Installs a fresh debug build (it opens empty; a debug broadcast adds a made-up month), then runs one short
 check per feature and prints PASS/FAIL. Exit code is the number of failures. A check also fails
 when the app crashed while it ran (the crash log is read after every check).
 
@@ -14,7 +14,7 @@ when the app crashed while it ran (the crash log is read after every check).
 Checks use visible text and TalkBack labels, so they also catch missing labels. Amounts are read
 without their currency symbol: the emulator's region decides it ($, ₹, €).
 
-The order matters: the sample month is there until the first real entry, so the checks that need
+The order matters: the made-up month is there until REAL_ENTRIES_FROM, so the checks that need
 sample data (Plan, Accounts, Insights, charts) run before "add_expense_saves_and_undo".
 """
 import os
@@ -54,6 +54,15 @@ def fresh_install():
     d.shell(f"pm grant {d.PACKAGE} android.permission.POST_NOTIFICATIONS")
     d.shell(f"am start -W -n {d.PACKAGE}/app.burrow.money.MainActivity")
     time.sleep(3)
+
+
+def samples(on):
+    """The made-up month (debug builds only) in or out; the app restarts to read it."""
+    d.shell(f"am broadcast -a app.burrow.money.debug.{'SEED' if on else 'CLEAR'}_SAMPLES -p {d.PACKAGE}")
+    time.sleep(1.5)
+    d.shell(f"am force-stop {d.PACKAGE}")
+    d.shell(f"am start -W -n {d.PACKAGE}/app.burrow.money.MainActivity")
+    time.sleep(2.5)
 
 
 # --- small helpers ------------------------------------------------------------------------
@@ -178,6 +187,20 @@ def welcome_shows_once():
 
 
 @check
+def setup_card_shows_until_answered():
+    # 25 Dec: an empty Today offers the optional extras once; Set up lists them, Not now puts it away for good.
+    assert d.exists("All optional.", contains=True, timeout=5), "no setup card on an empty Today"
+    assert not d.exists("Record payments for me", timeout=1), "two next steps at once"
+    d.tap("Set up")
+    for row in ["Bank SMS", "Payment apps", "Bank emails", "Backup"]:
+        assert d.exists(row, timeout=3), f"setup sheet has no {row}"
+    d.tap("Done")
+    d.tap("Not now")
+    assert d.exists("Find these in More › Auto-capture and Backup", timeout=3), "Not now didn't say where they are"
+    assert not d.exists("Set up", timeout=2), "setup card stayed after Not now"
+
+
+@check
 def tabs_switch_with_titles():
     for tab in ["Activity", "Plan", "Insights", "More", "Today"]:
         d.nav(tab)
@@ -186,9 +209,23 @@ def tabs_switch_with_titles():
 
 
 @check
-def today_shows_budget_and_sample_note():
+def first_open_is_empty():
+    # Nothing made up (user, 2026-12-25); Cash is there to pay from when the accounts step was skipped.
+    recover()
+    d.nav("Today")
+    assert d.exists("Nothing here yet", contains=True, timeout=5), "Today isn't the empty state on the first open"
+    d.nav("Activity")
+    assert d.exists("Nothing here yet", contains=True, timeout=5), "Activity isn't empty on the first open"
+    open_add()
+    assert d.exists("Cash", contains=True, timeout=3), "New expense has no account to pay from"
+    recover()
+
+
+@check
+def today_shows_budget():
+    samples(True)
+    d.nav("Today")
     assert d.exists("left of", contains=True, timeout=5), "budget hero missing"
-    assert d.exists("These are sample transactions", contains=True), "sample-data note missing"
 
 
 @check
@@ -219,7 +256,7 @@ def today_widgets_and_charts():
     assert not d.exists("Net worth", timeout=1), "Net worth widget on by default"
 
 
-# Plan, Accounts, Insights: before the first real entry, which clears the sample month.
+# Plan, Accounts, Insights: on the made-up month.
 
 
 @check
@@ -346,7 +383,7 @@ def long_press_change_category_with_undo():
     assert d.exists("Food & drinks", contains=True, timeout=5), "Undo did not restore the category"
 
 
-# From here on there are real entries: the sample month goes with the first one.
+# From here on there are real entries: run() takes the made-up month out first (REAL_ENTRIES_FROM).
 
 
 @check
@@ -487,7 +524,7 @@ def new_transfer_between_accounts():
     d.tap("Transfer")
     assert d.exists("New transfer", timeout=3), "the type sheet didn't switch to transfer"
     keypad("1000")
-    # Your own accounts are filled in, from and to side by side (samples never default: QA 12 Nov). Onboarding's
+    # Your own accounts are filled in, from and to side by side. The made-up month's
     # HDFC Savings is yours too, so it may be the From and Kotak (made above) the To.
     nodes = d.dump()
     mine = [n for n in nodes if n.label in ("Kotak", "HDFC Savings")]
@@ -530,6 +567,35 @@ def new_bill_decimal_edit_and_delete():
     d.tap("Delete bill")
     d.tap("Delete")
     assert not d.exists("Gym", timeout=2), "the deleted bill is still there"
+
+
+@check
+def a_goal_saved_in_full_is_bought():
+    # 25 Dec, 292: the Goal reached page says what it took; I bought it records the expense and the goal leaves the list.
+    recover()
+    d.nav("Plan")
+    d.tap("Goals")
+    d.tap("Add goal")
+    d.tap("Trip, laptop, emergency fund…")
+    d.type_text("Kettle")
+    d.back()
+    tap_amount_field()
+    keypad("900")
+    d.tap("Done")
+    d.tap("Save")
+    d.tap("Kettle")
+    d.tap("Add money")
+    keypad("900")
+    d.tap("Add")
+    for t in ("Goal reached", "Took", "A month", "I bought it", "Keep saving", "Start a new goal"):
+        d.scroll_to(t)
+        assert d.exists(t, timeout=5), f"a goal saved in full doesn't show {t}"
+    d.scroll_to("I bought it")
+    d.tap("I bought it")
+    snackbar("Saved as a ₹900 expense")
+    assert not d.exists("Kettle", timeout=2), "the bought goal is still in the list"
+    d.nav("Activity")
+    assert d.exists("Kettle", timeout=5), "the purchase isn't in Activity"
 
 
 @check
@@ -912,6 +978,10 @@ def sunday_review_switch_off_sends_nothing():
 @check
 def sunday_review_notification_opens_review():
     # Sunday 6 PM (13): "Your week: ₹4,738 spent" · "N to review · …" → the Sunday review (14).
+    # A payment of its own to wait for: the line names only what is there.
+    d.adb("emu", "sms", "send", "HDFCBK", f"Rs.41.00 debited from A/c XX1234 to VPA chaipoint@okicici. UPI Ref {int(time.time())}.")
+    time.sleep(3)
+    d.shell("service call notification 1")  # clear all: other notifications crowd the shade
     d.shell(f"am broadcast -a app.burrow.money.debug.SUNDAY_REVIEW -p {d.PACKAGE}")
     time.sleep(3)
     d.shell("cmd statusbar expand-notifications")
@@ -950,9 +1020,7 @@ def sunday_review_save_and_finish():
 def not_understood_waits_for_teach():
     d.adb("emu", "sms", "send", "KOTAKB", "Rs.2,350.00 debited from A/c XX4471 on 18-10-26 to VPA zomato@hdfcbank Ref 629184. Not you? Call 1860-266-2666")
     time.sleep(3)
-    recover()
-    d.nav("More")
-    d.tap("Auto-capture")
+    open_more_row("Auto-capture")  # More may still be scrolled down
     # "1 message not understood · Teach it the ones it missed" opens the list (sender on each card).
     assert d.exists("1 message not understood", timeout=5), "unreadable bank SMS not kept for Teach"
     d.tap("1 message not understood")
@@ -970,6 +1038,84 @@ def not_understood_waits_for_teach():
     assert d.exists("Is this right?", timeout=3), "Done didn't show Unspent's reading"
     d.tap("Yes, save")
     assert d.exists("messages like this are read", contains=True, timeout=3), "saving didn't say messages like it are read now"
+    d.back()
+
+
+@check
+def new_account_in_a_message_is_offered():
+    # 25 Dec: an account no one added is offered in To review; Add opens the form filled in; Not now is for good.
+    ref = int(time.time())
+    d.adb("emu", "sms", "send", "HDFCBK", f"Rs.77.00 debited from A/c XX7125 to VPA chaipoint@okicici. UPI Ref {ref}.")
+    time.sleep(3)
+    recover()
+    d.nav("Today")
+    d.tap("to review", contains=True)
+    see = d.find("See", timeout=4)
+    if see:  # other checks' messages may have named one too
+        tap_node(see)
+        assert d.exists("HDFC Bank ••7125", timeout=3), "the new accounts sheet doesn't list ••7125"
+        d.tap("Done")
+    else:
+        assert d.exists("New account ••7125", timeout=3), "no note for the new account"
+        d.tap("Add")
+        assert d.exists("7125", timeout=5) and d.exists("Found in a message from HDFC Bank", timeout=2), "New account isn't filled in"
+        d.tap("Close")
+    tap_node(d.find("Not now"))
+    assert d.exists("Won't ask about", contains=True, timeout=3), "Not now didn't say it won't ask again"
+    assert not d.exists("found in your messages", contains=True, timeout=2) and not d.exists("New account ••7125", timeout=1), "the note stayed"
+    d.back()
+
+
+@check
+def bank_emails_are_read_only_when_on():
+    # 25 Dec: a bank's email, from its notification, waits in To review; with the switch off, or from anyone else, nothing.
+    def mail(sender, rupees):
+        d.shell(f"am broadcast -a app.burrow.money.debug.MAIL -p {d.PACKAGE} --es from '{sender}' "
+                f"--es text 'Rs.{rupees}.00 has been debited from account 1234 to VPA swiggy@icici on 25-12-26.'")
+        time.sleep(1.5)
+    d.shell(f"cmd notification allow_listener {d.PACKAGE}/{d.PACKAGE}.capture.PaymentNotificationListener")
+    mail("HDFC Bank InstaAlerts", 811)
+    open_more_row("Auto-capture")
+    assert d.exists("For payments your bank only emails", timeout=3), "no Bank emails switch"
+    row = d.find("Bank emails")
+    switch = min((n for n in d.dump() if n.checkable), key=lambda n: abs(n.center[1] - row.center[1]))
+    tap_node(switch)
+    assert d.exists("Your bank has your email", timeout=3), "no sheet before turning emails on"
+    d.tap("Turn on")
+    assert d.exists("Read from your mail app", contains=True, timeout=4), "Bank emails isn't on"
+    mail("Mum", 812)
+    mail("HDFC Bank InstaAlerts", 813)
+    recover()
+    d.nav("Today")
+    d.tap("to review", contains=True)
+    assert d.exists("Email · HDFC Bank InstaAlerts", timeout=4), "the email isn't in To review"
+    assert d.exists("−₹813", timeout=2), "wrong amount from the email"
+    assert not d.exists("−₹811", timeout=1) and not d.exists("−₹812", timeout=1), "an email it shouldn't read was read"
+    d.back()
+
+
+@check
+def an_email_it_cant_read_is_taught_once():
+    # 25 Dec: a bank email no rule reads waits in Not understood; Yes, save, and the next one like it is read by itself.
+    def mail(rupees):
+        d.shell(f"am broadcast -a app.burrow.money.debug.MAIL -p {d.PACKAGE} --es from 'Kotak Bank Alerts' --es text "
+                f"'Dear Customer, a purchase worth INR {rupees}.00 was approved on Kotak card ending 4471 towards ZOMATO today. Team Kotak'")
+        time.sleep(2)
+    mail(641)
+    open_more_row("Auto-capture")
+    d.tap("not understood", contains=True)
+    assert d.exists("Email · Kotak Bank Alerts", timeout=5), "the email isn't in Not understood"
+    d.tap("Edit")
+    assert d.exists("From your email", timeout=5), "Fix it calls the email an SMS"
+    d.back()
+    if d.exists("Yes, save", timeout=4):
+        d.tap("Yes, save")
+    time.sleep(1)
+    mail(652)
+    recover()
+    d.nav("Today")
+    d.tap("to review", contains=True)
+    assert d.exists("−₹652", timeout=4), "the next email like it wasn't read"
     d.back()
 
 
@@ -1004,7 +1150,9 @@ def capture_status_follows_real_access():
     try:
         d.adb("shell", "am", "start", "-n", f"{d.PACKAGE}/app.burrow.money.MainActivity")  # revoking SMS restarts the app
         time.sleep(2)
+        recover()
         d.nav("More")
+        d.scroll_to_top()
         assert d.exists("Needs access", timeout=5), "More tile doesn't say Needs access without access"
         assert d.exists("Tap to fix", timeout=2), "More tile line doesn't say Tap to fix"
         assert not any(n.label == "On" and n.bounds[1] < 900 for n in d.dump()), "More tile still says On"
@@ -1026,6 +1174,7 @@ def capture_status_follows_real_access():
     d.adb("shell", "am", "start", "-n", f"{d.PACKAGE}/app.burrow.money.MainActivity")
     time.sleep(2)
     d.nav("More")
+    d.scroll_to_top()
     assert d.exists("On", timeout=12), "More tile doesn't come back to On with access"
 
 
@@ -1048,11 +1197,12 @@ def capture_sms_alone_is_enough():
         assert not d.exists("Android is blocking access", timeout=2), "warns 'blocking access' while SMS records"
         assert not d.exists("Auto-capture is off", timeout=1), "says off while SMS records"
         switches = [n for n in d.dump() if n.checkable]
-        assert len(switches) == 2 and switches[0].checked and not switches[1].checked, \
-            f"want Bank SMS on and Payment apps off, got {[n.checked for n in switches]}"
+        assert len(switches) == 3 and [n.checked for n in switches] == [True, False, False], \
+            f"want Bank SMS on, Payment apps and Bank emails off, got {[n.checked for n in switches]}"
         d.back()
         d.nav("More")
-        assert d.exists("On", timeout=5), "More tile isn't On while SMS records"
+        d.scroll_to_top()
+        assert d.exists("Payment apps need access", timeout=5), "More tile doesn't name the source that can't be read"  # 333
     finally:
         d.shell(f"cmd notification allow_listener {listener}")
 
@@ -1469,6 +1619,14 @@ LINKS = [
 @check
 def deep_links_open_their_screen_cold_and_warm():
     problems = []
+    recover()
+    d.nav("Today")
+    if d.exists("Nothing here yet", timeout=2):  # run alone: Insights has sections only with a payment
+        open_add()
+        keypad("33")
+        d.tap("Food & drinks")
+        d.tap("Save")
+        time.sleep(1)
     for cold in (True, False):
         for action, expect in LINKS:
             recover()
@@ -1629,10 +1787,8 @@ def widgets_pin_and_show_numbers():
 
 @check
 def widget_updates_at_once_after_save_delete_and_undo():
-    # Run alone, ₹777 is the first real entry: the sample month goes with it, so "before" can't come back.
     recover()
     d.nav("Today")
-    samples = d.exists("These are sample transactions", timeout=3)
     before = widget_amount(home_labels())
     save_expense("777")
     after_save = widget_amount(home_labels())
@@ -1647,8 +1803,7 @@ def widget_updates_at_once_after_save_delete_and_undo():
     snackbar("deleted")
     after_delete = widget_amount(home_labels())
     assert after_delete != after_save, f"widget didn't change after the delete ({after_save} → {after_delete})"
-    if not samples:
-        assert after_delete == before, f"widget didn't go back after the delete ({after_save} → {after_delete}, expected {before})"
+    assert after_delete == before, f"widget didn't go back after the delete ({after_save} → {after_delete}, expected {before})"
 
 
 @check
@@ -1832,9 +1987,9 @@ def play_backup_shows_drive():
         d.shell(f"am start -W -n {d.PACKAGE}/app.burrow.money.MainActivity")
         time.sleep(3)
         open_more_row("Backup")
-        # DRIVE_BACKUP is off until the Google Cloud setup (user, 12 Nov): no Drive section, no Connect.
+        # DRIVE_BACKUP is on for play and github (app/build.gradle.kts).
         assert d.exists("Backup and restore", timeout=5), "Backup didn't open"
-        assert not d.scroll_to("Connect Google Drive"), "Connect Google Drive shows while DRIVE_BACKUP is off"
+        assert d.scroll_to("Connect Google Drive"), "no Connect Google Drive in the play build"
     finally:
         recover()
         fresh_install()
@@ -1847,7 +2002,6 @@ def welcome_skip_budget_leaves_none():
     fresh_install()
     finish_welcome(budget=False)
     assert d.exists("Today", timeout=10), "Today not shown after Skip for now"
-    d.tap("Remove")  # the sample month (and its sample budget) go
     assert d.exists("Spent in", contains=True, timeout=5) or d.exists("Nothing here yet", contains=True, timeout=3), "a budget appeared after Skip for now"
 
 
@@ -1945,10 +2099,18 @@ def recover():
     """After a failure, back out of sheets and inner screens to the tabs so later checks run."""
     d.shell("cmd statusbar collapse")
     d.shell(f"am start -W -n {d.PACKAGE}/app.burrow.money.MainActivity")
-    for _ in range(5):
-        if d.on_tab():
+    backs = 0
+    for _ in range(12):
+        nodes = d.dump()
+        if d.on_tab(nodes):
+            return
+        if not any(n.package == d.PACKAGE for n in nodes):
+            time.sleep(0.5)  # still starting: Back now would leave the app
+            continue
+        if backs == 5:
             return
         d.back()
+        backs += 1
 
 
 def main(filters):
@@ -1967,12 +2129,29 @@ def main(filters):
         d.animations(True)
 
 
+REAL_ENTRIES_FROM = "add_expense_saves_and_undo"
+
+
 def run(selected):
     fresh_install()
     if welcome_shows_once not in selected and d.exists("Get started", timeout=3):
         finish_welcome()
+        time.sleep(2)
+    names = [c.__name__ for c in CHECKS]
+    real_from = names.index(REAL_ENTRIES_FROM)
+    month_from = names.index("today_shows_budget")
+    seeded = cleared = False
     failures = 0
     for c in selected:
+        at = names.index(c.__name__)
+        # A part of the suite run alone still finds the data its checks were written for.
+        if at > month_from and not seeded:
+            if today_shows_budget not in selected:
+                samples(True)
+            seeded = True
+        if at >= real_from and not cleared:
+            samples(False)
+            cleared = True
         d.adb("logcat", "-b", "crash", "-c")
         try:
             c()

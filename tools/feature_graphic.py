@@ -30,7 +30,7 @@ WHITE = (0xFF, 0xFF, 0xFF)
 PALE = (0xFC, 0xD4, 0xDE)
 
 SIDE = 72                               # text inset
-MARK_W = 48                             # the acorn beside the name
+MARK_W = 48                             # the mark beside the name
 HEAD = ["Track spending.", "Pay bills on time."]
 HEAD_SIZE, HEAD_LINE = 54, 64
 SUB = "Reads your bank messages. Data stays on your phone."

@@ -7,7 +7,7 @@ the store shots with tools/store_shots.py.
 Raw shots go to build/shots/ (store_shots.py's names: today, capture, review, activity, bills, insights,
 rules, today-dark); the README's extra shots (category search, Backup › Google Drive) go to docs/screenshots/.
 Then: release/phone-screenshots/, fastlane's phoneScreenshots/1–8.png and the feature graphic are rebuilt from them.
-Light only, except the one dark Today the store asks for. Installs a fresh foss debug build (sample data);
+Light only, except the one dark Today the store asks for. Installs a fresh foss debug build and adds the made-up month (debug only);
 the Drive shot installs the play debug build over it. Build both first:
   ./gradlew :app:assembleFossDebug :app:assemblePlayDebug
 """
@@ -60,7 +60,7 @@ def sms(body, sender="HDFCBK"):
 
 
 def today():
-    # The store shot (user, 12 Nov): no sample note, and the net worth as the main box. The sample month becomes
+    # The store shot (user, 12 Nov): the net worth as the main box. The made-up month becomes
     # "real" (debug-only KEEP_SAMPLES), the app restarts to read it, and Customise › Today › Top card is set to Balance.
     d.shell(f"am broadcast -a app.burrow.money.debug.KEEP_SAMPLES -p {d.PACKAGE}")
     time.sleep(1.5)
@@ -81,11 +81,10 @@ def today():
 def capture():
     # The capture notification as it pops up over Today (heads-up): only Unspent's own notification
     # shows. The pulled-down shade also showed the emulator's "Serial console enabled" notice.
+    # To retake it alone, run "today capture": `today` sets the balance hero this shot shows.
     d.nav("Today")
     d.adb("emu", "sms", "send", "HDFCBK", "Rs.240.00 debited from A/c XX1234 to VPA thirdwave@okicici. UPI Ref 4821.")
-    for _ in range(10):  # until it shows, while it is still up (a few seconds)
-        if d.exists("240", contains=True, timeout=1):
-            break
+    time.sleep(1.2)  # the pop-up stays a few seconds, and a UI dump doesn't list it: go by time (shot waits 1.2 s more)
     shot(os.path.join(RAW, "capture.png"))
 
 
@@ -192,6 +191,8 @@ def main(words):
     picked = [s for s in SHOTS if not words or any(w in s.__name__ for w in words)]
     smoke.fresh_install()
     smoke.finish_welcome()
+    time.sleep(2)
+    smoke.samples(True)
     demo_bar()
     try:
         capture_on()
