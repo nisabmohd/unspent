@@ -22,9 +22,10 @@ jobs:
       - name: Unit tests
         run: ./gradlew :app:testGithubReleaseUnitTest :app:testPlayReleaseUnitTest
 
+      # The secrets kept their names from before the rename to Unspent (BURROW_…); either name works.
       - name: Decode keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.UNSPENT_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.UNSPENT_KEYSTORE_BASE64 || secrets.BURROW_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "Missing UNSPENT_KEYSTORE_BASE64 secret"; exit 1; fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
@@ -32,14 +33,18 @@ jobs:
 
       - name: Build signed APKs
         env:
-          UNSPENT_KEYSTORE_PASSWORD: ${{ secrets.UNSPENT_KEYSTORE_PASSWORD }}
-          UNSPENT_KEY_ALIAS: ${{ secrets.UNSPENT_KEY_ALIAS }}
-          UNSPENT_KEY_PASSWORD: ${{ secrets.UNSPENT_KEY_PASSWORD }}
+          UNSPENT_KEYSTORE_PASSWORD: ${{ secrets.UNSPENT_KEYSTORE_PASSWORD || secrets.BURROW_KEYSTORE_PASSWORD }}
+          UNSPENT_KEY_ALIAS: ${{ secrets.UNSPENT_KEY_ALIAS || secrets.BURROW_KEY_ALIAS }}
+          UNSPENT_KEY_PASSWORD: ${{ secrets.UNSPENT_KEY_PASSWORD || secrets.BURROW_KEY_PASSWORD }}
         # github = the APK for GitHub Releases (with the update check; the only build with INTERNET). F-Droid builds foss itself.
         run: ./gradlew :app:assembleGithubRelease :app:assembleFossRelease
 
       - name: Rename and verify
         run: |
+          # Without Room's generated class the app crashes on launch (see kspLock in app/build.gradle.kts).
+          for v in githubRelease fossRelease; do
+            grep -q "^app.burrow.money.data.UnspentDatabase_Impl ->" "app/build/outputs/mapping/$v/mapping.txt" || { echo "$v has no database class"; exit 1; }
+          done
           mkdir dist
           # unspent-0.2.0-github.apk: the in-app updater looks for "-github.apk" and SHA256SUMS.txt.
           VERSION="${GITHUB_REF_NAME#v}"

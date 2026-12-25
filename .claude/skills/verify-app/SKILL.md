@@ -18,7 +18,7 @@ description: Build the app and check every feature on an emulator with the smoke
    (helpers in `TestUi.kt`: `show`, `assertNotClipped`, `assertTextFits`, `assertNoOverlap`).
    `ProjectRulesTest` (unit) fails on a clickable without a clip, raw colours/sizes, broken translations.
 2. Make sure an emulator or phone is connected (`adb devices`). If none: `~/Library/Android/sdk/emulator/emulator -avd <AVD name>` in the background, then `adb wait-for-device`.
-3. During development, check only the part you changed by hand. Before a release, run the whole smoke suite (installs a fresh debug build with sample data, one check per feature, fails on touch targets under 48 dp):
+3. During development, check only the part you changed by hand. Before a release, run the whole smoke suite (installs a fresh debug build with a made-up month, one check per feature, fails on touch targets under 48 dp):
    ```sh
    python3 tools/smoke.py            # everything
    python3 tools/smoke.py capture    # only checks whose name contains "capture"
@@ -32,7 +32,7 @@ description: Build the app and check every feature on an emulator with the smoke
 - For alarms and reminders, schedule them for the next minute instead of waiting.
 - Emulator images without root: set the date with `adb shell cmd time_detector set_auto_detection_enabled false` then `adb shell cmd alarm set-time <epoch ms>`.
 - Screenshots: status bar demo mode (`adb shell settings put global sysui_demo_allowed 1`, then `am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930`, and `battery`, `network -e wifi show -e level 4 -e fully true`, `notifications -e visible false`).
-6. Check the play and foss merged manifests have no INTERNET (github has it for the update check only): `grep -c INTERNET app/build/intermediates/merged_manifests/playDebug/*/AndroidManifest.xml` must print 0 (or only the `tools:node="remove"` line before merging).
+6. Check the foss merged manifest has no INTERNET (play has it for Drive backup, github for Drive and the update check): `grep -c INTERNET app/build/intermediates/merged_manifests/fossDebug/*/AndroidManifest.xml` must print 0.
 7. Compare the changed screens with their PNGs in `design/screens/` (light), then check them in dark mode on the device.
    Home-screen widgets: `adb shell am start -S -n app.burrow.money/.WidgetGallery --es which add` (debug) draws one widget
    at every size launchers give (design, tall Pixel cell, min, max) from its real RemoteViews; launchers won't resize by adb.
@@ -44,5 +44,9 @@ description: Build the app and check every feature on an emulator with the smoke
 - Smoke turns animations off for the run (and back on): ~2 h for all 83 on the emulator, each dump ~2.5 s. Many checks
   build on earlier ones (capture on, widgets pinned): to re-run a failure, include the checks it builds on. A failure
   saves its screen to `build/smoke/<check>.png`. With two emulators, set `ANDROID_SERIAL`.
+- To split smoke over emulators, start extra ones with `-read-only -no-window` and give the checks their own adb server
+  (`ANDROID_ADB_SERVER_PORT=5038`, the SDK's adb first on `PATH`): two installed adb versions restart each other's server.
+  Keep checks that build on each other in one part, and don't run Gradle meanwhile: a busy machine makes them miss snackbars.
+- Bank emails (debug): `adb shell am broadcast -a app.burrow.money.debug.MAIL -p app.burrow.money --es from '<sender>' --es text '<body>'`.
 - `tools/phone_checks.py`: the "Check on a real phone" list on the emulator (backup, CSV, alerts, bill match, words,
   restricted settings, RTL in the ar-XB pseudolocale, 20k transactions); screens at `build/phone_checks/<check>.png`.

@@ -18,11 +18,12 @@ android {
         minSdk = 26
         targetSdk = 36
 
-        versionCode = 12
-        versionName = "0.4.2"
+        versionCode = 13
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // About screen links. They open in the browser.
-        buildConfigField("String", "REPO_URL", "\"https://github.com/nisabmohd/unspent\"")
+        // The address from before the rename works both before and after the repo is renamed: GitHub redirects it.
+        buildConfigField("String", "REPO_URL", "\"https://github.com/nisabmohd/burrow\"")
         buildConfigField("String", "CONTACT_EMAIL", "\"hello.midapps@gmail.com\"")
         buildConfigField("String", "PLAY_STORE_URL", "\"https://play.google.com/store/apps/details?id=app.burrow.money\"")
     }
@@ -160,6 +161,21 @@ kotlin {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.generateKotlin", "true")
+}
+
+// Room's code is generated one variant at a time: several at once can lose a variant's output while the build still
+// says successful (25 Dec: a foss release without UnspentDatabase_Impl, which crashes on launch). A variant
+// without it now fails the build; release.yml checks the finished APKs too.
+abstract class OneAtATime : BuildService<BuildServiceParameters.None>
+
+val kspLock = gradle.sharedServices.registerIfAbsent("kspLock", OneAtATime::class) { maxParallelUsages = 1 }
+tasks.matching { it.name.matches(Regex("ksp(Play|Foss|Github)(Debug|Release|NonMinifiedRelease|BenchmarkRelease)Kotlin")) }.configureEach {
+    usesService(kspLock)
+    val variant = name.removePrefix("ksp").removeSuffix("Kotlin").replaceFirstChar { it.lowercase() }
+    val room = layout.buildDirectory.file("generated/ksp/$variant/kotlin/app/burrow/money/data/UnspentDatabase_Impl.kt")
+    doLast {
+        if (!room.get().asFile.exists()) throw GradleException("Room generated no UnspentDatabase_Impl for $variant: build again")
+    }
 }
 
 baselineProfile {
