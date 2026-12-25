@@ -13,6 +13,8 @@ RECORDS ITSELF
 • Not the right category? Tap Edit on the notification to open it filled in.
 • Learns the category you usually pick for each payee.
 • Payments that match a due bill mark it paid.
+• Bank only emails you? Turn on bank emails: Unspent reads your mail app's notification, never your inbox.
+• A message names an account you haven't added? Add it in a tap, or dismiss it for good.
 • Message rules work for any bank, region and language; teach a new format with three taps, and Unspent tells expenses, income, refunds and transfers apart by the bank's own words.
 
 KNOW WHAT IS LEFT
