@@ -1,0 +1,7 @@
+- Burrow is now Unspent, with a new logo. Your data carries on as before.
+- Bank emails (optional): read from your mail app's notification, never your inbox.
+- A message names an account you haven't added? Add it in a tap.
+- Goals saved in full: see what it took, then "I bought it".
+- One look for every notice; More shows what needs you.
+- Encrypted backup to your own Google Drive (not on F-Droid).
+- Starts empty, no sample payments. Review keeps up with quick taps.

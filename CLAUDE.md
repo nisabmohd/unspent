@@ -3,16 +3,18 @@
 Unspent is an open-source Android expense tracker. It records payments by itself from bank messages,
 reminds you of bills and shows what is left. **It never sends your data anywhere.**
 Package `app.burrow.money` · by **mid apps** (developer mark in `design/logo/mid-apps/`) · GNU GPL v3 · Play title "Unspent: Expense Tracker".
-**Logo** ("Acorn, all line", `unspent-logo-acorn.zip`, 2026-12-10: money put away for later; it replaced the three arches, which read as NotebookLM, and the burrow "Mound and door"): a line-drawn acorn, white on burgundy `#A3294A`, drawn to Asusual's rule (stroke 36 of 512, 232 of 512 tall on a tile; heavier when small). **One geometry,
+**Logo** ("Two notes, window through", `unspent-logo.zip`, 2026-12-25; it replaced the acorn, which replaced the three arches):
+two solid banknotes, the back one tilted 10°, a round window through both; white front, rose `#F2A9BA` back, on burgundy
+`#A3294A`; in one colour the back note is at 45%. The mark is 299 of 512 wide on a tile (as Asusual's), 452 of 512 alone. **One geometry,
 `tools/unspent_mark.py`, writes every copy, each centred exactly on its canvas (as Weft's):** launcher foreground and
-monochrome (the tile rule on the 72 dp that show of the 108 dp canvas, as Unpeep and Asusual), `ic_notification` (the small rule, 17.8 of 24 tall; also tinted in `UnspentLogo`, the widget and the
+monochrome (the tile rule on the 72 dp that show of the 108 dp canvas, as Unpeep and Asusual), `ic_notification` (the small rule, 21.2 of 24 wide; also tinted in `UnspentLogo`, the widget and the
 quick-settings tile), the store icon (`release/`, fastlane, `design/logo/`), the wordmark and SVGs. Store shots and the feature
 graphic (`tools/store_shots.py`, `tools/feature_graphic.py`, run by `tools/capture.py`) are laid out as Asusual's: a plain
 headline that says what the feature does, key phrase in pale rose, the screen running off the bottom on burgundy (user, 10 Dec).
 Never hand-edit those files; change the script and run it.
 
 Read before working: `docs/DESIGN.md` (rules), `docs/TOKENS.md`, `docs/COMPONENTS.md`,
-`docs/SCREENS.md` (with `design/screens/*.png`, light; `design/screens/dark/` keeps a few key screens in dark, not a copy of every one (user, 12 Nov); 239–244 are the final 12 Nov rounds), `docs/NEXT.md`, `docs/MOTION.md`, `docs/PERFORMANCE.md`,
+`docs/SCREENS.md` (with `design/screens/*.png`, light; `design/screens/dark/` keeps a few key screens in dark, not a copy of every one (user, 12 Nov); 280–373 are the 25 Dec kit; no copies of a screen in another colour, language or text size, those are in the design artifact (user, 25 Dec)), `docs/NEXT.md`, `docs/MOTION.md`, `docs/PERFORMANCE.md`,
 `docs/CAPTURE.md`, `docs/DATA.md`, `docs/COPY.md`, `docs/ICONS.md`. Today's work: `TODO.md`.
 The PNGs are the source of truth for layout, sizes and colours. `design/prototype/unspent-prototype.html`
 (not in git) is the clickable version.
@@ -24,7 +26,7 @@ The PNGs are the source of truth for layout, sizes and colours. `design/prototyp
    no AI, no analytics. Optional Drive backup goes encrypted to the user's own Drive. Say "never sends your data anywhere", not "no internet" (user, 2026-10-24).
 3. **One right way to do each thing.** Few settings, calm design, small and fast.
 
-Not in the app: email parsing, OCR, voice, AI, cloud sync, shared household, live exchange rates,
+Not in the app: inbox access or email sign-in (bank emails are read only from the mail app's notification, user, 2026-12-25), OCR, voice, AI, cloud sync, shared household, live exchange rates,
 investments with live prices, tax module, document vault, multiple ledgers.
 
 ## Hard rules
@@ -47,7 +49,7 @@ investments with live prices, tax module, document vault, multiple ledgers.
   element or one-off style; copy the nearest existing screen. UI without a PNG goes on TODO.md as
   "Design review: …" for the user to check (user, 2026-11-08).
 - Pickers, filters and choices are bottom sheets (`UnspentSheet`). Dialogs only confirm delete, replace data and archiving an account that still holds money (user, 2026-11-12); a wrong password shows in its sheet (144).
-- Icons: Solar Linear (outline) vector drawables only, one style everywhere, no duotone (480 Design, CC BY 4.0, credited in About › Licences; `ic_<name>_<regular|fill|duotone>`, user, 2026-10-31), see `docs/ICONS.md`.
+- Icons: Solar Linear (outline) vector drawables only, one style everywhere; the one exception is the selected bottom-nav tab, Bold Duotone as in Asusual (user, 2026-12-25) (480 Design, CC BY 4.0, credited in About › Licences; `ic_<name>_<regular|fill|duotone>`, user, 2026-10-31), see `docs/ICONS.md`.
 - Release: R8 full, minify + shrink resources, baseline profile committed. APK < 5 MB.
 - Build and run after every change; one commit per working step. Never `./gradlew clean` bare: use `:app:clean`.
 - Release files go in `build/dist/v<version>/`.
@@ -56,7 +58,7 @@ investments with live prices, tax module, document vault, multiple ledgers.
 - Rose 345 seed, Lexend, two weights (400/500), six text styles, 4 dp grid, 16 dp screen margin.
 - **One shape rule:** 24 dp surfaces; circles/pills for everything small or tappable (round checkboxes too).
 - **One hero** (Today). Everything else opens with the **centred header**.
-- **One signal per number.** **No buttons inside cards.** **Notes go first**, one `Note` component.
+- **One signal per number.** **No buttons inside cards.** **Notes go first**, one `Note` component on primaryContainer (red only for over budget; kit 25 Dec, 280–294).
 - **Empty states:** an empty list or no results = `EmptyState` with the `Ghost` picture (the account's own icon when there is one) + one tonal next-step button; deleted / import-failed status screens keep the `Cookie`. Every list has one, detail pages too (no "₹0" over nothing).
 - **Choices in a sheet are chips** (`ChoiceChips`, Filter › Type too); `ButtonGroup` wraps to chips, never stacks full-width pills. `ProjectRulesTest` checks both (user, 2026-11-09).
 - **Savings pages = the bank page (56):** header, one list (actions, one info row, Count in net worth), one history list (`docs/SAVINGS-SIMPLE.md`).
@@ -68,7 +70,7 @@ investments with live prices, tax module, document vault, multiple ledgers.
 - **Tabs** = `PillTabs` (Plan equal widths, Customise scrolling); settings choices stay a button group with a check.
 - **Swipe** only on Coming up rows and Activity rows if set in Customise. Review is one screen with tabs To review · Not understood,
   each a list of **CheckCards** (user, 12 Nov: "follow the design PNG"): the SMS, chips, Ignore · Edit · Save in the card; the one
-  exception to "no buttons inside cards" (DESIGN rule 4, ProjectRulesTest).
+  exception to "no buttons inside cards" beside `Note` (kit 25 Dec) (DESIGN rule 4, ProjectRulesTest).
 - **Wide (≥ 840 dp):** nav rail, widgets three across. **Large text:** nav shows only the selected label, widgets and tiles one per row, rows wrap, the FAB goes icon-only.
 - Amounts never coloured except "₹X over" in red. Red only for overdue / over budget / errors.
 - Motion: shared axis X for push/pop, fade through for tabs, predictive back, count-up once. See MOTION.md.
@@ -104,8 +106,13 @@ gives (`home/WidgetLayout.kt`, as Weft; nothing cut), within min/max resize limi
   "₹X a day" = left ÷ days left including today.
 - Auto-capture: user rules first, then packs; drop OTP/offers/failed; dedupe 10 min; bill match ±10% / 3 days;
   message text deleted after 30 days.
+- **Bank emails** (off by default): only from known mail apps' notifications, only known bank senders; any other mail: sender checked, nothing kept.
+- **Account not in the app** named by a message: one `Note` (Today, To review) offers Add; dismissed = never asked again.
+- **Optional setup** (Bank SMS, Payment apps, Bank emails, Backup): one `Note` on Today until Set up is done or Not now. No row in More (user, 25 Dec): Auto-capture and Backup are already there.
+- Today asks one thing at a time: review, setup, new account, email note, missed messages.
 - Undo snackbar after every change (~4 s); FAB moves up with it.
-- First run: Welcome → currency → monthly budget (skippable) → accounts → Today with sample data + note; samples go on the first real entry.
+- First run: Welcome → currency → monthly budget (skippable) → accounts (skippable: then one Cash account) → Today, empty. No sample data, ever (user, 2026-12-25); debug builds
+  can add a made-up month for shots and smoke (`docs/DATA.md`).
 - Nothing is drawn under a header until its data has loaded (no "₹0" flash).
 - Filters stay while the app is open, reset on restart.
 - Safe to spend today = (left this month − unpaid expenses still due this month + spent today) ÷ days left including
@@ -113,6 +120,7 @@ gives (`home/WidgetLayout.kt`, as Weft; nothing cut), within min/max resize limi
   transfers like card bills and EMIs don't count. Today's hero, the home-screen widget and the Sunday review show this same number.
 - Plan's first tab is **Coming up**: unpaid bills and future-dated payments in one list (Overdue · This week · This month ·
   Later). Swipe right Paid / Add now, left Skip / Delete. A future-dated payment is added on its day with a quiet notification.
+- **I bought it** on a goal saved in full: its money goes back to the accounts it came from and is spent there as one expense per account, up to the target; the goal leaves the list; Undo puts all back (`BuyGoalTest`).
 - Refunds lower their category's spending, never count as income. Split payments stay one row in
   Activity; each part counts in its own category and budget.
 - Notifications: app name + time, title, one line, no buttons (except the capture notification).

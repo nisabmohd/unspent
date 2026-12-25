@@ -1,15 +1,30 @@
 # Changelog
 
 ## 0.5.0
-- A new name and logo: Burrow is now **Unspent**, and its mark is an acorn, money put away for later. It replaces the three arches everywhere: app icon, themed icon, notifications, About, widgets and the store. Your data, backups and updates carry on as before.
+- A new name and logo: Burrow is now **Unspent**, and its mark is two banknotes, one behind the other, with a round window through both. It replaces the three arches everywhere: app icon, themed icon, notifications, About, widgets and the store. Your data, backups and updates carry on as before.
+- Bank emails (optional): Unspent can record payments your bank only emails, read from your mail app's notification. It never opens your inbox or asks for your email password. Turn it on in More › Auto-capture; How emails are read explains it. An email it can't read waits in Not understood; check it once and the next ones are read.
+- New accounts found in messages: when a bank message names an account or card you haven't added, Today and Review offer to add it, filled in, and can move its payments there. Dismiss it and Unspent never asks about that account again.
+- Optional extras in one place: an empty Today offers Bank SMS, payment apps, bank emails and backup in one note. Not now puts it away; Auto-capture and Backup are always in More.
+- One look for every notice: payments to review, a new account, capture paused, over budget, goal reached. The words first, then Not now and one button under them, or a chevron when a tap opens something.
+- A goal saved in full tells its story: how long it took, how far ahead of its date, what you saved a month. I bought it records the purchase from the accounts that saved for it, with Undo; Keep saving raises the target; Start a new goal opens one.
+- Over budget pages start with a note that takes you to where the money went.
+- More says exactly how things stand: which source has no access, that only emails are read, that nothing came yet this month, when the last backup was, that one didn't save or that its folder is gone.
+- An update you downloaded but didn't install waits in More (GitHub build).
+- High contrast: with the phone's contrast set to high, words are darker and every card has an outline.
+- The selected tab's icon in the bottom bar is now two-tone.
+- Tapping the Sunday review or a bill reminder opens it also when other Unspent notifications are waiting; Android used to bundle them, and the tap opened Today.
+- Colours from wallpaper: text on the highlighted tile, notes and the main card is readable on every phone. The logo in About and Welcome takes your colour.
 - Google Drive backup (Google Play and GitHub builds): connect your own Google account and Unspent keeps an encrypted copy in a hidden app folder in your Drive, made with your backup password before it leaves the phone. Restore picks a backup to bring back. The F-Droid build has no Google code and no Drive.
 - New expense: typing a Paid to name no longer closes the keyboard and jumps to the amount on phones with a tall keyboard (Samsung). Closing the keyboard leaves only the amount's cursor blinking, not one in Paid to as well.
+- Unspent opens empty: no more sample transactions to clear away. Skip adding an account and you start with Cash, so your first payment can be saved at once; the same after Delete all data.
+- Review keeps up with quick taps: a card leaves the moment you tap Save or Ignore, instead of the list standing still until you stop. Tapping Save twice quickly no longer records the payment twice.
+- Quick scrolling on the time wheel, or in any sheet's list, no longer drags the sheet down and closes it.
 - Edit account has Fix balance: the same row and sheet as the account page, with Undo. It replaces the Opening balance line that only pointed there.
 - Backup: once a password is set, the row shows its last characters ("••••d123 · tap to change"), and Change password says older backups still open with the old one.
 - About shows "Your data stays yours" (and, on F-Droid, where updates come from) as a line under the version; the list keeps only things you can tap. On Google Play it starts with Rate Unspent, as Play updates the app itself.
 - Clearer lines under settings and actions: each says what you get, such as "Your week in 30 seconds · Sundays, 6:00 PM" for the Sunday review and "A day before each bill is due, at 9:00 AM" for bill reminders.
 - List rows no longer cut their second line short with "…": a title or its line wraps to two lines, and a wrapped title's lines sit closer together.
-- New store screenshots and feature graphic: a plain headline that says what each screen does, over the screen itself.
+- New store screenshots and feature graphic with the new logo: a plain headline that says what each screen does, over the screen itself.
 
 ## 0.4.2
 - Auto-capture with only Bank SMS on no longer warns "Android is blocking access", and Today no longer says capture is paused, when payment app notifications aren't allowed: SMS alone is enough, and Payment apps is optional.
