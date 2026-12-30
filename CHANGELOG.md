@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.5.0
-- A new name and logo: Burrow is now **Unspent**, and its mark is two banknotes, one behind the other, with a round window through both. It replaces the three arches everywhere: app icon, themed icon, notifications, About, widgets and the store. Your data, backups and updates carry on as before.
+- A new name and logo: Burrow is now **Unspent**, and its mark is a coin filled to a level, with a wave as its surface: how much is left. It replaces the three arches everywhere: app icon, themed icon, notifications, About, widgets and the store. Your data, backups and updates carry on as before.
 - Bank emails (optional): Unspent can record payments your bank only emails, read from your mail app's notification. It never opens your inbox or asks for your email password. Turn it on in More › Auto-capture; How emails are read explains it. An email it can't read waits in Not understood; check it once and the next ones are read.
 - New accounts found in messages: when a bank message names an account or card you haven't added, Today and Review offer to add it, filled in, and can move its payments there. Dismiss it and Unspent never asks about that account again.
 - Optional extras in one place: an empty Today offers Bank SMS, payment apps, bank emails and backup in one note. Not now puts it away; Auto-capture and Backup are always in More.

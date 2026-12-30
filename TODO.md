@@ -57,7 +57,8 @@ UI built without a PNG, or changed from its PNG. Each needs a new or updated scr
 - [ ] Phone high contrast (314): built with the outline on Today's widgets too (the PNG outlines only the hero, notes and rows)
 - [ ] Welcome and Auto-capture intro on a short phone (under ~780 dp): not drawn. Built: tighter gaps, no fact pills, then a
       smaller picture
-- [ ] About and Welcome in dark: the logo tile is the pale dark-mode tone with one-colour notes; only light is drawn
+- [ ] About and Welcome in dark: the logo tile is the pale dark-mode tone with a dark mark; only light is drawn
+- [ ] Logo is now Level (30 Dec): the screen PNGs with a logo (design/INDEX.md) still show the two notes
 
 ## Notes
 - Smoke takes ~1.5 h on the API 35 emulator with animations off; run a part with `python3 tools/smoke.py <names>`.

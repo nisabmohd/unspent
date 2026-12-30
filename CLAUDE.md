@@ -3,9 +3,9 @@
 Unspent is an open-source Android expense tracker. It records payments by itself from bank messages,
 reminds you of bills and shows what is left. **It never sends your data anywhere.**
 Package `app.burrow.money` · by **mid apps** (developer mark in `design/logo/mid-apps/`) · GNU GPL v3 · Play title "Unspent: Expense Tracker".
-**Logo** ("Two notes, window through", `unspent-logo.zip`, 2026-12-25; it replaced the acorn, which replaced the three arches):
-two solid banknotes, the back one tilted 10°, a round window through both; white front, rose `#F2A9BA` back, on burgundy
-`#A3294A`; in one colour the back note is at 45%. The mark is 299 of 512 wide on a tile (as Asusual's), 452 of 512 alone. **One geometry,
+**Logo** ("Level", `unspent-logo.zip`, 2026-12-30; it replaced the two notes, which replaced the acorn and the three arches):
+a coin in a ring, filled to a level with a wave as its surface: how much is left. One solid colour: white on burgundy
+`#A3294A`. The mark is 234 of 512 wide on a tile (Asusual's scale), 452 of 512 alone. **One geometry,
 `tools/unspent_mark.py`, writes every copy, each centred exactly on its canvas (as Weft's):** launcher foreground and
 monochrome (the tile rule on the 72 dp that show of the 108 dp canvas, as Unpeep and Asusual), `ic_notification` (the small rule, 21.2 of 24 wide; also tinted in `UnspentLogo`, the widget and the
 quick-settings tile), the store icon (`release/`, fastlane, `design/logo/`), the wordmark and SVGs. Store shots and the feature

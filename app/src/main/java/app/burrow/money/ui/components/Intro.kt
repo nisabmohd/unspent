@@ -1,6 +1,5 @@
 package app.burrow.money.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -139,17 +136,12 @@ fun IntroFacts(facts: List<Pair<Int, Int>>, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The Unspent mark on a rounded square of the chosen colour (Welcome, About): white and rose notes, as on the
- * launcher. In dark the tile is pale, so the notes are drawn in one dark colour.
- */
+/** The Unspent mark on a rounded square of the chosen colour (Welcome, About), at the launcher icon's scale. */
 @Composable
 fun UnspentLogo(size: Dp, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     Box(modifier.size(size).clip(Shapes.logo(size)).background(c.primary), contentAlignment = Alignment.Center) {
-        // The launcher's own drawing: 72 of its 108 dp canvas show (tools/unspent_mark.py).
-        if (c.primary.luminance() < c.onPrimary.luminance()) Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(size * 1.5f))
-        // The mark takes the launcher icon's share of the tile (299 of 512 wide): 299/452.
-        else Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.661f))
+        // The mark takes the launcher icon's share of the tile (234 of 512 wide; 452 in its own file): 234/452.
+        Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.518f))
     }
 }

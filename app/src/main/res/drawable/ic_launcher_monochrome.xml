@@ -4,8 +4,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="0.150555" android:scaleY="0.150555" android:translateX="15.2111" android:translateY="16.5270">
-        <path android:pathData="M175.4 156.1A32 32 0 0 0 149.5 193.2L164.4 277.9A32 32 0 0 0 201.5 303.9L214.1 301.6A34 34 0 1 1 280 290L370.8 274A32 32 0 0 0 396.8 236.9L381.9 152.2A32 32 0 0 0 344.8 126.3Z" android:fillColor="#FF000000" android:fillAlpha="0.45" />
-        <path android:pathData="M152 210A34 34 0 0 0 118 244V338A34 34 0 0 0 152 372H338A34 34 0 0 0 372 338V244A34 34 0 0 0 338 210ZM280 290A34 34 0 1 1 212 290A34 34 0 1 1 280 290Z" android:fillColor="#FF000000" />
+    <group android:scaleX="0.104134" android:scaleY="0.104134" android:translateX="27.3418" android:translateY="27.3418">
+        <path android:pathData="M98 256A158 158 0 1 1 414 256A158 158 0 1 1 98 256ZM134 256A122 122 0 1 0 378 256A122 122 0 1 0 134 256ZM152.48 246.00C202.49 223.31 237.01 229.98 256.00 266.00C274.40 300.91 307.40 308.25 354.95 288.01A104 104 0 0 1 152.48 246.00Z" android:fillType="evenOdd" android:fillColor="#FF000000" />
     </group>
 </vector>
