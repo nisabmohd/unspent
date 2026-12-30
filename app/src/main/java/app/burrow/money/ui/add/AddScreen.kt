@@ -33,10 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -72,10 +75,12 @@ import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.pickers.DateSheet
 import app.burrow.money.ui.rememberDateText
+import app.burrow.money.ui.theme.Duration
 import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import kotlinx.coroutines.delay
 
 private enum class AddSheet { TYPE, CATEGORY, ACCOUNT, TO_ACCOUNT, DATE, TIME, NOTE, REPEAT_OR_LEND, ATTACH }
 
@@ -124,14 +129,31 @@ fun AddContent(
         vm.save(done)
     }
     val imeUp = WindowInsets.isImeVisible
-    // The keyboard went down (back, or Done) while Paid to had it: Paid to lets go, so the keypad and the
-    // amount's caret come back alone, never with a second caret still blinking in Paid to.
+    // Paid to has the keyboard. Follows the field's focus, not each word from the keyboard: while the app
+    // comes back from Recents the keyboard reports hidden and shown in turn, and letting go of Paid to on
+    // each one made the keypad and the keyboard flicker against each other (user, 2026-12-30).
     val focus = LocalFocusManager.current
-    var imeWasUp by remember { mutableStateOf(false) }
-    LaunchedEffect(imeUp) {
-        if (imeWasUp && !imeUp) focus.clearFocus()
-        imeWasUp = imeUp
+    val keyboard = LocalSoftwareKeyboardController.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    var payeeFocused by remember { mutableStateOf(false) }
+    var typing by remember { mutableStateOf(false) }
+    var away by remember { mutableStateOf(false) }
+    LaunchedEffect(imeUp, windowFocused, payeeFocused) {
+        when {
+            !windowFocused -> away = true // another app, Recents: Paid to keeps its place
+            !payeeFocused -> { typing = false; away = false }
+            imeUp -> { typing = true; delay(Duration.MEDIUM.toLong()); away = false }
+            typing -> {
+                // Back in the app: the keyboard comes back too. Otherwise it was closed (back): Paid to lets
+                // go, so the keypad and the amount's caret come back alone, never with a second caret.
+                if (away) { keyboard?.show(); delay(Duration.LONG.toLong() * 2) } else delay(Duration.SHORT.toLong())
+                focus.clearFocus()
+            }
+        }
     }
+    // A sheet takes over from Paid to; closing it goes back to the keypad.
+    LaunchedEffect(sheet) { if (sheet != null) focus.clearFocus() }
+    val keypadUp = !typing && !imeUp
     // Keypad beside the form only on a short, wide window (landscape phone, Day 26). Decided from the
     // window, not the space the keyboard leaves: a tall keyboard (Samsung) left a box wider than high,
     // the form was rebuilt beside the keypad, and Paid to lost its focus and the keyboard mid-word.
@@ -165,13 +187,13 @@ fun AddContent(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (side) {
                 Row(Modifier.fillMaxSize()) {
-                    Form(s, vm, !imeUp, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), onSplit)
-                    if (!imeUp) keypad(Modifier.width(Size.keypadSide).align(Alignment.CenterVertically))
+                    Form(s, vm, keypadUp, { payeeFocused = it }, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), onSplit)
+                    if (keypadUp) keypad(Modifier.width(Size.keypadSide).align(Alignment.CenterVertically))
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    Form(s, vm, !imeUp, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), onSplit)
-                    if (!imeUp) keypad(Modifier)
+                    Form(s, vm, keypadUp, { payeeFocused = it }, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), onSplit)
+                    if (keypadUp) keypad(Modifier)
                 }
             }
         }
@@ -201,6 +223,7 @@ private fun Form(
     s: AddUiState,
     vm: AddActions,
     caret: Boolean,
+    onPayeeFocus: (Boolean) -> Unit,
     open: (AddSheet) -> Unit,
     onSaved: (Saved) -> Unit,
     onFavourites: () -> Unit,
@@ -258,6 +281,7 @@ private fun Form(
             PayeeField(
                 f.payee, vm::setPayee, stringResource(payeeLabel(f.type)), stringResource(R.string.clear),
                 lead = { if (known) CategoryCircle(cat!!.icon, cat.colorHue) else IconCircle(painterResource(R.drawable.ic_storefront_duotone)) },
+                modifier = Modifier.onFocusChanged { onPayeeFocus(it.isFocused) },
             )
             // Payee matches while typing (03).
             when {

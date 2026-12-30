@@ -273,6 +273,7 @@ class PlanRepository(
         val hit = txn.merchant?.let { matchBill(it, txn.amount, date, bills) } ?: matchBill(txn.payee, txn.amount, date, bills) ?: return@withTransaction false
         val o = db.bills().occurrence(hit.occurrenceId) ?: return@withTransaction false
         val b = db.bills().find(o.billId) ?: return@withTransaction false
+        if (b.toAccountId == txn.accountId) return@withTransaction false // spent on the card itself: not its bill being paid
         when (b.kind) {
             BillKind.CARD, BillKind.SAVINGS -> if (b.toAccountId != null) {
                 db.txns().upsert(txn.copy(type = TxnType.TRANSFER, toAccountId = b.toAccountId, categoryId = null, billOccurrenceId = o.id))

@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import app.burrow.money.R
 import app.burrow.money.capture.CaptureAccess
 import app.burrow.money.ui.LocalMoney
@@ -45,6 +46,7 @@ import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.IntroCard
+import app.burrow.money.ui.components.IntroPage
 import app.burrow.money.ui.components.IntroPanel
 import app.burrow.money.ui.components.IntroTile
 import app.burrow.money.ui.components.StepDots
@@ -79,9 +81,9 @@ fun CaptureIntroScreen(onClose: () -> Unit, onAllowed: (sms: Boolean) -> Unit) {
         else ScreenTopBar(painterResource(R.drawable.ic_arrow_back_regular), stringResource(R.string.back), { step-- })
         StepDots(step, STEPS, Modifier.align(Alignment.CenterHorizontally).padding(vertical = Space.block))
         AnimatedContent(step, Modifier.weight(1f), transitionSpec = { fadeThrough() }, label = "introStep") { s ->
-            Column(
+            IntroPage(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                gaps = listOf(0.dp, Space.introGap, 0.dp), panel = 0,
             ) {
                 IntroPanel {
                     when (s) {
@@ -90,10 +92,11 @@ fun CaptureIntroScreen(onClose: () -> Unit, onAllowed: (sms: Boolean) -> Unit) {
                         else -> PanelAllow()
                     }
                 }
-                Spacer(Modifier.height(Space.introGap))
-                Text(stringResource(TITLES[s]), style = UnspentType.intro, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(Space.block))
-                Text(stringResource(LINES[s]), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.sheet))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(TITLES[s]), style = UnspentType.intro, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(Space.block))
+                    Text(stringResource(LINES[s]), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.sheet))
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(Space.screen), horizontalArrangement = Arrangement.spacedBy(Space.inline)) {

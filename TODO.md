@@ -55,6 +55,8 @@ UI built without a PNG, or changed from its PNG. Each needs a new or updated scr
 - [ ] Goal reached (292): not drawn: a goal finished late ("Late by"), one with no date (three facts, no Ahead by), one with
       money from two accounts. Delete goal stays at the bottom, as on a goal in progress
 - [ ] Phone high contrast (314): built with the outline on Today's widgets too (the PNG outlines only the hero, notes and rows)
+- [ ] Welcome and Auto-capture intro on a short phone (under ~780 dp): not drawn. Built: tighter gaps, no fact pills, then a
+      smaller picture
 - [ ] About and Welcome in dark: the logo tile is the pale dark-mode tone with one-colour notes; only light is drawn
 
 ## Notes

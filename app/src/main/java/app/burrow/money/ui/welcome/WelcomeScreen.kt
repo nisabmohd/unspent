@@ -59,6 +59,7 @@ import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Chip
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.IntroCard
+import app.burrow.money.ui.components.IntroPage
 import app.burrow.money.ui.components.IntroPanel
 import app.burrow.money.ui.components.IntroTile
 import app.burrow.money.ui.components.ListGroup
@@ -176,8 +177,11 @@ fun WelcomeScreen(app: AppContainer, vm: WelcomeViewModel, onAddAccount: (String
 internal fun Pitch(onRestore: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val money = LocalMoney.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.padding(vertical = Space.sheet), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.block)) {
+    IntroPage(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen),
+        gaps = listOf(Space.sheet, Space.sheet, Space.introGap, Space.sheet, Space.sheet), panel = 1, optionalLast = true,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.block)) {
             UnspentLogo(Size.iconCircle)
             Text(stringResource(R.string.app_name), style = UnspentType.title, color = c.onSurface)
         }
@@ -203,13 +207,13 @@ internal fun Pitch(onRestore: () -> Unit) {
                 }
             }
         }
-        Spacer(Modifier.height(Space.introGap))
-        Text(stringResource(R.string.welcome_headline), style = UnspentType.intro, color = c.onSurface, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Space.block))
-        Text(stringResource(R.string.welcome_line), style = UnspentType.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.small))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.welcome_headline), style = UnspentType.intro, color = c.onSurface, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(Space.block))
+            Text(stringResource(R.string.welcome_line), style = UnspentType.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.small))
+        }
         app.burrow.money.ui.components.IntroFacts(
             listOf(R.drawable.ic_sms_regular to R.string.bank_sms, R.drawable.ic_receipt_long_regular to R.string.bills, R.drawable.ic_pie_chart_regular to R.string.budgets),
-            Modifier.padding(vertical = Space.sheet),
         )
     }
 }

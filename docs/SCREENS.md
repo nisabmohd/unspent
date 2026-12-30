@@ -6,7 +6,7 @@ width, light (dark mode is checked in the app). "→" means what a tap opens.
 ## First open
 | PNG | Screen | Layout |
 |---|---|---|
-| 01-welcome | Welcome | logo + "Unspent" · rose preview panel (saved-payment card, budget ring widget, due-bill widget, slightly tilted) · "Money that tracks itself" · one line · **Get started** · "Free and open source · Restore a backup" |
+| 01-welcome | Welcome | logo + "Unspent" · rose preview panel (saved-payment card, budget ring widget, due-bill widget, slightly tilted) · "Money that tracks itself" · one line · **Get started** · "Free and open source · Restore a backup". Shorter screens: the gaps close up, then the fact pills are left out, then the picture shrinks; never cut by the button (Auto-capture intro 45–47 too) |
 | 02-welcome-currency | Step 1 of 2 | main currency rows (region first, ✓ on selected) · Continue |
 | 03-welcome-accounts | Step 2 of 2 | "Where is your money?" · account rows with remove · chips Bank / Card / Wallet / Loan · Skip / Done |
 | 45–47 capture-intro | Turn on auto-capture (3 steps) | dots · rose panel illustrating the step · headline · one line · Not now / Next (Allow) → system permission dialogs |
