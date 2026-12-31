@@ -193,4 +193,4 @@ Kit: Rose 345 seed · Lexend 400/500 · six text styles · 4 dp grid · 16 dp sc
 | `screens/314, 315, 318` | high contrast, rail (the other colours are only in the design artifact) | built |
 | `screens/330–339` | More's tiles and lines | built |
 | `screens/350–373` | new accounts, bank emails, optional extras: edge cases | built |
-| 01, 66, 71, 72, 72b, 89, 90, 100, 105, 115, 124–127 | still drawn with the two notes; the app has Level (2026-12-30) | logo replaced |
+| 01, 66, 72, 72b, 89 (light and dark), 90, 100, 105, 115, 124–127 | the logo is Level, drawn into the PNGs (2026-12-31) | built |

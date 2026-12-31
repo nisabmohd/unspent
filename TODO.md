@@ -17,7 +17,7 @@ Drive backup is on in play and github, and the app is now Unspent. The package i
       `UNSPENT_*`; the keystore file and its alias stay as they are. (Until then the release build takes the `BURROW_*` ones.)
 - [ ] Google Cloud: Android OAuth clients for `app.burrow.money` with the SHA-1 of the Play app-signing key, the
       release key and the debug key; turn on the Google Drive API; OAuth consent screen named Unspent with the
-      two-notes logo (people see it when connecting Drive)
+      new logo, `design/logo/unspent-icon-512.png` (people see it when connecting Drive)
 - [ ] On your phone, Drive with a Google account: connect, back up, clear data, restore, compare counts; 11 backups
       keep 10; switch account; disconnect; delete backups;
       `adb shell cmd jobscheduler run -f app.burrow.money 3101` while charging
@@ -58,7 +58,6 @@ UI built without a PNG, or changed from its PNG. Each needs a new or updated scr
 - [ ] Welcome and Auto-capture intro on a short phone (under ~780 dp): not drawn. Built: tighter gaps, no fact pills, then a
       smaller picture
 - [ ] About and Welcome in dark: the logo tile is the pale dark-mode tone with a dark mark; only light is drawn
-- [ ] Logo is now Level (30 Dec): the screen PNGs with a logo (design/INDEX.md) still show the two notes
 
 ## Notes
 - Smoke takes ~1.5 h on the API 35 emulator with animations off; run a part with `python3 tools/smoke.py <names>`.
