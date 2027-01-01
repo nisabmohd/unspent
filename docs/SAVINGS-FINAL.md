@@ -1,7 +1,7 @@
 # Savings: final design items 1–8 (8 Nov 2026)
 
-PNGs: `screens/` (light) and `screens/dark/`. `burrow-prototype.html` is clickable; the panel's Savings group has every state.
-These build on SAVINGS.md (202–213). Same components only: BurrowSheet, ValueSheet, Calendar, connected group, round check, list rows.
+PNGs: `screens/` (light) and `screens/dark/`. `unspent-prototype.html` is clickable; the panel's Savings group has every state.
+These build on SAVINGS.md (202–213). Same components only: UnspentSheet, ValueSheet, Calendar, connected group, round check, list rows.
 
 ## 1. New deposit sheet (214, 215)
 - Add money on a **Once** account › row "Starts a new deposit · At 7.1% · matures 19 Oct 2028 · tap to change" opens **New deposit**.

@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
-import app.burrow.money.ui.theme.BurrowTheme
+import app.burrow.money.ui.theme.UnspentTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
 /*
- * Shared helpers for component tests: render in Burrow's theme at a phone width and font size, and
+ * Shared helpers for component tests: render in Unspent's theme at a phone width and font size, and
  * the checks the bugs of 2026-10-24 needed: text not clipped, not truncated, two parts not on top of
  * each other.
  */
@@ -35,7 +35,7 @@ val SIZES: List<Pair<Dp, Float>> = listOf(360.dp to 1f, 320.dp to 1.3f, 320.dp t
 fun ComposeContentTestRule.show(width: Dp = 360.dp, fontScale: Float = 1f, content: @Composable () -> Unit) = setContent {
     val d = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
-        BurrowTheme { Box(Modifier.requiredWidth(width)) { content() } }
+        UnspentTheme { Box(Modifier.requiredWidth(width)) { content() } }
     }
 }
 

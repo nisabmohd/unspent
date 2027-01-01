@@ -14,7 +14,7 @@
     <string name="dates">Fechas</string>
     <string name="clear_all">Quitar todo</string>
     <string name="welcome_headline">Dinero que se registra solo</string>
-    <string name="welcome_line">Paga como siempre. Burrow lo registra, te recuerda las facturas y te muestra lo que queda.</string>
+    <string name="welcome_line">Paga como siempre. Unspent lo registra, te recuerda las facturas y te muestra lo que queda.</string>
     <string name="get_started">Empezar</string>
     <string name="welcome_footer">Gratis y de código abierto</string>
     <string name="restore_backup">Restaurar una copia</string>
@@ -109,13 +109,10 @@
     <string name="hero_label_no_budget">Gastado en %1$s</string>
     <string name="hero_over">por encima de tu presupuesto de %1$s</string>
     <string name="hero_no_budget">Aún no hay presupuesto</string>
-    <string name="sample_title">Estos son movimientos de ejemplo</string>
-    <string name="sample_line">Desaparecen cuando añades los tuyos</string>
     <string name="remove">Quitar</string>
-    <string name="samples_removed">Datos de ejemplo quitados</string>
     <string name="recent">Recientes</string>
     <string name="see_all">Ver todo</string>
-    <string name="empty_today_line">Añade tu primer gasto o deja que la app registre los pagos desde los SMS de tu banco.</string>
+    <string name="empty_today_line">Añade tu primer gasto o activa los SMS del banco y los pagos se registran solos.</string>
 
     <string name="channel_capture">Pagos encontrados</string>
     <string name="channel_capture_line">Pregunta la categoría de un pago de tu banco o app de pagos</string>
@@ -135,7 +132,7 @@
     <string name="intro1_title">Los pagos se registran solos</string>
     <string name="intro1_line">Paga como siempre. Cuando tu banco envía el SMS, un toque lo guarda.</string>
     <string name="intro2_title">Todo queda en este teléfono</string>
-    <string name="intro2_line">Burrow nunca envía tus datos a ningún sitio. Solo guarda el importe y a quién pagaste.</string>
+    <string name="intro2_line">Unspent nunca envía tus datos a ningún sitio. Solo guarda el importe y a quién pagaste.</string>
     <string name="intro3_title">Permite dos cosas</string>
     <string name="intro3_line">Android te lo preguntará. Puedes desactivarlas cuando quieras.</string>
     <string name="intro_sms_from">HDFC Bank · ahora</string>
@@ -181,7 +178,7 @@
     </plurals>
     <string name="recorded_line">este mes, desde tus mensajes</string>
     <string name="bank_sms">SMS del banco</string>
-    <string name="bank_sms_line">Lee mensajes de bancos</string>
+    <string name="bank_sms_line">Lee los SMS de pago de tu banco</string>
     <string name="payment_apps">Apps de pago</string>
     <string name="off">Desactivado</string>
     <string name="on">Activado</string>
@@ -193,7 +190,7 @@
         <item quantity="other">%d tuyas</item>
     </plurals>
     <string name="try_it">Pruébalo</string>
-    <string name="try_it_line">Envía un pago de ejemplo</string>
+    <string name="try_it_line">Muestra una notificación de pago de ejemplo</string>
     <string name="how_it_works">Cómo funciona</string>
     <string name="sample_sent">Pago de ejemplo enviado. Mira tus notificaciones.</string>
 
@@ -226,7 +223,7 @@
     <string name="import_rules">Importar un archivo de reglas</string>
     <string name="import_rules_line">Para tu banco, país o idioma</string>
     <string name="share_rules">Compartir tus reglas</string>
-    <string name="share_rules_line">Sin el texto de ningún mensaje</string>
+    <string name="share_rules_line">Como archivo, sin el texto de ningún mensaje</string>
     <plurals name="rules_imported">
         <item quantity="one">%d regla importada</item>
         <item quantity="many">%d reglas importadas</item>
@@ -357,7 +354,7 @@
     <string name="on_due_remind">Solo recordármelo</string>
     <string name="on_due_ask_line">Una notificación para marcarlo como pagado</string>
     <string name="on_due_record_line">Añade el gasto ese día</string>
-    <string name="on_due_remind_line">No se añade ningún gasto</string>
+    <string name="on_due_remind_line">Solo un recordatorio; no se añade ningún gasto</string>
     <plurals name="reminder_at">
         <item quantity="one">Aviso a las %1$s, %2$d día antes</item>
         <item quantity="many">Aviso a las %1$s, %2$d días antes</item>
@@ -584,11 +581,11 @@
     <string name="less_than_before">%1$s menos que antes</string>
     <string name="more_than_before">%1$s más que antes</string>
 
-    <string name="spent_in_7_days">gastado en los últimos 7 días</string>
+    <string name="spent_in_7_days">gastado en 7 días</string>
     <string name="next_bill">Próxima factura</string>
     <string name="this_month_change">%1$s este mes</string>
     <string name="top_category">Categoría principal</string>
-    <string name="of_spending">%1$d %% del gasto de este mes</string>
+    <string name="of_spending">%1$d %% del gasto</string>
     <string name="goal">Meta</string>
     <string name="goal_widget_line">de %1$s · %2$s</string>
     <string name="a_month_to_finish">%1$s al mes para acabar a tiempo</string>
@@ -650,7 +647,7 @@
     <string name="hide_amounts">Ocultar importes</string>
     <string name="hide_amounts_line">Muestra %1$s hasta que toques</string>
     <string name="show_amounts">Mostrar importes</string>
-    <string name="about_burrow">Acerca de Burrow</string>
+    <string name="about_unspent">Acerca de Unspent</string>
     <string name="about_line">Versión %1$s · gratis y de código abierto · privado</string>
     <string name="delete_all">Borrar todos los datos</string>
     <string name="back_up_first">Haz una copia antes</string>
@@ -695,12 +692,12 @@
     <string name="n_payment_found">Pago encontrado</string>
     <string name="n_payment_found_line">Pregunta la categoría cuando un SMS o una app muestran un pago</string>
     <string name="n_bill_reminders">Avisos de facturas</string>
-    <string name="n_bill_reminders_line">9:00, un día antes</string>
+    <string name="n_bill_reminders_line">Un día antes de cada factura, a las 9:00</string>
     <string name="n_budget_alerts">Avisos de presupuesto</string>
-    <string name="n_budget_alerts_line">Al 80 % y al 100 %</string>
+    <string name="n_budget_alerts_line">Cuando usas el 80 % de un presupuesto y cuando se acaba</string>
     <string name="n_monthly_summary">Resumen mensual</string>
-    <string name="n_monthly_summary_line">El día 1 de cada mes</string>
-    <string name="burrow_now">Burrow · ahora</string>
+    <string name="n_monthly_summary_line">Lo que gastaste el mes pasado, el día 1</string>
+    <string name="unspent_now">Unspent · ahora</string>
     <string name="preview_notification_title">%1$s a Third Wave Coffee</string>
     <string name="preview_notification_line">HDFC ••1234 · elige una categoría</string>
     <string name="summary_title">Tu %1$s</string>
@@ -724,7 +721,7 @@
     <string name="pins_differ">Los PIN no coinciden. Inténtalo de nuevo.</string>
     <string name="wrong_pin">PIN incorrecto</string>
     <string name="wait_seconds">Demasiados intentos. Espera %1$d s.</string>
-    <string name="unlock_burrow">Desbloquear Burrow</string>
+    <string name="unlock_unspent">Desbloquear Unspent</string>
     <string name="use_pin">Usar PIN</string>
     <string name="use_fingerprint">Usar huella</string>
     <string name="pin_saved">PIN creado. El bloqueo está activado.</string>
@@ -747,8 +744,8 @@
     <string name="keep_last_7_line">Las copias más antiguas se eliminan</string>
     <string name="restore">Restaurar</string>
     <plurals name="removes_n_backups">
-        <item quantity="one">Borra la %1$d copia de Burrow</item>
-        <item quantity="other">Borra las %1$d copias de Burrow</item>
+        <item quantity="one">Borra la %1$d copia de Unspent</item>
+        <item quantity="other">Borra las %1$d copias de Unspent</item>
     </plurals>
     <plurals name="n_backups">
         <item quantity="one">%1$d copia</item>
@@ -760,7 +757,7 @@
         <item quantity="other">%1$,d movimientos</item>
     </plurals>
     <string name="restore_from_file">Restaurar desde otro archivo</string>
-    <string name="backup_explain">Las copias se cifran con tu contraseña y se guardan en la carpeta que elijas, por ejemplo una que sincronice tu app de nube. Burrow nunca sube nada.</string>
+    <string name="backup_explain">Las copias se cifran con tu contraseña y se guardan en la carpeta que elijas, por ejemplo una que sincronice tu app de nube. Unspent nunca sube nada.</string>
     <string name="backup_password">Contraseña de la copia</string>
     <string name="backup_password_line">La necesitas para restaurar. No se puede recuperar.</string>
     <string name="password">Contraseña</string>
@@ -770,7 +767,7 @@
     <string name="password_saved">Contraseña guardada</string>
     <string name="enter_backup_password">La contraseña que pusiste para las copias</string>
     <string name="try_again">Reintentar</string>
-    <string name="not_a_backup">Ese archivo no es una copia de Burrow</string>
+    <string name="not_a_backup">Ese archivo no es una copia de Unspent</string>
     <string name="replace_title">¿Reemplazarlo todo?</string>
     <plurals name="replace_text">
         <item quantity="one">Los datos de este teléfono se reemplazan por la copia (%1$,d movimiento).</item>
@@ -794,8 +791,8 @@
     <string name="source_code">Código fuente</string>
     <string name="source_code_line">Gratis y de código abierto · GPL v3</string>
     <string name="data_stays">Tus datos son tuyos</string>
-    <string name="data_stays_line">Burrow nunca los envía a ningún sitio</string>
-    <string name="rate">Valorar en Play Store</string>
+    <string name="data_stays_line">Unspent nunca los envía a ningún sitio</string>
+    <string name="rate">Valorar Unspent</string>
     <string name="report_problem">Informar de un problema</string>
     <string name="licences">Licencias</string>
 
@@ -804,7 +801,7 @@
     <string name="welcome_currency_title">Tu moneda principal</string>
     <string name="welcome_currency_line">Los totales y presupuestos la usan. Las cuentas pueden estar en otras monedas.</string>
     <string name="welcome_accounts_title">¿Dónde está tu dinero?</string>
-    <string name="welcome_accounts_line">Añade las cuentas con las que pagas. Basta con saldos aproximados; puedes corregirlos cuando quieras.</string>
+    <string name="welcome_accounts_line">Añade las cuentas con las que pagas. Si lo omites, empiezas con Efectivo. Puedes añadir el resto cuando quieras.</string>
     <string name="card">Tarjeta</string>
     <string name="remove_account">Quitar %1$s</string>
     <string name="customise">Personalizar</string>
@@ -812,10 +809,10 @@
     <string name="region">Región</string>
     <string name="currency">Moneda</string>
     <string name="today_screen">Pantalla Hoy</string>
-    <string name="today_screen_line">Tarjetas, cifra principal y pagos recientes</string>
+    <string name="today_screen_line">El número grande y qué tarjetas se muestran</string>
     <string name="new_expense_form">Formulario de nuevo gasto</string>
     <string name="new_expense_form_line">Qué aparece al añadir un pago</string>
-    <string name="transactions_line">Pagos encontrados, deslizar y borrar</string>
+    <string name="transactions_line">Cómo se guardan los pagos encontrados y qué hacen los deslizamientos</string>
     <string name="language_and_region">Idioma y región</string>
     <string name="primary_short">%1$s moneda principal</string>
     <plurals name="n_others">
@@ -887,7 +884,7 @@
     <string name="set_on">fijado %1$s</string>
     <string name="add_currency">Añadir una moneda</string>
     <string name="rate_title">1 %1$s en %2$s</string>
-    <string name="rate_sheet_line">Tú escribes el tipo; Burrow nunca lo busca</string>
+    <string name="rate_sheet_line">Tú escribes el tipo; Unspent nunca lo busca</string>
     <string name="rate_note">Fijado por última vez %1$s. Cada movimiento conserva el tipo que usó, así que el historial nunca cambia.</string>
     <string name="rate_note_new">Cada movimiento conserva el tipo que usó, así que el historial nunca cambia.</string>
     <string name="upcoming">Próximos</string>
@@ -907,7 +904,7 @@
     <string name="choose_photo">Elegir una foto</string>
     <string name="choose_file">Elegir un archivo</string>
     <string name="pdf_or_image">PDF o imagen</string>
-    <string name="saved_in_burrow">%1$s · guardado en Burrow</string>
+    <string name="saved_in_unspent">%1$s · guardado en Unspent</string>
     <string name="remove_named">Quitar %1$s</string>
     <plurals name="n_files">
         <item quantity="one">%1$d archivo</item>
@@ -955,7 +952,7 @@
     <string name="safe_to_spend_today">Seguro para gastar hoy</string>
     <string name="safe_today_line">%1$s seguros para gastar hoy</string>
     <string name="widget_dash">–</string>
-    <string name="widget_open_once">Abre Burrow una vez para rellenar esto</string>
+    <string name="widget_open_once">Abre Unspent una vez para rellenar esto</string>
     <string name="widget_left_line">Quedan %1$s en %2$s · %3$s</string>
     <string name="widget_over_line">%1$s por encima en %2$s</string>
     <string name="widget_no_budget">Fija un presupuesto mensual para ver una cifra diaria</string>
@@ -994,7 +991,7 @@
     <string name="favourites_how">Para añadir uno, mantén pulsado cualquier movimiento y elige Guardar como favorito.</string>
     <string name="no_favourites">Aún no hay favoritos</string>
     <string name="save_as_favourite">Guardar como favorito</string>
-    <string name="save_as_favourite_line">Un toque en Nuevo gasto</string>
+    <string name="save_as_favourite_line">Añádelo de nuevo con un toque en Nuevo gasto</string>
     <string name="hold_and_drag">Mantén ⠿ y arrastra para ordenar</string>
     <plurals name="n_favourites">
         <item quantity="one">%d favorito · un toque lo guarda</item>
@@ -1003,7 +1000,7 @@
     </plurals>
     <string name="change_category">Cambiar categoría</string>
     <string name="duplicate_today">Duplicar a hoy</string>
-    <string name="duplicate_today_line">Mismo destinatario, importe y categoría</string>
+    <string name="duplicate_today_line">Una copia con fecha de hoy: mismo beneficiario, importe y categoría</string>
     <string name="duplicated_today">Duplicado a hoy</string>
     <string name="split_across">Repartir entre categorías</string>
     <string name="split_line">Un pago, varias categorías</string>
@@ -1050,7 +1047,7 @@
     <string name="bring_history">Trae tu historial</string>
     <string name="bring_history_line">Elige el archivo que exportó tu app anterior. Se lee en este teléfono.</string>
     <string name="from_another_app">Desde otra app</string>
-    <string name="from_burrow">Desde Burrow</string>
+    <string name="from_unspent">Desde Unspent</string>
     <string name="app_cashew">Cashew</string>
     <string name="app_walnut">Walnut</string>
     <string name="app_money_manager">Money Manager</string>
@@ -1075,7 +1072,7 @@
     <string name="others_go_here">El resto va aquí</string>
     <string name="skip_already_here">Omitir los que ya están</string>
     <string name="nothing_to_import">Nada que importar</string>
-    <string name="nothing_to_import_line">Este archivo no tiene pagos que Burrow pueda leer. Comprueba que sea la exportación CSV de %1$s.</string>
+    <string name="nothing_to_import_line">Este archivo no tiene pagos que Unspent pueda leer. Comprueba que sea la exportación CSV de %1$s.</string>
     <string name="pick_another_file">Elegir otro archivo</string>
     <plurals name="import_n">
         <item quantity="one">Importar %,d movimiento</item>
@@ -1174,8 +1171,6 @@
     </plurals>
     <string name="replace_text">Se reemplazan por los de %1$s. No se puede deshacer; conviene hacer antes una copia.</string>
     <string name="not_included">No incluido</string>
-    <string name="opening_balance">Saldo inicial</string>
-    <string name="opening_balance_line">%1$s · corrígelo desde Corregir saldo</string>
     <string name="archive_account">Archivar cuenta</string>
     <string name="account_archived">Cuenta archivada</string>
     <string name="once">Una vez</string>
@@ -1206,7 +1201,7 @@
     <string name="add_now">Añadir ahora</string>
     <string name="added_now">Añadido</string>
     <string name="upcoming_added_title">%1$s %2$s añadido hoy</string>
-    <string name="upcoming_added_line">Vencía hoy · abre Burrow para deshacer</string>
+    <string name="upcoming_added_line">Vencía hoy · abre Unspent para deshacer</string>
     <string name="upcoming_lowers_safe">Lo próximo reduce lo seguro para gastar</string>
     <string name="coming_up_this_week">%1$s próximos esta semana</string>
     <string name="amount_this_week">%1$s esta semana</string>
@@ -1235,13 +1230,13 @@
     <string name="not_understood_title">No entendidos</string>
     <string name="not_understood_line">Parecían pagos, pero ninguna regla pudo leerlos. Enseña una vez y los mensajes parecidos se leerán desde entonces.</string>
     <string name="nothing_to_check">Nada que revisar</string>
-    <string name="nothing_to_check_line">Aquí aparecen los mensajes que Burrow aún no puede leer.</string>
+    <string name="nothing_to_check_line">Aquí aparecen los mensajes que Unspent aún no puede leer.</string>
     <string name="teach">Enseñar</string>
     <string name="capture_off_title">La captura automática está desactivada</string>
     <string name="capture_off_line">Activa SMS del banco o Apps de pago para que los pagos se registren solos</string>
     <string name="capture_off_line_apps">Activa Apps de pago para que los pagos se registren solos</string>
     <string name="restricted_title">Android está bloqueando el acceso</string>
-    <string name="restricted_line">Burrow se instaló desde un archivo. Prueba una vez el interruptor en los ajustes de Android; luego, en Información de la app, toca ⋮ › Permitir ajustes restringidos y vuelve a activarlo aquí</string>
+    <string name="restricted_line">Unspent se instaló desde un archivo. Prueba una vez el interruptor en los ajustes de Android; luego, en Información de la app, toca ⋮ › Permitir ajustes restringidos y vuelve a activarlo aquí</string>
     <string name="app_info">Información de la app</string>
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="checking_updates">Comprobando…</string>
@@ -1256,7 +1251,7 @@
     <string name="install">Instalar</string>
     <string name="downloading">Descargando…</string>
     <string name="downloading_percent">Descargando… %1$d %%</string>
-    <string name="allow_installs_hint">Permite que Burrow instale apps y luego toca Instalar.</string>
+    <string name="allow_installs_hint">Permite que Unspent instale apps y luego toca Instalar.</string>
     <string name="update_failed">La descarga no terminó.</string>
     <string name="open_release_page">Abrir la página de la versión</string>
     <string name="paused">En pausa</string>
@@ -1291,18 +1286,18 @@
     <string name="teach_fix">Vuelve a tocar el importe.</string>
     <string name="use_for_messages_like_this">Usar en mensajes como este</string>
     <string name="test_help">Pega un mensaje de %1$s; se resaltan las partes que lee.</string>
-    <string name="licences_line">Burrow y lo que usa</string>
+    <string name="licences_line">Unspent y lo que usa</string>
     <string name="licences_app">App</string>
     <string name="licences_libraries">Bibliotecas</string>
     <string name="licences_icons_fonts">Iconos y fuentes</string>
     <string name="enter_backup_password_title">Escribe la contraseña de la copia</string>
     <string name="wrong_password_again">Contraseña incorrecta. Inténtalo de nuevo.</string>
-    <string name="add_currency_line">Tú escribes el tipo; Burrow nunca lo busca</string>
+    <string name="add_currency_line">Tú escribes el tipo; Unspent nunca lo busca</string>
     <string name="hour">Hora</string>
     <string name="minute">Minuto</string>
     <string name="am_pm">a. m. o p. m.</string>
-    <string name="bill_reminder_row">%1$s, un día antes</string>
-    <string name="sunday_review_row">Los domingos a las %1$s</string>
+    <string name="bill_reminder_row">Un día antes de cada factura, a las %1$s</string>
+    <string name="sunday_review_row">Tu semana en 30 segundos · domingos, %1$s</string>
     <string name="bill_reminder_time">Hora del recordatorio</string>
     <string name="bill_reminder_time_line">Un día antes del vencimiento</string>
     <string name="sunday_review_time">Hora del resumen del domingo</string>
@@ -1323,7 +1318,7 @@
     <string name="next_on">Próximo: %1$s</string>
     <string name="since_statement_chip">Desde el extracto %1$s</string>
     <string name="own_limit_line">Escribe su límite abajo</string>
-    <string name="shares_limit_line">Disponible cuenta ambas tarjetas</string>
+    <string name="shares_limit_line">El gasto de ambas tarjetas usa un solo límite</string>
     <string name="new_category_line">Nombre, color e icono</string>
     <string name="back_to_today">Volver a Hoy</string>
     <string name="teach_once_short">Enseña una vez, se lee desde entonces</string>
@@ -1354,15 +1349,15 @@
     <string name="disconnect_line">Las copias se quedan en Drive</string>
     <string name="delete_drive_backups">Borrar copias de Drive</string>
     <string name="delete_drive_backups_title">¿Borrar copias de Drive?</string>
-    <string name="delete_drive_backups_text">Se borran todas las copias de Burrow de esta cuenta de Google. No se puede deshacer.</string>
+    <string name="delete_drive_backups_text">Se borran todas las copias de Unspent de esta cuenta de Google. No se puede deshacer.</string>
     <string name="loading">Cargando…</string>
-    <string name="no_drive_backups">Aún no hay copias de Burrow en este Drive</string>
+    <string name="no_drive_backups">Aún no hay copias de Unspent en este Drive</string>
     <string name="drive_offline">Sin conexión a internet. Inténtalo cuando estés en línea</string>
     <string name="drive_wifi_needed">Solo Wi-Fi está activado. Conéctate a una Wi-Fi o desactívalo</string>
     <string name="drive_full">Tu Google Drive está lleno. Libera espacio e inténtalo de nuevo</string>
-    <string name="drive_allow_again">Google necesita que vuelvas a permitir Burrow</string>
+    <string name="drive_allow_again">Google necesita que vuelvas a permitir Unspent</string>
     <string name="drive_failed">No se pudo conectar con Google Drive. Inténtalo de nuevo</string>
-    <string name="drive_refused">Burrow necesita Google Drive para guardar tus copias. Vuelve a conectar y marca Google Drive</string>
+    <string name="drive_refused">Unspent necesita Google Drive para guardar tus copias. Vuelve a conectar y marca Google Drive</string>
     <string name="drive_backed_up">Copia guardada en Google Drive</string>
     <string name="drive_deleted">Copias borradas de Drive</string>
     <string name="drive_disconnected">Desconectado. Tus copias se quedan en Drive</string>
@@ -1528,7 +1523,7 @@
     <string name="no_subscriptions">Aún no hay suscripciones</string>
     <string name="no_subscriptions_line">Netflix, Spotify y todo lo que pagas de forma periódica aparece aquí, con lo que te cuesta al año.</string>
     <string name="add_subscription">Añadir suscripción</string>
-    <string name="account_empty_line">Los pagos desde %1$s aparecen aquí, tanto si los añades tú como si Burrow los registra desde los SMS de tu banco.</string>
+    <string name="account_empty_line">Los pagos desde %1$s aparecen aquí, tanto si los añades tú como si Unspent los registra desde los SMS de tu banco.</string>
     <string name="no_payments_yet">Aún no hay pagos</string>
     <string name="nothing_spent_yet">Aún no has gastado nada</string>
     <string name="budget_empty_line">Los pagos en %1$s aparecen aquí. Tienes %2$s para ello este mes.</string>
@@ -1575,8 +1570,8 @@
     <string name="ready_to_save">Listos para guardar</string>
     <string name="review_seen_before">Ya conocidos</string>
     <string name="pick_a_category_header">Elige una categoría</string>
-    <string name="review_new">Nuevos para Burrow</string>
-    <string name="review_not_sure">Burrow no está seguro · ¿para qué fue?</string>
+    <string name="review_new">Nuevos para Unspent</string>
+    <string name="review_not_sure">Unspent no está seguro · ¿para qué fue?</string>
     <string name="pick_categories_first">Primero elige las categorías</string>
     <plurals name="save_n_ready">
         <item quantity="one">Guardar %d listo</item>
@@ -1588,8 +1583,9 @@
     </plurals>
     <string name="check_a_message">Revisar un mensaje</string>
     <string name="n_of_m">%1$d de %2$d</string>
-    <string name="burrow_read_it_as">Burrow lo leyó así</string>
+    <string name="unspent_read_it_as">Unspent lo leyó así</string>
     <string name="from_your_sms">De tu SMS</string>
+    <string name="from_your_email">De tu correo</string>
     <string name="is_this_right">¿Es correcto?</string>
     <string name="no_fix_it">No, corregir</string>
     <string name="yes_save">Sí, guardar</string>
@@ -1610,6 +1606,157 @@
     <string name="back_to_review">Volver a Revisar</string>
     <string name="not_set">Sin definir</string>
     <string name="pick_type_first">Primero elige Gasto, Ingreso, Reembolso o Transferencia</string>
-    <string name="missed_hint">Burrow no conoce estos tipos de mensaje. Revisa uno una vez y los demás parecidos se leerán solos.</string>
-    <string name="read_marked_right">Burrow leyó las partes marcadas. ¿Correcto?</string>
+    <string name="missed_hint">Unspent no conoce estos tipos de mensaje. Revisa uno una vez y los demás parecidos se leerán solos.</string>
+    <string name="read_marked_right">Unspent leyó las partes marcadas. ¿Correcto?</string>
+    <string name="password_hint_row">%1$s · toca para cambiarla</string>
+    <string name="password_change_line">Ahora %1$s. Las copias nuevas usan la nueva contraseña; las anteriores se abren con la antigua.</string>
+    <string name="rate_line">En Play Store</string>
+    <string name="change_password">Cambiar contraseña</string>
+    <string name="backup_explain_drive">Las copias se cifran con tu contraseña y se guardan en una carpeta que elijas o, si lo conectas, en tu propio Google Drive. Nada más sale del teléfono.</string>
+    <plurals name="payments_moved">
+        <item quantity="one">%d pago movido</item>
+        <item quantity="many">%d pagos movidos</item>
+        <item quantity="other">%d pagos movidos</item>
+    </plurals>
+    <plurals name="move_n_here">
+        <item quantity="one">Mover %d pago aquí</item>
+        <item quantity="many">Mover %d pagos aquí</item>
+        <item quantity="other">Mover %d pagos aquí</item>
+    </plurals>
+    <plurals name="n_new_accounts">
+        <item quantity="one">%d cuenta nueva</item>
+        <item quantity="many">%d cuentas nuevas</item>
+        <item quantity="other">%d cuentas nuevas</item>
+    </plurals>
+    <string name="new_account_digits">Cuenta nueva ••%1$s</string>
+    <string name="new_card_digits">Tarjeta nueva ••%1$s</string>
+    <string name="found_from_bank">Encontrada en un mensaje de %1$s</string>
+    <string name="found_from_bank_card">Encontrada en un mensaje de %1$s · tarjeta ••%2$s</string>
+    <string name="found_several_line">%1$s · en tus mensajes</string>
+    <string name="and_n_more">%1$s y %2$d más</string>
+    <string name="see">Ver</string>
+    <string name="found_sheet_line">Añádelas para que sus pagos queden en su sitio.</string>
+    <string name="wont_ask_about">No se volverá a preguntar por %1$s</string>
+    <string name="account_name_hint_found">Nómina, Conjunta, Ahorro…</string>
+    <string name="balance_today_optional">Saldo de hoy · opcional</string>
+    <string name="balance_today_line">Si lo dejas vacío, lo rellena el próximo mensaje que muestre el saldo</string>
+    <string name="move_here_line">De ••%1$s, guardados en %2$s desde el %3$s</string>
+    <string name="account_added">%1$s añadida</string>
+    <string name="account_kind">Cuenta</string>
+    <string name="setup_line">Todo es opcional. Activa lo que te ayude, cuando quieras.</string>
+    <string name="set_up">Configurar</string>
+    <string name="setup_later">Los encuentras en Más › Captura automática y Copia de seguridad</string>
+    <string name="setup_sheet_line">Activa lo que te ayude. Nada de esto es necesario.</string>
+    <string name="setup_sheet_end">Los encontrarás luego en Más.</string>
+    <string name="setup_refused">Aún sin permiso. Permítelo en Ajustes</string>
+    <string name="setup_sms_line">Registra los pagos de los SMS del banco</string>
+    <string name="setup_apps_line">También GPay, PhonePe y Paytm</string>
+    <string name="setup_backup_line">Cifrada, en una carpeta o en Drive</string>
+    <string name="setup_backup_line_folder">Cifrada, en la carpeta que elijas</string>
+    <string name="setup_name_sms">SMS del banco</string>
+    <string name="setup_name_apps">apps de pago</string>
+    <string name="setup_name_emails">correos del banco</string>
+    <string name="setup_name_backup">copia de seguridad</string>
+    <string name="empty_today_line_on">Tus pagos aparecen aquí a medida que ocurren.</string>
+    <string name="bank_emails">Correos del banco</string>
+    <string name="bank_emails_off">Para los pagos que tu banco solo avisa por correo</string>
+    <string name="bank_emails_on">Desde las notificaciones de tu app de correo</string>
+    <string name="bank_emails_no_access">Necesita acceso a las notificaciones</string>
+    <string name="mail_sheet_title">Leer correos del banco</string>
+    <string name="mail_sheet_line">Solo desde las notificaciones: Unspent nunca abre tu bandeja.</string>
+    <string name="mail_need_email">Tu banco tiene tu correo</string>
+    <string name="mail_need_email_line">Te escribe por cada pago</string>
+    <string name="mail_need_notify">Tu app de correo avisa de cada mensaje</string>
+    <string name="mail_need_notify_line">Gmail: Notificaciones en Todas, no Prioridad alta</string>
+    <string name="mail_need_access">Acceso a notificaciones</string>
+    <string name="mail_access_on">Ya activado</string>
+    <string name="mail_access_on_apps">Ya activado, para Apps de pago</string>
+    <string name="mail_access_next">Android lo pide a continuación</string>
+    <string name="turn_on">Activar</string>
+    <string name="mail_on_snack">Correos del banco activados · se leen los nuevos</string>
+    <string name="mail_off_snack">Correos del banco desactivados</string>
+    <string name="mail_how">Cómo se leen los correos</string>
+    <string name="mail_how_title">Solo desde las notificaciones</string>
+    <string name="mail_how_line">Unspent lee la notificación que muestra tu app de correo cuando escribe el banco. Nunca abre tu bandeja ni pide tu contraseña de correo o tu cuenta de Google.</string>
+    <string name="mail_how_none">Sin notificación, no se registra</string>
+    <string name="mail_how_none_line">Notificaciones desactivadas, un banco silenciado o correos anteriores a activarlo</string>
+    <string name="mail_how_other">Otros correos</string>
+    <string name="mail_how_other_line">Solo se mira quién lo envía y no se guarda nada</string>
+    <string name="mail_how_from">Gmail · HDFC Bank InstaAlerts · ahora</string>
+    <string name="mail_note_title">Los pagos pequeños pueden no traer SMS</string>
+    <string name="mail_note_line">Los bancos avisan por correo de ₹500 o menos</string>
+    <string name="wont_show_again">No se volverá a mostrar</string>
+    <string name="from_email">Correo · %1$s</string>
+    <string name="from_sms_and_email">SMS y correo · se guarda una vez · %1$s</string>
+    <string name="recorded_from_email">Registrado desde un correo</string>
+
+    <!-- One note, More's cases, a goal saved in full (kit 25 Dec part 2) -->
+    <string name="mail_quiet_title">Ningún correo del banco en 7 días</string>
+    <string name="mail_quiet_line">Comprueba que tu app de correo muestre notificaciones</string>
+    <string name="check">Comprobar</string>
+    <string name="needs_mail_app">Necesita una app de correo, como Gmail</string>
+    <string name="install_mail_app">Instala primero una app de correo</string>
+    <string name="found_bank_message">Encontrada en un mensaje del banco</string>
+    <string name="account_dots">Cuenta ••%1$s</string>
+    <string name="card_dots">Tarjeta ••%1$s</string>
+    <string name="found_both_added">Ambas añadidas</string>
+    <string name="amount_over_budget">%1$s por encima del presupuesto</string>
+    <string name="see_where_it_went">Ver en qué se fue</string>
+    <string name="goal_took">Tardaste</string>
+    <string name="goal_ahead_by">Antes por</string>
+    <string name="goal_late_by">Tarde por</string>
+    <string name="goal_on_time">A tiempo</string>
+    <string name="goal_was_due">era para %1$s</string>
+    <string name="goal_a_month">Al mes</string>
+    <string name="goal_average">de media</string>
+    <string name="goal_biggest">la mayor, %1$s</string>
+    <string name="from_to">del %1$s al %2$s</string>
+    <string name="what_next">Y ahora qué</string>
+    <string name="i_bought_it">Ya lo compré</string>
+    <string name="i_bought_it_line">Regístralo como gasto de esta meta</string>
+    <string name="keep_saving">Seguir ahorrando</string>
+    <string name="keep_saving_line">Sube la meta y sigue</string>
+    <string name="start_new_goal">Empezar otra meta</string>
+    <string name="start_new_goal_line">El dinero se queda donde está</string>
+    <string name="goal_bought">Guardado como gasto de %1$s</string>
+    <string name="nothing_yet_this_month">Nada este mes todavía</string>
+    <string name="bank_emails_only">Solo correos del banco</string>
+    <string name="apps_need_access">Las apps de pago necesitan acceso</string>
+    <string name="emails_need_access">Los correos del banco necesitan acceso</string>
+    <string name="sms_needs_access">Los SMS del banco necesitan acceso</string>
+    <string name="didnt_save">No se guardó</string>
+    <string name="folder_missing">Falta la carpeta</string>
+    <string name="pick_folder_again">Elige la carpeta otra vez</string>
+    <string name="last_on_day">Última el %1$s</string>
+    <string name="drive_short">Drive</string>
+    <string name="pin_only">Solo PIN</string>
+    <string name="only_cash">Solo Efectivo por ahora</string>
+    <string name="update_ready">La versión %1$s está lista</string>
+    <string name="update_ready_line">Descargada de GitHub. Tus datos se quedan igual.</string>
+    <string name="find_in_about">La encontrarás en Acerca de</string>
+    <plurals name="found_all_added">
+        <item quantity="one">Las %d añadidas</item>
+        <item quantity="many">Las %d añadidas</item>
+        <item quantity="other">Las %d añadidas</item>
+    </plurals>
+    <plurals name="over_budget_line">
+        <item quantity="one">queda %d día · el gasto sigue</item>
+        <item quantity="many">quedan %d días · el gasto sigue</item>
+        <item quantity="other">quedan %d días · el gasto sigue</item>
+    </plurals>
+    <plurals name="months_early">
+        <item quantity="one">%d mes antes</item>
+        <item quantity="many">%d meses antes</item>
+        <item quantity="other">%d meses antes</item>
+    </plurals>
+    <plurals name="n_times">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d veces</item>
+        <item quantity="other">%d veces</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">hace %d día</item>
+        <item quantity="many">hace %d días</item>
+        <item quantity="other">hace %d días</item>
+    </plurals>
 </resources>

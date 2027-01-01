@@ -37,9 +37,9 @@ import app.burrow.money.data.CardEntity
 import androidx.compose.ui.focus.focusRequester
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.AmountTrailing
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.ChipWrap
@@ -94,7 +94,7 @@ private fun AddAccountSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
         Triple(AccountType.LOAN, R.string.account_loan, R.string.add_loan_line) to R.drawable.ic_real_estate_agent_duotone,
         Triple(AccountType.SAVINGS, R.string.account_savings, R.string.add_savings_line) to R.drawable.ic_savings_duotone,
     )
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.add_account), onDismiss)
         SheetBody {
             ListGroup {
@@ -127,7 +127,7 @@ fun CardSheet(
     var digits by rememberSaveable { mutableStateOf(start?.number.orEmpty()) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val ok = name.isNotBlank() && digits.length == 4
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss, line)
         SheetBody {
             LabeledField(stringResource(R.string.card_name)) {
@@ -145,7 +145,7 @@ fun CardSheet(
             }
         }
         app.burrow.money.ui.components.SheetFooter {
-            BurrowButton(
+            UnspentButton(
                 confirm, { if (ok) onSave(name.trim(), digits) }, Modifier.fillMaxWidth(),
                 kind = if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )
@@ -286,7 +286,7 @@ fun AccountScreen(vm: AccountViewModel, onBack: () -> Unit, onEdit: (Long) -> Un
                     },
                 ),
                 lead = { IconCircle(painterResource(R.drawable.ic_scales_duotone)) },
-                trailing = { BurrowSwitch(a.includeInNetWorth, vm::setInNetWorth) },
+                trailing = { UnspentSwitch(a.includeInNetWorth, vm::setInNetWorth) },
             )
         }
         when {
@@ -313,7 +313,7 @@ fun AccountScreen(vm: AccountViewModel, onBack: () -> Unit, onEdit: (Long) -> Un
                         lead = { IconCircle(painterResource(R.drawable.ic_account_balance_wallet_duotone)) },
                     )
                 }
-                BurrowButton(
+                UnspentButton(
                     stringResource(R.string.pay_bill), { sheet = AccountSheet.PAY },
                     Modifier.fillMaxWidth().padding(top = Space.block), icon = painterResource(R.drawable.ic_payments_regular),
                 )
@@ -352,7 +352,7 @@ fun AccountScreen(vm: AccountViewModel, onBack: () -> Unit, onEdit: (Long) -> Un
                     )
                 }
                 // Pay EMI (58, 142): the card page's Pay bill, for a loan.
-                if (loan.emi > 0) BurrowButton(
+                if (loan.emi > 0) UnspentButton(
                     stringResource(R.string.pay_emi), { sheet = AccountSheet.PAY_EMI },
                     Modifier.fillMaxWidth().padding(top = Space.block), icon = painterResource(R.drawable.ic_payments_regular),
                 )
@@ -583,7 +583,7 @@ private fun PayInSheet(
 
 private val TYPES = listOf(AccountType.BANK, AccountType.CASH, AccountType.WALLET, AccountType.CARD, AccountType.LOAN, AccountType.SAVINGS)
 
-private enum class FormSheet { STATEMENT, DUE, MATURITY, LIMIT, LIMIT_AMOUNT, DUE_AMOUNT, BANK, CARD, CARD_NAME, SAVINGS_AMOUNT, SAVINGS_RATE, SAVINGS_FROM }
+private enum class FormSheet { FIX, STATEMENT, DUE, MATURITY, LIMIT, LIMIT_AMOUNT, DUE_AMOUNT, BANK, CARD, CARD_NAME, SAVINGS_AMOUNT, SAVINGS_RATE, SAVINGS_FROM }
 
 /**
  * New account / edit account: type, name, balance, last digits, and the type's own details.
@@ -592,15 +592,18 @@ private enum class FormSheet { STATEMENT, DUE, MATURITY, LIMIT, LIMIT_AMOUNT, DU
  * Editing a card (188) lists the cards on its bill instead of one set of digits.
  */
 @Composable
-fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (String?) -> Unit, onArchived: (suspend () -> Unit) -> Unit = {}) {
+fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (String?, Int) -> Unit, onArchived: (suspend () -> Unit) -> Unit = {}) {
     val formState by vm.form.collectAsStateWithLifecycle()
     val otherCards by vm.otherCards.collectAsStateWithLifecycle()
     val banks by vm.banks.collectAsStateWithLifecycle()
     val accountNames by vm.accountNames.collectAsStateWithLifecycle()
     val f = formState ?: return
+    val foundPayments by vm.foundPayments.collectAsStateWithLifecycle()
     val c = MaterialTheme.colorScheme
     val money = LocalMoney.current
     val dates = rememberDateText()
+    val snackbar = LocalSnackbar.current
+    val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<FormSheet?>(null) }
     var editingCard by rememberSaveable { mutableIntStateOf(-1) }
     val typeLabels = TYPES.associateWith { accountTypeLabel(it) }
@@ -620,7 +623,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 else -> stringResource(R.string.new_account)
             },
         ) {
-            BurrowButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (vm.canSave(f)) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (vm.canSave(f)) ButtonKind.FILLED else ButtonKind.OFF)
         }
         // A card's statement and due days, and its limit (own, or another card's).
         val cardDays: @Composable () -> Unit = {
@@ -656,9 +659,21 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     Spacer(Modifier.height(Space.block))
                     Text(
                         listOfNotNull(f.name.ifBlank { stringResource(R.string.new_account) }, f.number.takeIf { it.isNotBlank() }?.let { "••$it" }).joinToString(" "),
-                        style = app.burrow.money.ui.theme.BurrowType.titleSmall, color = c.onSurface,
+                        style = app.burrow.money.ui.theme.UnspentType.titleSmall, color = c.onSurface,
                     )
-                    Text(if (savings) savingsModeLabel(f.savingsMode) else typeLabels.getValue(f.type), style = app.burrow.money.ui.theme.BurrowType.body, color = c.onSurfaceVariant)
+                    Text(if (savings) savingsModeLabel(f.savingsMode) else vm.foundBank?.let { stringResource(R.string.found_from_bank, it) } ?: typeLabels.getValue(f.type), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            // Payments of a found account that are saved somewhere else: they move here unless switched off.
+            val moveHere: @Composable () -> Unit = {
+                val p = foundPayments
+                if (p != null && p.txns.isNotEmpty()) ListGroup {
+                    ListRow(
+                        pluralStringResource(R.plurals.move_n_here, p.txns.size, p.txns.size), 0, 1,
+                        supporting = stringResource(R.string.move_here_line, f.number, p.savedTo.orEmpty(), p.since?.let { dates.shortDay(dates.date(it)) }.orEmpty()),
+                        lead = { IconCircle(painterResource(R.drawable.ic_swap_horiz_duotone)) },
+                        trailing = { app.burrow.money.ui.components.UnspentSwitch(f.move, { on -> vm.edit { it.copy(move = on) } }) },
+                    )
                 }
             }
             val colourAndIcon: @Composable () -> Unit = {
@@ -684,6 +699,10 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
             } else if (newCard) {
                 // The bank (191/192): a card from a bank you already have a card from may join that card's bill.
                 // Names only, no lead: a letter or a generic icon looks like a placeholder (196, user 2026-11-08).
+                if (vm.foundBank != null) Text(
+                    stringResource(R.string.found_from_bank_card, vm.foundBank, f.number), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Space.headingInset),
+                )
                 app.burrow.money.ui.components.SelectField(stringResource(R.string.bank), f.bank, stringResource(R.string.choose_bank), { sheet = FormSheet.BANK })
                 if (joins != null) {
                     SectionHeader(stringResource(R.string.you_already_have, joins.name))
@@ -712,9 +731,10 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         leading = painterResource(R.drawable.ic_pin_regular), clearLabel = stringResource(R.string.clear), keyboardType = KeyboardType.Number,
                     )
                 }
+                moveHere()
                 if (sameBill) {
                     Text(
-                        stringResource(R.string.same_bill_note, joins!!.name), style = app.burrow.money.ui.theme.BurrowType.body, color = c.onSurfaceVariant,
+                        stringResource(R.string.same_bill_note, joins!!.name), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Space.headingInset),
                     )
                     return@BlockColumn
@@ -762,26 +782,36 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         ChipWrap(kinds, { typeLabels.getValue(it) }, { it == f.type }, { t -> vm.edit { it.copy(type = t) } })
                     }
                 }
+                if (vm.foundBank != null) app.burrow.money.ui.components.SelectField(stringResource(R.string.bank), f.bank, stringResource(R.string.choose_bank), { sheet = FormSheet.BANK })
                 LabeledField(stringResource(R.string.name)) {
-                    PillTextField(f.name, { v -> vm.edit { it.copy(name = v) } }, stringResource(R.string.account_name_hint), leading = painterResource(R.drawable.ic_edit_note_regular), clearLabel = stringResource(R.string.clear))
+                    PillTextField(f.name, { v -> vm.edit { it.copy(name = v) } }, stringResource(if (vm.foundBank != null) R.string.account_name_hint_found else R.string.account_name_hint), leading = painterResource(R.drawable.ic_edit_note_regular), clearLabel = stringResource(R.string.clear))
                 }
+                val digits: @Composable () -> Unit = {
+                    // A card's digits are its cards' (188), listed under Icon.
+                    if (f.type != AccountType.CASH && f.type != AccountType.CARD) {
+                        LabeledField(stringResource(R.string.last_digits)) {
+                            PillTextField(f.number, { v -> vm.edit { it.copy(number = v.filter { ch -> ch.isDigit() }.take(app.burrow.money.ui.accounts.MAX_DIGITS)) } }, "1234", leading = painterResource(R.drawable.ic_pin_regular), clearLabel = stringResource(R.string.clear), keyboardType = KeyboardType.Number)
+                        }
+                    }
+                }
+                // Found in a message: its digits are already in, right under the name.
+                if (vm.foundBank != null) digits()
                 if (!vm.isEdit) {
                     val label = when (f.type) {
                         AccountType.CARD -> R.string.amount_due_now
                         AccountType.LOAN -> R.string.left_to_pay_now
                         AccountType.SAVINGS -> R.string.put_in_label
-                        else -> R.string.balance_now
+                        else -> if (vm.foundBank != null) R.string.balance_today_optional else R.string.balance_now
                     }
                     LabeledField(stringResource(label)) {
                         app.burrow.money.ui.components.AmountField(f.balance, { v -> vm.edit { it.copy(balance = v) } }, stringResource(label))
                     }
+                    if (vm.foundBank != null) Text(
+                        stringResource(R.string.balance_today_line), style = app.burrow.money.ui.theme.UnspentType.body, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Space.headingInset),
+                    )
                 }
-                // A card's digits are its cards' (188), listed under Icon.
-                if (f.type != AccountType.CASH && f.type != AccountType.CARD) {
-                    LabeledField(stringResource(R.string.last_digits)) {
-                        PillTextField(f.number, { v -> vm.edit { it.copy(number = v.filter { ch -> ch.isDigit() }.take(app.burrow.money.ui.accounts.MAX_DIGITS)) } }, "1234", leading = painterResource(R.drawable.ic_pin_regular), clearLabel = stringResource(R.string.clear), keyboardType = KeyboardType.Number)
-                    }
-                }
+                if (vm.foundBank == null) digits()
                 when (f.type) {
                     AccountType.LOAN -> {
                         LabeledField(stringResource(R.string.emi_label)) {
@@ -797,6 +827,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     }
                 }
             }
+            if (!savings && !newCard) moveHere()
             if (!savings) colourAndIcon()
             if (vm.isEdit && f.type == AccountType.CARD) {
                 // Cards on this bill (188): ✕ removes one while two or more are left; a row opens its name and digits.
@@ -841,13 +872,13 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                         },
                     ),
                     lead = { IconCircle(painterResource(if (savings) R.drawable.ic_scales_duotone else R.drawable.ic_account_balance_duotone)) },
-                    trailing = { app.burrow.money.ui.components.BurrowSwitch(f.countsInNetWorth, { on -> vm.edit { it.copy(inNetWorth = on) } }) },
+                    trailing = { app.burrow.money.ui.components.UnspentSwitch(f.countsInNetWorth, { on -> vm.edit { it.copy(inNetWorth = on) } }) },
                 )
                 if (rows == 2) {
+                    // The account page's Fix balance row (user, 10 Dec): the same row, sheet and Undo.
                     ListRow(
-                        stringResource(R.string.opening_balance), 1, rows,
-                        supporting = stringResource(R.string.opening_balance_line, money.plain(f.opening)),
-                        lead = { IconCircle(painterResource(R.drawable.ic_payments_duotone)) },
+                        stringResource(R.string.fix_balance), 1, rows, supporting = stringResource(R.string.fix_balance_line),
+                        lead = { IconCircle(painterResource(R.drawable.ic_balance_duotone)) }, onClick = { sheet = FormSheet.FIX },
                     )
                 }
             }
@@ -855,7 +886,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 // Money still in it: say what happens first (user, 2026-11-12); an empty one goes with Undo.
                 val held by vm.balance.collectAsStateWithLifecycle()
                 var confirmArchive by remember { mutableStateOf(false) }
-                BurrowButton(
+                UnspentButton(
                     stringResource(R.string.archive_account), { if (held != 0L) confirmArchive = true else vm.archive(onArchived) },
                     Modifier.fillMaxWidth(), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular),
                 )
@@ -867,10 +898,17 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                     onConfirm = { confirmArchive = false; vm.archive(onArchived) }, onDismiss = { confirmArchive = false },
                 )
             }
-            if (f.tried && !vm.canSave(f)) Text(stringResource(R.string.account_cant_save), style = app.burrow.money.ui.theme.BurrowType.body, color = c.error)
+            if (f.tried && !vm.canSave(f)) Text(stringResource(R.string.account_cant_save), style = app.burrow.money.ui.theme.UnspentType.body, color = c.error)
         }
     }
     when (sheet) {
+        FormSheet.FIX -> {
+            val held by vm.balance.collectAsStateWithLifecycle()
+            FixBalanceSheet(f.name, held, { sheet = null }) { actual ->
+                sheet = null
+                vm.fixBalance(actual) { undo -> snackbar.show(context.getString(R.string.balance_fixed), undo) }
+            }
+        }
         FormSheet.STATEMENT, FormSheet.DUE -> {
             val statement = sheet == FormSheet.STATEMENT
             app.burrow.money.ui.components.DaySheet(
@@ -881,7 +919,7 @@ fun NewAccountScreen(vm: NewAccountViewModel, onClose: () -> Unit, onSaved: (Str
                 result = { d -> stringResource(R.string.every_month_on, dates.ordinal(d)) },
             )
         }
-        FormSheet.LIMIT -> BurrowSheet({ sheet = null }) {
+        FormSheet.LIMIT -> UnspentSheet({ sheet = null }) {
             SheetHeader(stringResource(R.string.credit_limit), { sheet = null }, stringResource(R.string.shared_limit_line))
             SheetBody {
                 ListGroup {
@@ -962,7 +1000,7 @@ private fun BankSheet(banks: List<String>, accountNames: List<String>, selected:
     }
     val mine = app.burrow.money.capture.yourBanks(all, accountNames)
     val rest = all - mine.toSet()
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.bank), onDismiss, stringResource(R.string.bank_sheet_line))
         PillTextField(
             query, { query = it }, stringResource(R.string.search_banks),
@@ -984,7 +1022,7 @@ private fun BankSheet(banks: List<String>, accountNames: List<String>, selected:
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_search_off_regular)) },
                     title = stringResource(R.string.no_results, q),
                     line = stringResource(R.string.bank_no_match_line),
-                    button = { BurrowButton(stringResource(R.string.use_typed, q), { onPick(q) }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.use_typed, q), { onPick(q) }, kind = ButtonKind.TONAL) },
                 )
             }
         }
@@ -997,7 +1035,7 @@ private fun CardNameSheet(card: CardDraft, accountName: String, onDismiss: () ->
     var name by rememberSaveable { mutableStateOf(card.name) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val ok = name.isNotBlank()
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.card_name), onDismiss, stringResource(R.string.card_name_line, card.number, accountName))
         SheetBody {
             PillTextField(
@@ -1007,7 +1045,7 @@ private fun CardNameSheet(card: CardDraft, accountName: String, onDismiss: () ->
             )
         }
         app.burrow.money.ui.components.SheetFooter {
-            BurrowButton(
+            UnspentButton(
                 stringResource(R.string.save), { if (ok) onSave(name.trim()) }, Modifier.fillMaxWidth(),
                 kind = if (ok) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )

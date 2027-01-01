@@ -22,14 +22,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.burrow.money.R
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Space
 
 /** A form field with its label above (New bill: "Name", "Amount"; New goal). */
 @Composable
 fun LabeledField(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-        Text(label, style = BurrowType.label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = Space.headingInset))
+        Text(label, style = UnspentType.label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = Space.headingInset))
         content()
     }
 }
@@ -49,7 +49,7 @@ fun SelectField(label: String, value: String?, placeholder: String, onClick: () 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                value ?: placeholder, style = BurrowType.bodyLarge, color = if (value != null) c.onSurface else c.onSurfaceVariant,
+                value ?: placeholder, style = UnspentType.bodyLarge, color = if (value != null) c.onSurface else c.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Icon(painterResource(R.drawable.ic_expand_more_regular), null, tint = c.onSurfaceVariant, modifier = Modifier.size(Size.icon))

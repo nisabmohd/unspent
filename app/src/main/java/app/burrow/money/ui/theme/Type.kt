@@ -48,7 +48,7 @@ fun BodyFont.family(): FontFamily = when (this) {
     BodyFont.SYSTEM -> FontFamily.Default
 }
 
-fun burrowTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typography {
+fun unspentTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typography {
     val f = font.family()
     // Line height as a ratio (em), not sp: Android 14+ scales big sp values less than small ones
     // (non-linear font scaling), so a 24 sp line under 16 sp text crowded wrapped lines into each
@@ -67,10 +67,12 @@ fun burrowTypography(font: BodyFont, scale: Float, rtl: Boolean = false): Typogr
     val display = s(44, 52, FontWeight.Medium, -0.5f)
     val headline = s(28, 36, FontWeight.Medium)
     val title = s(22, 28, FontWeight.Medium)
-    // 22, not 24: a wrapped title ("These are sample / transactions") had more space between its
+    // 22, not 24: a wrapped title had more space between its
     // own lines than above its subtitle (user, 2026-10-24). 22 matches the gap to a 14 / 20 line.
     val titleSmall = s(16, 22, FontWeight.Medium)
-    val bodyLarge = s(16, 24, FontWeight.Normal)
+    // 22, not 24, for the same reason (user, 10 Dec): a list row's title that wraps had its two lines
+    // further apart than the title and its supporting line.
+    val bodyLarge = s(16, 22, FontWeight.Normal)
     val body = s(14, 20, FontWeight.Normal)
     val label = s(12, 16, FontWeight.Medium)
     val keypad = s(24, 32, FontWeight.Normal)
@@ -92,7 +94,7 @@ val NavLabelMinSize = 10.sp
 val WidgetValueMinSize = 16.sp
 
 /** The only text styles screens use. Colour is never part of a style. */
-object BurrowType {
+object UnspentType {
     /** 44/52 Medium: Today's hero amount, detail-header amounts, keypad amount. */
     val display: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayLarge
 
@@ -121,7 +123,7 @@ object BurrowType {
     val tiny: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelSmall
 
     /** 36/44 Medium: the welcome and intro headlines only. */
-    val intro: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayMedium
+    val intro: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayMedium.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
 
     /** 24/32 Regular: keypad digits only (the prototype's keys). */
     val keypad: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displaySmall

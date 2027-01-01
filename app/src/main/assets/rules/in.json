@@ -237,6 +237,46 @@
       "example": "An amount of INR 500.00 has been CREDITED to your account XXX1234 on 18/10/2026 towards UPI/629184789/RAHUL SHARMA. Total Avail.bal INR 10,500.00 - Canara Bank"
     },
     {
+      "id": "in.hdfc.mail.upi",
+      "name": "HDFC Bank",
+      "sender": "(?i)^HDFC Bank",
+      "pattern": "(?i)(?<currency>Rs\\.?|INR|₹)\\s?(?<amount>[\\d,]+(?:\\.\\d{1,2})?) (?:has been|is|was) debited from (?:your )?(?:account|a/c)(?: number| no\\.?| ending(?: in| with)?)? ?[Xx*•.]*(?<account>\\d{2,}) (?:to|towards) VPA (?<payee>[\\w.@-]+)",
+      "example": "Rs.320.00 has been debited from account 1234 to VPA swiggy@icici on 25-12-26.",
+      "direction": "OUT"
+    },
+    {
+      "id": "in.hdfc.mail.card",
+      "name": "HDFC Bank",
+      "sender": "(?i)^HDFC Bank",
+      "pattern": "(?i)using your HDFC Bank (?:Credit |Debit )?Card ending(?: in| with)? [Xx*•.]*(?<account>\\d{2,}) for (?<currency>Rs\\.?|INR|₹)\\s?(?<amount>[\\d,]+(?:\\.\\d{1,2})?) at (?<payee>.+?) on ",
+      "example": "Thank you for using your HDFC Bank Credit Card ending 5678 for Rs 1,499.00 at MYNTRA on 25-12-2026.",
+      "direction": "OUT"
+    },
+    {
+      "id": "in.hdfc.mail.card2",
+      "name": "HDFC Bank",
+      "sender": "(?i)^HDFC Bank",
+      "pattern": "(?i)(?<currency>Rs\\.?|INR|₹)\\s?(?<amount>[\\d,]+(?:\\.\\d{1,2})?) (?:has been|is|was) debited from your HDFC Bank (?:Credit |Debit )?Card ending(?: in| with)? [Xx*•.]*(?<account>\\d{2,}) towards (?<payee>.+?) on ",
+      "example": "Rs.250.00 is debited from your HDFC Bank Credit Card ending 5678 towards SWIGGY on 25 Dec, 2026.",
+      "direction": "OUT"
+    },
+    {
+      "id": "in.icici.mail.card",
+      "name": "ICICI Bank",
+      "sender": "(?i)^ICICI Bank",
+      "pattern": "(?i)ICICI Bank Credit Card [Xx*•.]*(?<account>\\d{2,}) has been used for a transaction of (?<currency>Rs\\.?|INR|₹)\\s?(?<amount>[\\d,]+(?:\\.\\d{1,2})?) on .*?Info: (?<payee>[^.\\n]+)",
+      "example": "Your ICICI Bank Credit Card XX9012 has been used for a transaction of INR 649.00 on Dec 25, 2026 at 10:15:00. Info: NETFLIX.",
+      "direction": "OUT"
+    },
+    {
+      "id": "in.sbi.mail.card",
+      "name": "State Bank of India",
+      "sender": "(?i)^SBI Card",
+      "pattern": "(?i)(?<currency>Rs\\.?|INR|₹)\\s?(?<amount>[\\d,]+(?:\\.\\d{1,2})?) spent on your SBI Credit Card ending(?: in| with)? [Xx*•.]*(?<account>\\d{2,}) at (?<payee>.+?) on ",
+      "example": "Rs.500.00 spent on your SBI Credit Card ending 4321 at BIGBASKET on 25/12/26.",
+      "direction": "OUT"
+    },
+    {
       "id": "in.any.credit",
       "name": "Bank",
       "sender": "(?i)^[A-Z]{2}-[A-Z0-9]{5,6}(?:-[A-Z])?$",

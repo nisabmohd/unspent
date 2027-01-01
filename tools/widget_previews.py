@@ -1,6 +1,6 @@
 """Draws the home-screen widgets' picker previews (as Weft's widget_preview_*.webp): what each widget
 looks like with sample data, light and dark, from the widgets' own colours (res/values*/widget.xml),
-sizes (TOKENS / design 89), the Burrow mark (tools/burrow_mark.py) and the Solar icons they use.
+sizes (TOKENS / design 89), the Unspent mark (tools/unspent_mark.py) and the Solar icons they use.
 
 Launchers that can't draw `previewLayout` (many OEM launchers, user 2026-11-09) fell back to the app
 icon; `previewImage` always shows.
@@ -16,7 +16,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import burrow_mark as bm  # noqa: E402
+import unspent_mark as bm  # noqa: E402
 
 RES = os.path.join(bm.ROOT, "app", "src", "main", "res")
 SCALE = 3  # px per dp: crisp on xxhdpi, the picker scales it down
@@ -45,8 +45,7 @@ def icon(name, colour, size):
 
 
 def mark(colour, size):
-    s, t = bm.group(512, 512 * 0.8)
-    return f'<svg width="{size}" height="{size}" viewBox="0 0 512 512">{bm.mark_svg(colour, s, t, t)}</svg>'
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 512 512">{bm.mark_svg(colour, bm.small(512))}</svg>'
 
 
 CSS = """
@@ -138,7 +137,7 @@ def main():
 
 
 def render_scaled(html, width, height, out):
-    """burrow_mark.render at [SCALE]× with a transparent background (the rounded corners)."""
+    """unspent_mark.render at [SCALE]× with a transparent background (the rounded corners)."""
     import shutil
     import subprocess
     with tempfile.TemporaryDirectory() as tmp:

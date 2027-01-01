@@ -46,8 +46,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.burrow.money.R
 import app.burrow.money.data.Settings
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.CappedFontScale
 import app.burrow.money.ui.components.Cookie
 import app.burrow.money.ui.components.IconCircle
@@ -59,7 +59,7 @@ import app.burrow.money.ui.components.TonalIconButton
 import app.burrow.money.ui.components.confirm
 import app.burrow.money.ui.components.tick
 import app.burrow.money.ui.plan.DetailFrame
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -112,7 +112,7 @@ fun PinScreen(
     var wrongTries by rememberSaveable { mutableIntStateOf(0) }
     var waitSeconds by remember { mutableIntStateOf(0) }
     val canBio = mode == PinMode.UNLOCK && Biometrics.available(context)
-    val unlockTitle = stringResource(R.string.unlock_burrow)
+    val unlockTitle = stringResource(R.string.unlock_unspent)
     val usePin = stringResource(R.string.use_pin)
     // Back on the lock leaves the app (never past the lock); elsewhere it closes the pad.
     androidx.activity.compose.BackHandler { onClose?.invoke() ?: (context as? android.app.Activity)?.moveTaskToBack(true) }
@@ -146,14 +146,14 @@ fun PinScreen(
         }
         Cookie(painterResource(R.drawable.ic_lock_regular), Modifier.size(Size.pinCookie))
         Spacer(Modifier.height(Space.card))
-        Text(stringResource(title), style = BurrowType.title, color = c.onSurface)
+        Text(stringResource(title), style = UnspentType.title, color = c.onSurface)
         Text(
             when {
                 waitSeconds > 0 -> stringResource(R.string.wait_seconds, waitSeconds)
                 error != null -> stringResource(error!!)
                 else -> " "
             },
-            style = BurrowType.body, color = if (error != null || waitSeconds > 0) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center,
+            style = UnspentType.body, color = if (error != null || waitSeconds > 0) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(Space.card))
         Row(horizontalArrangement = Arrangement.spacedBy(Space.card), modifier = Modifier.semantics { contentDescription = "${entered.length} / $PIN_LENGTH" }) {
@@ -189,7 +189,7 @@ fun PinScreen(
                                 "del" -> Icon(painterResource(R.drawable.ic_backspace_regular), null, tint = c.onSurface)
                                 "bio" -> Icon(painterResource(R.drawable.ic_fingerprint_regular), null, tint = c.onSurface)
                                 "" -> Unit
-                                else -> CappedFontScale { Text(k, style = BurrowType.keypad, color = c.onSurface) }
+                                else -> CappedFontScale { Text(k, style = UnspentType.keypad, color = c.onSurface) }
                             }
                         }
                     }
@@ -217,7 +217,7 @@ fun AppLockScreen(
             ListRow(
                 stringResource(R.string.app_lock), 0, 1, supporting = stringResource(R.string.ask_pin_or_fingerprint),
                 lead = { IconCircle(painterResource(R.drawable.ic_fingerprint_duotone)) },
-                trailing = { BurrowSwitch(settings.appLock, { on -> if (on && !settings.hasPin) onSetPin() else onLock(on) }) },
+                trailing = { UnspentSwitch(settings.appLock, { on -> if (on && !settings.hasPin) onSetPin() else onLock(on) }) },
             )
         }
         Spacer(Modifier.height(Space.block))
@@ -226,12 +226,12 @@ fun AppLockScreen(
             ListRow(stringResource(R.string.lock_after), 1, 3, supporting = lockAfterLabel(settings.lockAfterSeconds), lead = { IconCircle(painterResource(R.drawable.ic_timer_duotone)) }, onClick = { lockAfter = true })
             ListRow(
                 stringResource(R.string.hide_in_notifications), 2, 3, lead = { IconCircle(painterResource(R.drawable.ic_notifications_off_duotone)) },
-                trailing = { BurrowSwitch(settings.hideInNotifications, onHideInNotifications) },
+                trailing = { UnspentSwitch(settings.hideInNotifications, onHideInNotifications) },
             )
         }
     }
     if (lockAfter) {
-        BurrowSheet({ lockAfter = false }) {
+        UnspentSheet({ lockAfter = false }) {
             SheetHeader(stringResource(R.string.lock_after), { lockAfter = false })
             SheetBody {
                 val opts = listOf(0, 60, 300, 900)
@@ -285,7 +285,7 @@ fun NotificationSettingsScreen(
                         else -> stringResource(r[2] as Int)
                     },
                     lead = { IconCircle(painterResource(r[3] as Int)) },
-                    trailing = { BurrowSwitch(on.getValue(key), { onSet(key, it) }) },
+                    trailing = { UnspentSwitch(on.getValue(key), { onSet(key, it) }) },
                     onClick = if (key == "bills" || key == "weekly") ({ picking = key }) else null,
                 )
             }
@@ -296,14 +296,14 @@ fun NotificationSettingsScreen(
         Column(Modifier.fillMaxWidth().clip(Shapes.surface).background(c.surfaceContainer).padding(Space.card), verticalArrangement = Arrangement.spacedBy(Space.group)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                 IconCircle(painterResource(R.drawable.ic_notification), size = Size.notificationIcon, container = c.primary, content = c.onPrimary)
-                Text(stringResource(R.string.burrow_now), style = BurrowType.label, color = c.onSurfaceVariant)
+                Text(stringResource(R.string.unspent_now), style = UnspentType.label, color = c.onSurfaceVariant)
             }
-            Text(stringResource(R.string.preview_notification_title, app.burrow.money.ui.LocalMoney.current.plain(240_00)), style = BurrowType.titleSmall, color = c.onSurface)
-            Text(stringResource(R.string.preview_notification_line), style = BurrowType.body, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.preview_notification_title, app.burrow.money.ui.LocalMoney.current.plain(240_00)), style = UnspentType.titleSmall, color = c.onSurface)
+            Text(stringResource(R.string.preview_notification_line), style = UnspentType.body, color = c.onSurfaceVariant)
             Row(Modifier.padding(top = Space.small), horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                 listOf(R.string.cat_food, R.string.cat_groceries).forEach {
                     Box(Modifier.clip(Shapes.pill).background(c.secondaryContainer).padding(horizontal = Space.card, vertical = Space.small)) {
-                        Text(stringResource(it), style = BurrowType.button, color = c.onSecondaryContainer)
+                        Text(stringResource(it), style = UnspentType.button, color = c.onSecondaryContainer)
                     }
                 }
             }

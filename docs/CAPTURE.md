@@ -4,9 +4,16 @@ The core feature: payments record themselves. All parsing is rules, on the phone
 Code: `capture/` (pure Kotlin, unit-tested), `SmsReceiver`, `PaymentNotificationListener`.
 
 ## Pipeline
-1. **Receive**: bank SMS (`SMS_RECEIVED`, foss/github flavors; play after the Play SMS declaration is
-   approved) or a payment-app notification (`NotificationListenerService`, package allow-list: GPay,
+1. **Receive**: bank SMS (`SMS_RECEIVED`, every flavour; Play needs its SMS declaration
+   approved before release) or a payment-app notification (`NotificationListenerService`, package allow-list: GPay,
    PhonePe, Paytm, bank apps). Anything else is ignored and never stored.
+   **Bank emails** (`capture/BankMail.kt`, off by default): the same listener, for known mail apps. Order: the switch,
+   then the sender (known banks only), then the text; stored with source `EMAIL`. No inbox access. The mail rules in
+   `in.json` follow public formats and still need checking against real mails. An email no rule reads waits in Not understood and is taught like an SMS. An email about a payment an SMS or app
+   already gave is merged by step 4.
+   **Accounts not in the app** (`capture/FoundAccounts.kt`): last digits no account has are offered on Today and in To
+   review; Add can move their payments. Dismissed digits are kept (`dismissedAccounts`) and never asked again. An account
+   of the same bank with no digits yet takes the first digits found, without asking.
 2. **Drop**: OTPs, offers, failed/declined/reversed payments (`RuleEngine.skip`).
 3. **Match a rule**: user rules first (newest first), then enabled built-in packs. A rule = sender regex +
    pattern with named groups `amount` (required), `payee`, `account`, `currency`, `balance`.
@@ -50,7 +57,7 @@ number style) · **Test it** (paste any message; parts highlight live) · Use th
 taps (literal text around the tapped spans, digits generalised to `[\d,.]+`, the sender as the sender
 regex), shows a test on the original message, and saves a user rule.
 
-**Check a message (final 12 Nov, 52/235/239/240/149).** Not understood is checked, not taught: Burrow reads the message
+**Check a message (final 12 Nov, 52/235/239/240/149).** Not understood is checked, not taught: Unspent reads the message
 itself first (`RuleBuilder.firstAmount`, `guessPayee`: the first name after to / at / towards / VPA / from, `guessAccount`:
 a masked number or the digits after Card / ending / A/c; null rather than a wrong guess) and asks **Is this right?**.
 Yes, save keeps the rule and moves to the next waiting message ("1 of 2"); No, fix it lists Amount · Paid to · Account ·
@@ -58,7 +65,7 @@ Type, and a part being fixed rings what it could be (`RuleBuilder.candidates`). 
 (red), the screen asks **Did money go out or in?** and Yes, save waits for a pick. A message counts as a payment worth
 checking when it has an amount and a money word, "Txn" / "transaction" included (a card's "Txn of Rs 899").
 
-**Type (12 Nov, 235/236).** The user taps only Amount, Paid to and Account. Burrow fills in the type from the
+**Type (12 Nov, 235/236).** The user taps only Amount, Paid to and Account. Unspent fills in the type from the
 words in the message (`capture/TypeWords.kt`, tried in this order): Not a payment ("requested", "is due",
 "will be debited") · Refund ("refund", "refunded", "reversal", "cashback") · Transfer ("self transfer", "to your
 own") · Income ("credited", "received", "deposited") · Expense ("debited", "spent", "paid", "sent", "withdrawn",
@@ -78,7 +85,7 @@ Never income. A transfer has no category and counts as neither spending nor inco
 | `SPACE_COMMA` | 1 234,56 | France, Russia, Poland, Sweden |
 | `PLAIN` | 1234.56 | some wallets |
 
-## Rules file format (`.burrow-rules.json`)
+## Rules file format (`.unspent-rules.json`)
 Shared by people for their bank or country (GitHub, chat). **Never contains message text from a phone.**
 ```json
 {
@@ -107,9 +114,9 @@ Monzo, Starling, Revolut app notifications, then any UK bank app's "£X spent at
 `WorldPacksTest` checks them. Their examples follow the banks' published shapes and still need real messages to confirm.
 A pack's name is its country in the phone's language (`ui/rules/PackName.kt`).
 **Community packs** live in `community-rules/` in the repository: rules files anyone can send as a pull request
-and anyone can open with Import. The app never fetches them (it never goes online).
+and anyone can open with Import. The app never fetches them (rules never come from the internet).
 Import validates every regex (compile + a 50 ms timeout guard against catastrophic patterns) before saving.
 
 ## Privacy promises (say them in the intro, keep them in code)
-Messages are never sent anywhere. Only financial senders/apps are read. OTPs and offers are skipped.
+Messages are never sent anywhere. Only financial senders/apps are read; for email, only the notification, never the inbox. OTPs and offers are skipped.
 The app keeps the amount and who you paid; message text is deleted after 30 days.

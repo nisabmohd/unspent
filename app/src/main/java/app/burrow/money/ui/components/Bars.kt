@@ -46,7 +46,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.NavLabelMinSize
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
@@ -70,7 +70,7 @@ fun TabTopBar(title: String, modifier: Modifier = Modifier, actions: @Composable
     ) {
         Text(
             title,
-            style = BurrowType.headline,
+            style = UnspentType.headline,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -168,21 +168,21 @@ fun AddFab(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         icon = { Icon(painterResource(R.drawable.ic_add_regular), null, modifier = Modifier.size(Size.icon)) },
-        text = { Text(label, style = BurrowType.button) },
+        text = { Text(label, style = UnspentType.button) },
     )
 }
 
-/** One bottom-nav destination: the regular icon, and the fill icon shown while selected. */
+/** One bottom-nav destination: the outline icon, and the duotone one shown while selected (docs/ICONS.md). */
 @Immutable
 data class NavItem(val label: String, @DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int)
 
 /**
- * Bottom nav: 80 dp on `surfaceContainerLow`, five items; the selected one gets its fill icon in a
+ * Bottom nav: 80 dp on `surfaceContainerLow`, five items; the selected one goes duotone in a
  * `secondaryContainer` pill. Labels shrink to fit long translations (never below 10 sp) and are
  * capped at 1.3× font scale, since the bar can't grow.
  */
 @Composable
-fun BurrowNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun UnspentNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     // Large text (153): only the selected tab keeps its label, so five labels never squeeze.
@@ -198,8 +198,11 @@ fun BurrowNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, m
                 onClick = { if (!isSelected) haptics.tick(); onSelect(i) },
                 alwaysShowLabel = allLabels,
                 icon = {
+                    // Both are loaded from the start, so the duotone is there in the tap's own frame.
+                    val on = painterResource(item.selectedIcon)
+                    val off = painterResource(item.icon)
                     Icon(
-                        painterResource(if (isSelected) item.selectedIcon else item.icon),
+                        if (isSelected) on else off,
                         contentDescription = null,
                         modifier = Modifier.size(Size.icon),
                     )
@@ -208,9 +211,9 @@ fun BurrowNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, m
                     CappedFontScale {
                         BasicText(
                             item.label,
-                            style = BurrowType.label.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
+                            style = UnspentType.label.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
                             maxLines = 1,
-                            autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinSize, maxFontSize = BurrowType.label.fontSize),
+                            autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinSize, maxFontSize = UnspentType.label.fontSize),
                         )
                     }
                 },
@@ -229,10 +232,10 @@ fun BurrowNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, m
 
 /**
  * Wide screens (≥ 840 dp, docs/PERFORMANCE.md § Responsive): the same five items as a rail on the
- * start side, selected = fill icon in a `secondaryContainer` pill.
+ * start side, selected = duotone icon in a `secondaryContainer` pill.
  */
 @Composable
-fun BurrowNavRail(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun UnspentNavRail(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     androidx.compose.material3.NavigationRail(modifier, containerColor = c.surfaceContainerLow) {
         androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
@@ -242,7 +245,7 @@ fun BurrowNavRail(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, 
                 selected = isSelected,
                 onClick = { onSelect(i) },
                 icon = { Icon(painterResource(if (isSelected) item.selectedIcon else item.icon), contentDescription = null, modifier = Modifier.size(Size.icon)) },
-                label = { CappedFontScale { Text(item.label, style = BurrowType.label, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } },
+                label = { CappedFontScale { Text(item.label, style = UnspentType.label, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } },
                 colors = androidx.compose.material3.NavigationRailItemDefaults.colors(
                     selectedIconColor = c.onSecondaryContainer,
                     selectedTextColor = c.onSurface,
@@ -260,8 +263,8 @@ fun BurrowNavRail(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, 
 @Composable
 private fun TopBarTitle(title: String, modifier: Modifier = Modifier) {
     androidx.compose.foundation.text.BasicText(
-        title, style = BurrowType.title.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1, overflow = TextOverflow.Ellipsis,
-        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = BurrowType.titleSmall.fontSize, maxFontSize = BurrowType.title.fontSize),
+        title, style = UnspentType.title.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = UnspentType.titleSmall.fontSize, maxFontSize = UnspentType.title.fontSize),
         modifier = modifier.semantics { heading() },
     )
 }

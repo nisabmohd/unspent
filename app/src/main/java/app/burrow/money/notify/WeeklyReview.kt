@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Immutable
 import app.burrow.money.AppContainer
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.R
 import app.burrow.money.data.CategoryEntity
 import app.burrow.money.data.OccurrenceStatus
@@ -70,7 +70,7 @@ fun weeklySummary(
 ): WeeklySummary {
     val week = reviewWeek(today, weekStart)
     val before = DayRange(week.start.minusDays(7), week.start.minusDays(1))
-    val spending = stats.filter { it.txn.type == TxnType.EXPENSE && !it.txn.excludeFromStats && it.txn.status == TxnStatus.POSTED && !it.txn.isSample }
+    val spending = stats.filter { it.txn.type == TxnType.EXPENSE && !it.txn.excludeFromStats && it.txn.status == TxnStatus.POSTED }
     val thisWeek = spending.filter { it.day() in week }
     val top = thisWeek.filter { it.txn.categoryId != null }.groupBy { it.txn.categoryId!! }
         .mapValues { (_, l) -> l.sumOf { it.txn.amount } }.maxByOrNull { it.value }?.takeIf { it.value > 0 }
@@ -156,7 +156,7 @@ suspend fun AppContainer.scheduleWeeklyReview(now: LocalDateTime = LocalDateTime
 /** The Sunday alarm went off (or the app was asked to check, from the smoke test). */
 class WeeklyReviewReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = (context.applicationContext as BurrowApp).container
+        val app = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         app.appScope.launch {
             try {

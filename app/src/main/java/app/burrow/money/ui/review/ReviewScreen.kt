@@ -44,8 +44,8 @@ import app.burrow.money.data.CaptureEntity
 import app.burrow.money.data.tidyPayee
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.AmountTrailing
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.Chip
@@ -72,7 +72,7 @@ import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.rememberDateText
 import app.burrow.money.ui.teach.MissedViewModel
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -85,7 +85,7 @@ enum class ReviewTab { TO_REVIEW, NOT_UNDERSTOOD }
  * Review (44, 243, 241, 242, 116, 244, 117, 170; final 12 Nov, the design's CheckCards): one screen, `PillTabs`
  * To review · N | Not understood · N (no count at 0). Both tabs are a list of [CheckCard]s, each approved right there.
  * To review: the payment, its SMS, category chips (the guess picked; a new payee "?" with none) · Ignore · Edit · Save,
- * and the tonal "Save 2 ready" / "Save all 3". Not understood: what Burrow read · "Is this right?" (or out / in chips)
+ * and the tonal "Save 2 ready" / "Save all 3". Not understood: what Unspent read · "Is this right?" (or out / in chips)
  * · Ignore · Edit (Fix it) · Yes, save.
  */
 @Composable
@@ -96,11 +96,13 @@ fun ReviewScreen(
     onEdit: (Long) -> Unit,
     onTeach: (Long) -> Unit,
     start: ReviewTab = ReviewTab.TO_REVIEW,
+    onAddFound: (app.burrow.money.capture.FoundAccount, Int) -> Unit = { _, _ -> },
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val missedState by missedVm.state.collectAsStateWithLifecycle()
     val items = state ?: return
     val missed = missedState ?: return
+    val found by vm.foundAccounts.collectAsStateWithLifecycle()
     // To review just emptied (every payment saved or ignored): a calm moment for Play's rating card.
     val activity = LocalContext.current.findActivity()
     var hadItems by remember { mutableStateOf(false) }
@@ -135,6 +137,7 @@ fun ReviewScreen(
                 ReviewTab.TO_REVIEW -> ToReviewTab(
                     items, missed.size, onChoose = vm::choose, onMore = { gridFor = it }, onEdit = onEdit,
                     onSave = save, onIgnore = ignore, onBack = onBack, onMissed = { tab = ReviewTab.NOT_UNDERSTOOD },
+                    top = if (found.isEmpty()) null else ({ m -> app.burrow.money.ui.accounts.FoundAccountsNote(found, onAddFound, vm::dismissFound, m) }),
                 )
                 ReviewTab.NOT_UNDERSTOOD -> NotUnderstoodTab(
                     missed, onEdit = onTeach, onType = missedVm::pickType,
@@ -151,7 +154,7 @@ fun ReviewScreen(
             // The tonal "Save 2 ready" while some wait for a category; "Save all 3" once none do (44, 242).
             val ready = items.count { it.sure }
             val unsure = items.size - ready
-            BurrowButton(
+            UnspentButton(
                 when {
                     unsure > 0 && ready == 0 -> stringResource(R.string.pick_categories_first)
                     unsure > 0 -> pluralStringResource(R.plurals.save_n_ready, ready, ready)
@@ -188,6 +191,8 @@ private fun ToReviewTab(
     onIgnore: (Long) -> Unit,
     onBack: () -> Unit,
     onMissed: () -> Unit,
+    /** The note above the cards (an account found in them). */
+    top: (@Composable (Modifier) -> Unit)? = null,
 ) {
     if (items.isEmpty()) {
         EmptyState(
@@ -196,18 +201,22 @@ private fun ToReviewTab(
             line = stringResource(R.string.all_caught_up_line),
             // The one next step (170, user 13 Nov): the messages it missed when there are some, else back to Today.
             button = {
-                if (missed > 0) BurrowButton(pluralStringResource(R.plurals.teach_n_missed, missed, missed), onMissed, kind = ButtonKind.TONAL)
-                else BurrowButton(stringResource(R.string.back_to_today), onBack, kind = ButtonKind.TONAL)
+                if (missed > 0) UnspentButton(pluralStringResource(R.plurals.teach_n_missed, missed, missed), onMissed, kind = ButtonKind.TONAL)
+                else UnspentButton(stringResource(R.string.back_to_today), onBack, kind = ButtonKind.TONAL)
             },
         )
         return
     }
     val money = LocalMoney.current
     val dates = rememberDateText()
+    // The note arrives after the cards: keep it in sight instead of scrolled off above them.
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    app.burrow.money.ui.components.KeepTopVisible(list, top != null)
     LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = Space.screen),
+        Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(horizontal = Space.screen),
         verticalArrangement = Arrangement.spacedBy(Space.block),
     ) {
+        if (top != null) item(key = "found", contentType = "note") { top(Modifier.animateItem()) }
         items(items, key = { it.capture.id }, contentType = { "card" }) { item ->
             val cap = item.capture
             val picked = item.category?.id.takeIf { item.sure }
@@ -219,12 +228,20 @@ private fun ToReviewTab(
                 title = item.title(),
                 line = listOfNotNull(item.accountName, whenText(cap.receivedAt, dates)).joinToString(" · "),
                 amount = item.amountText(money),
-                messageFrom = item.from,
+                messageFrom = when {
+                    item.twice -> stringResource(R.string.from_sms_and_email, item.from)
+                    item.mail -> stringResource(R.string.from_email, cap.sender)
+                    else -> item.from
+                },
+                mail = item.mail,
                 message = cap.body,
                 // What was read, all marked (44), each as its whole word ("XX1234", not just the digits the rule takes).
                 marks = item.spans.values.map { r ->
                     val word = app.burrow.money.capture.RuleBuilder.tokenAt(cap.body, r.first)
-                    Mark(if (word == null) r else minOf(word.first, r.first)..maxOf(word.last, r.last), MarkStyle.STRONG)
+                    val first = if (word == null) r.first else minOf(word.first, r.first)
+                    var last = if (word == null) r.last else maxOf(word.last, r.last)
+                    while (last > first && cap.body[last] in ".,;:") last-- // the sentence's full stop isn't part of it (287)
+                    Mark(first..last, MarkStyle.SOFT)
                 },
                 question = if (item.sure) null else stringResource(R.string.review_not_sure),
                 questionColor = MaterialTheme.colorScheme.primary,
@@ -251,8 +268,8 @@ private fun ToReviewTab(
 }
 
 /**
- * Not understood (116, 244): each message as a CheckCard with what Burrow read in it: the type's circle, who and
- * where from, the signed amount, the SMS with those parts marked, then "Burrow read it as expense. Is this right?" (or
+ * Not understood (116, 244): each message as a CheckCard with what Unspent read in it: the type's circle, who and
+ * where from, the signed amount, the SMS with those parts marked, then "Unspent read it as expense. Is this right?" (or
  * "Did money go out or in?" with type chips; Yes, save waits) · Ignore · Edit (Fix it) · Yes, save. Empty (117): Nothing to check.
  */
 @Composable
@@ -270,7 +287,7 @@ private fun NotUnderstoodTab(
             shape = { Ghost(painterResource(R.drawable.ic_check_regular)) },
             title = stringResource(R.string.nothing_to_check),
             line = stringResource(R.string.nothing_to_check_line),
-            button = { BurrowButton(stringResource(R.string.done), onBack, kind = ButtonKind.TONAL) },
+            button = { UnspentButton(stringResource(R.string.done), onBack, kind = ButtonKind.TONAL) },
         )
         return
     }
@@ -290,7 +307,8 @@ private fun NotUnderstoodTab(
                 line = listOfNotNull(app.burrow.money.ui.teach.accountText(r), whenText(m.receivedAt, dates)).joinToString(" · "),
                 // Unsigned until the type is known (116: "₹899"), then "−₹899" (244).
                 amount = if (r.typeUnknown) (r.read?.let { money.plain(it.amountMinor) } ?: "") else app.burrow.money.ui.teach.amountText(r, money),
-                messageFrom = row.bank ?: app.burrow.money.ui.capture.senderName(m.sender),
+                messageFrom = if (m.source == app.burrow.money.capture.SOURCE_EMAIL) stringResource(R.string.from_email, m.sender) else row.bank ?: app.burrow.money.ui.capture.senderName(m.sender),
+                mail = m.source == app.burrow.money.capture.SOURCE_EMAIL,
                 message = m.body,
                 marks = app.burrow.money.ui.teach.readMarks(r),
                 question = stringResource(if (r.typeUnknown) R.string.did_money_go else R.string.read_marked_right),
@@ -316,7 +334,7 @@ private fun NotUnderstoodTab(
 @Composable
 private fun Hint(text: String) {
     Text(
-        text, style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        text, style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Space.headingInset),
     )
 }

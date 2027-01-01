@@ -5,9 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
- * Burrow colour, exactly as the prototype draws it (design/tokens.json, docs/TOKENS.md).
+ * Unspent colour, exactly as the prototype draws it (design/tokens.json, docs/TOKENS.md).
  * Everything comes from one seed hue; the default is Rose, 345.
  *
  * Roles (never use a colour outside its role):
@@ -16,10 +17,9 @@ import androidx.compose.ui.graphics.Color
  * - surfaceContainer ("c2"): search bar, keypad keys, icon buttons, neutral icon circles, chart tracks.
  * - surfaceContainerHigh ("c3"): pressed states, dividers inside charts.
  * - primary: the one strong action per screen, selected nav icon, chart highlight.
- * - primaryContainer: Today's hero only, summary icon circles, the welcome panel.
- * - secondaryContainer: selected chip / row / tab pill, info notes.
+ * - primaryContainer: Today's hero, every note, summary icon circles, the welcome panel.
+ * - secondaryContainer: selected chip / row / tab pill.
  * - error / errorContainer: overdue, over budget, failures. Nothing else is red.
- * - warning container (Burrow extra): paused / needs attention notes.
  * Amounts are never coloured, except "₹710 over" in red.
  */
 private fun tone(hue: Float, s: Int, l: Float): Color = Color.hsl(hue, s / 100f, l / 100f)
@@ -86,14 +86,16 @@ fun seedColorScheme(hue: Float, dark: Boolean): ColorScheme = if (dark) {
     )
 }
 
-/** The warning pair Material lacks (amber; for "Auto-capture is paused"). */
-@Immutable
-data class WarningColors(val container: Color, val onContainer: Color)
-
-fun warningColors(dark: Boolean) = if (dark) {
-    WarningColors(tone(36f, 34, 24f), tone(38f, 88, 87f))
-} else {
-    WarningColors(tone(38f, 88, 87f), tone(30f, 62, 20f))
+/** [scheme] for a phone set to high contrast (314): the same colours, words and outlines pushed towards black (white in dark). */
+fun highContrast(scheme: ColorScheme, dark: Boolean): ColorScheme {
+    val end = if (dark) Color.White else Color.Black
+    fun Color.push(by: Float) = lerp(this, end, by)
+    return scheme.copy(
+        primary = scheme.primary.push(0.25f),
+        onPrimaryContainer = scheme.onPrimaryContainer.push(0.5f), onSecondaryContainer = scheme.onSecondaryContainer.push(0.5f),
+        onErrorContainer = scheme.onErrorContainer.push(0.4f), error = scheme.error.push(0.2f),
+        onSurface = scheme.onSurface.push(0.5f), onSurfaceVariant = scheme.onSurfaceVariant.push(0.55f), outline = scheme.outline.push(0.5f),
+    )
 }
 
 /**

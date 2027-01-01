@@ -23,7 +23,7 @@ import kotlin.random.Random
  */
 @RunWith(AndroidJUnit4::class)
 class LongHistoryTest {
-    private lateinit var db: BurrowDatabase
+    private lateinit var db: UnspentDatabase
     private val zone = ZoneId.systemDefault()
     private val today = LocalDate.now(zone)
     private fun LocalDate.millis() = atStartOfDay(zone).toInstant().toEpochMilli()
@@ -34,7 +34,7 @@ class LongHistoryTest {
     private val all = mutableListOf<TxnEntity>()
 
     @Before fun seed() = runBlocking {
-        db = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, BurrowDatabase::class.java).build()
+        db = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, UnspentDatabase::class.java).build()
         fun account(name: String, type: String) = AccountEntity(name = name, type = type, currency = "INR", openingBalance = 0, colorHue = 0f, icon = "x", createdAt = 0)
         val ids = listOf(
             "HDFC" to AccountType.BANK, "SBI" to AccountType.BANK, "Cash" to AccountType.CASH, "Paytm" to AccountType.WALLET,

@@ -175,3 +175,11 @@ tailrec fun android.content.Context.findActivity(): android.app.Activity? = when
     is android.content.ContextWrapper -> baseContext.findActivity()
     else -> null
 }
+
+/** "A, B and C" in the app's language. */
+@androidx.compose.runtime.Composable
+fun joinedNames(names: List<String>): String {
+    val locale = androidx.compose.ui.platform.LocalContext.current.resources.configuration.locales[0]
+    // British English writes no comma before "and", as the app does everywhere.
+    return android.icu.text.ListFormatter.getInstance(if (locale.language == "en") java.util.Locale.UK else locale).format(names)
+}

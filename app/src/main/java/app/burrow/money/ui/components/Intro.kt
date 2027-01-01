@@ -1,6 +1,7 @@
 package app.burrow.money.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,15 +9,19 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -26,6 +31,7 @@ import app.burrow.money.R
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import app.burrow.money.ui.theme.UnspentType
 
 /** Step dots (Welcome, Auto-capture intro): the current one is a 24 dp pill. */
 @Composable
@@ -50,6 +56,47 @@ fun IntroPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
     )
 }
 
+/**
+ * An intro page above its buttons (Welcome 01, Auto-capture 45–47): blocks down the middle, with [gaps] above
+ * each and under the last. On a shorter screen the page fits itself so the buttons never cut it: the gaps
+ * close to half, then the last block goes if it is [optionalLast] (Welcome's facts), then the picture (block
+ * [panel]) gets smaller. Only when that isn't enough (large text) does it scroll. Goes inside a vertical
+ * scroll that fills its space: the least height is the room there is.
+ */
+@Composable
+fun IntroPage(modifier: Modifier, gaps: List<Dp>, panel: Int, optionalLast: Boolean = false, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val all = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val room = constraints.minHeight
+        val px = gaps.map { it.roundToPx() }
+        val shown = if (optionalLast && all.sumOf { it.height } + px.sumOf { it / 2 } > room) all.dropLast(1) else all
+        val full = px.take(shown.size) + px.last()
+        val over = shown.sumOf { it.height } + full.sumOf { it / 2 } - room
+        val scale = (1f - over.coerceAtLeast(0).toFloat() / shown[panel].height).takeIf { it >= INTRO_PANEL_LEAST } ?: 1f
+        val heights = shown.mapIndexed { i, p -> if (i == panel) (p.height * scale).toInt() else p.height }
+        // How far the gaps open between half and full, for the room left.
+        val half = full.sumOf { it / 2 }
+        val open = ((room - heights.sum() - half).toFloat() / (full.sum() - half).coerceAtLeast(1)).coerceIn(0f, 1f)
+        val spaces = full.map { it / 2 + ((it - it / 2) * open).toInt() }
+        layout(constraints.maxWidth, maxOf(room, heights.sum() + spaces.sum())) {
+            var y = 0
+            shown.forEachIndexed { i, p ->
+                y += spaces[i]
+                val x = (constraints.maxWidth - p.width) / 2
+                if (i == panel && scale < 1f) p.placeRelativeWithLayer(x, y) {
+                    scaleX = scale
+                    scaleY = scale
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                } else p.placeRelative(x, y)
+                y += heights[i]
+            }
+        }
+    }
+}
+
+/** An intro's picture gets no smaller than this; past it the page scrolls. */
+private const val INTRO_PANEL_LEAST = 0.65f
+
 /** A white card inside the panel, slightly tilted like the design. */
 @Composable
 fun IntroCard(modifier: Modifier = Modifier, tilt: Float = 0f, content: @Composable RowScope.() -> Unit) {
@@ -71,12 +118,30 @@ fun IntroTile(modifier: Modifier = Modifier, tilt: Float = 0f, content: @Composa
     )
 }
 
-/** The Burrow mark on a rounded square (Welcome, About). */
+/** What the app covers, under Welcome's line (01): outlined pills, nothing to tap. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun BurrowLogo(size: Dp, modifier: Modifier = Modifier) {
+fun IntroFacts(facts: List<Pair<Int, Int>>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Box(modifier.size(size).clip(app.burrow.money.ui.theme.Shapes.logo(size)).background(c.primary), contentAlignment = Alignment.Center) {
-        // The mark takes the launcher icon's share of the tile (44 of 72 dp; tools/burrow_mark.py): 0.733 × 20/24.
-        Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.733f))
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        facts.forEach { (icon, label) ->
+            Row(
+                Modifier.heightIn(min = Size.chip).border(Size.outline, c.outline, Shapes.pill).padding(horizontal = Space.block),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small),
+            ) {
+                Icon(painterResource(icon), null, tint = c.onSurfaceVariant, modifier = Modifier.size(Size.iconSmall))
+                Text(stringResource(label), style = UnspentType.button, color = c.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** The Unspent mark on a rounded square of the chosen colour (Welcome, About), at the launcher icon's scale. */
+@Composable
+fun UnspentLogo(size: Dp, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Box(modifier.size(size).clip(Shapes.logo(size)).background(c.primary), contentAlignment = Alignment.Center) {
+        // The mark takes the launcher icon's share of the tile (234 of 512 wide; 452 in its own file): 234/452.
+        Icon(painterResource(R.drawable.ic_notification), null, tint = c.onPrimary, modifier = Modifier.size(size * 0.518f))
     }
 }

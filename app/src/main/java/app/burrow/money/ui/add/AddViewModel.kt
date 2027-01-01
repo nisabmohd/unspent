@@ -67,7 +67,10 @@ data class AddForm(
     val settleRemind: Boolean = true,
     /** The Favourite chip (04): also keep this as a one-tap favourite. */
     val favourite: Boolean = false,
-)
+) {
+    /** Pays from [id]. When that is where a transfer goes, the two change places: never SBI → SBI. */
+    fun paidFrom(id: Long?) = copy(accountId = id, toAccountId = if (id == toAccountId) accountId else toAccountId)
+}
 
 /** A Paid to suggestion (87): a payee and the category it usually goes to. */
 @Immutable
@@ -220,9 +223,7 @@ class AddViewModel(
         viewModelScope.launch {
             val s = app.settings.settings.first()
             val accounts = repo.accounts.first()
-            // The user's own accounts first: a sample one was picked by default and stayed forever (QA 12 Nov).
             val pay = accounts.filter { it.account.type != AccountType.LOAN && it.account.type != AccountType.SAVINGS }
-                .sortedBy { it.account.isSample }
             val source = (if (editId != 0L) editId else duplicateId).takeIf { it != 0L }?.let { repo.get(it) }
             original = source?.takeIf { editId != 0L }
             val capture = captureId.takeIf { it != 0L }?.let { app.capture.get(it) }
@@ -286,7 +287,7 @@ class AddViewModel(
     override fun setInput(input: AmountInput) = edit { it.copy(input = input) }
     override fun evaluate() = edit { it.copy(input = it.input.evaluated()) }
     override fun setCategory(id: Long) { picked = true; edit { it.copy(categoryId = id) } }
-    override fun setAccount(id: Long) = edit { it.copy(accountId = id) }
+    override fun setAccount(id: Long) = edit { it.paidFrom(id) }
     override fun setToAccount(id: Long) = edit { it.copy(toAccountId = id) }
     override fun setNote(text: String) = edit { it.copy(note = text) }
 
@@ -322,7 +323,7 @@ class AddViewModel(
         picked = true
         // The account only if it can still pay (not closed or turned into a loan since).
         val account = r.accountId.takeIf { id -> accounts.any { it.account.id == id } }
-        edit { it.copy(input = AmountInput.of(r.amount, digits), payee = r.payee.orEmpty(), categoryId = r.categoryId, accountId = account ?: it.accountId) }
+        edit { it.copy(input = AmountInput.of(r.amount, digits), payee = r.payee.orEmpty(), categoryId = r.categoryId).paidFrom(account ?: it.accountId) }
         refreshSuggestions()
     }
 
@@ -401,7 +402,6 @@ class AddViewModel(
                 source = base?.source ?: if (captureId != 0L) app.capture.get(captureId)?.source ?: "MANUAL" else "MANUAL",
                 // Money lent out isn't spending; money borrowed isn't income.
                 excludeFromStats = (base?.excludeFromStats ?: false) || (lend == Lend.LENT && f.type == TxnType.EXPENSE) || (lend == Lend.BORROWED && f.type == TxnType.INCOME),
-                isSample = base?.isSample ?: false,
                 createdAt = base?.createdAt ?: now,
                 updatedAt = now,
                 status = if (s.upcoming) TxnStatus.UPCOMING else TxnStatus.POSTED,

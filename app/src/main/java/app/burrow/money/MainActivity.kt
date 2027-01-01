@@ -21,9 +21,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.burrow.money.ui.nav.BurrowNavHost
+import app.burrow.money.ui.nav.UnspentNavHost
 import app.burrow.money.ui.nav.OpenFromNotification
-import app.burrow.money.ui.theme.BurrowTheme
+import app.burrow.money.ui.theme.UnspentTheme
 import app.burrow.money.ui.theme.isDark
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
         drawEdgeToEdge(dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent)
-        val container = (application as BurrowApp).container
+        val container = (application as UnspentApp).container
         if (locked.value == null) lifecycleScope.launch { locked.value = savedInstanceState?.getBoolean(KEY_LOCKED) ?: container.settings.settings.first().appLock }
         setContent {
             // Null until DataStore has loaded, so the first real frame already has the right theme.
@@ -110,8 +110,8 @@ class MainActivity : ComponentActivity() {
             }
             val isLocked by locked.collectAsStateWithLifecycle()
             val view = androidx.compose.ui.platform.LocalView.current
-            val haptics = remember(view) { app.burrow.money.ui.components.BurrowHapticFeedback(view) }
-            BurrowTheme(current.theme) {
+            val haptics = remember(view) { app.burrow.money.ui.components.UnspentHapticFeedback(view) }
+            UnspentTheme(current.theme) {
                 CompositionLocalProvider(androidx.compose.ui.platform.LocalHapticFeedback provides haptics, LocalMoney provides money, app.burrow.money.ui.LocalDatePrefs provides datePrefs, app.burrow.money.ui.LocalListPrefs provides listPrefs, LocalRevealAmounts provides (if (current.hideAmounts) ({ revealed = !revealed }) else null)) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         val open by pending.collectAsStateWithLifecycle()
@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                                 androidx.compose.foundation.layout.Box(
                                     if (isLocked == true) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize(),
-                                ) { BurrowNavHost(container, current, open, onOpened = { pending.value = null }) }
+                                ) { UnspentNavHost(container, current, open, onOpened = { pending.value = null }) }
                                 if (isLocked == true) PinScreen(
                                     PinMode.UNLOCK,
                                     check = { pin -> container.settings.pinHash()?.let { PinHash.matches(pin, it) } == true },
@@ -159,7 +159,7 @@ class MainActivity : ComponentActivity() {
         }
         if (stoppedAt == 0L) return
         val away = SystemClock.elapsedRealtime() - stoppedAt
-        val container = (application as BurrowApp).container
+        val container = (application as UnspentApp).container
         lifecycleScope.launch {
             val s = container.settings.settings.first()
             if (s.appLock && away >= s.lockAfterSeconds * 1_000L) locked.value = true
@@ -185,7 +185,7 @@ class MainActivity : ComponentActivity() {
             ACTION_OPEN_INSIGHTS -> OpenFromNotification.Insights
             ACTION_OPEN_CAPTURE -> intent.getLongExtra(EXTRA_ID, 0L).let { id ->
                 // Edit on the capture notification: the notification goes once New expense opens.
-                (application as BurrowApp).container.notifier.cancel(id)
+                (application as UnspentApp).container.notifier.cancel(id)
                 OpenFromNotification.EditCapture(id)
             }
             ACTION_OPEN_TXN -> OpenFromNotification.Txn(intent.getLongExtra(EXTRA_ID, 0L))

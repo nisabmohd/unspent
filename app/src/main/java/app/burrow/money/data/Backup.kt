@@ -12,7 +12,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.room.withTransaction
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.domain.BackupCrypto
 import app.burrow.money.notify.runBillReminders
 import app.burrow.money.notify.runMonthlySummary
@@ -82,6 +82,8 @@ data class BackupSettings(
     val weekStart: String? = null,
     val currencyDisplay: String? = null,
     val decimals: String? = null,
+    /** Accounts found in messages that were dismissed (0.5.0): still never asked about after a restore. */
+    val dismissedAccounts: Set<String>? = null,
 )
 
 /** The backed-up part of [Settings]. */
@@ -96,7 +98,7 @@ fun Settings.toBackup() = BackupSettings(
     onPaymentFound = onPaymentFound, showTime = showTime, countUpcoming = countUpcoming, upcomingLowersSafe = upcomingLowersSafe,
     confirmDelete = confirmDelete, swipeRight = swipeRight, swipeLeft = swipeLeft,
     numberFormat = numberFormat ?: "AUTO", dateFormat = dateFormat, weekStart = weekStart,
-    currencyDisplay = currencyDisplay, decimals = decimals,
+    currencyDisplay = currencyDisplay, decimals = decimals, dismissedAccounts = dismissedAccounts,
 )
 
 /** Everything in a backup file, as JSON before it is sealed. Message text is never included. */
@@ -134,14 +136,15 @@ data class BackupData(
 @Serializable
 data class BackupBlob(val path: String, val data: String)
 
-/** A backup in the folder: "burrow-2026-10-18-1204.burrow" (date and transaction count in the name). */
+/** A backup in the folder: "unspent-2026-10-18-1204.unspent" (date and transaction count in the name); one made
+ *  before the rename to Unspent (0.5.0) is "burrow-2026-10-18-1204.burrow" and still lists and restores. */
 data class BackupFile(val uri: Uri, val name: String, val date: LocalDate?, val txns: Int?)
 
 /**
  * Encrypted backups (Day 23, docs/DATA.md § Backup): one file in a folder the user picks (Storage
  * Access Framework), by hand or on a schedule, the last 7 kept. Restore replaces everything.
  */
-class BackupManager(private val context: Context, private val db: BurrowDatabase, private val settings: SettingsRepository) {
+class BackupManager(private val context: Context, private val db: UnspentDatabase, private val settings: SettingsRepository) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     suspend fun snapshot(): BackupData = withContext(Dispatchers.IO) {
@@ -167,11 +170,11 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
         val folder = s.backupFolder?.let(Uri::parse) ?: error("no folder")
         val password = settings.sealedBackupPassword()?.let(PasswordVault::open) ?: error("no password")
         val data = snapshot()
-        val name = "burrow-${LocalDate.now()}-${data.txns.count { !it.isSample }}.burrow"
+        val name = "unspent-${LocalDate.now()}-${data.txns.size}.unspent"
         val sealed = BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray())
         val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
         // Today's backup replaces an earlier one from today.
-        list().filter { it.name.startsWith("burrow-${LocalDate.now()}") }.forEach { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.uri) } }
+        list().filter { it.date == LocalDate.now() }.forEach { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.uri) } }
         val file = DocumentsContract.createDocument(context.contentResolver, parent, "application/octet-stream", name) ?: error("can't create file")
         context.contentResolver.openOutputStream(file)?.use { it.write(sealed) } ?: error("can't write file")
         list().drop(KEEP).forEach { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.uri) } }
@@ -186,7 +189,16 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
     suspend fun sealedWithSavedPassword(): Pair<ByteArray, Int>? = withContext(Dispatchers.IO) {
         val password = settings.sealedBackupPassword()?.let(PasswordVault::open) ?: return@withContext null
         val data = snapshot()
-        BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray()) to data.txns.count { !it.isSample }
+        BackupCrypto.seal(json.encodeToString(BackupData.serializer(), data).toByteArray(), password.toCharArray()) to data.txns.size
+    }
+
+    /** The picked folder was deleted, or Android no longer lets Unspent in (334). */
+    suspend fun folderMissing(uri: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val tree = uri.toUri()
+            val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            context.contentResolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.moveToFirst() } != true
+        }.getOrDefault(true)
     }
 
     /** Backups in the folder, newest first. */
@@ -209,8 +221,8 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
         out.sortedByDescending { it.name }
     }
 
-    /** "Documents/Burrow" from the folder the user picked. */
-    /** The folder's name as the system shows it ("Download", "Burrow"); some document IDs are only numbers. */
+    /** "Documents/Unspent" from the folder the user picked. */
+    /** The folder's name as the system shows it ("Download", "Unspent"); some document IDs are only numbers. */
     fun folderLabel(uri: String): String = runCatching {
         val tree = uri.toUri()
         val id = DocumentsContract.getTreeDocumentId(tree)
@@ -246,6 +258,7 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
             b.putPeople(data.people); b.putTags(data.tags); b.putTxnTags(data.txnTags); b.putAttachments(data.attachments); b.putRates(data.rates)
             b.putSplits(data.splits); b.putFavourites(data.favourites); b.putImportMaps(data.importMaps)
             b.putCards(data.cards); b.cardsFromAccounts(); b.putDeposits(data.deposits)
+            db.clearSamples() // a backup from before 0.5.0 may hold the made-up month
         }
         // Attachment files go back into app storage (only under files/attachments/).
         java.io.File(context.filesDir, Attachments.DIR).deleteRecursively()
@@ -257,10 +270,11 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
             }
         }
         settings.restore(data.settings)
-        settings.setSamplesDone()
+        settings.setSamplesCleared()
         settings.setOnboarded()
         // Restored reminder times and switches take effect now, not at the next app start.
-        (context.applicationContext as? BurrowApp)?.container?.let { c ->
+        (context.applicationContext as? UnspentApp)?.container?.let { c ->
+            runCatching { c.money.ensureAccount() }
             runCatching { c.capture.repairShortSenders() }
             runCatching { c.runBillReminders() }
             runCatching { c.scheduleWeeklyReview() }
@@ -288,20 +302,21 @@ class BackupManager(private val context: Context, private val db: BurrowDatabase
             "WEEKLY" -> last == null || last.isBefore(LocalDateTime.now().minusDays(6).minusHours(20))
             else -> false
         }
-        if (due && s.backupFolder != null && s.hasBackupPassword) runCatching { backUpNow() }
+        if (due && s.backupFolder != null && s.hasBackupPassword) runCatching { backUpNow() }.onFailure { settings.setBackupFailed() }
         schedule()
     }
 
     private companion object {
         const val KEEP = 7
-        val NAME = Regex("burrow-(\\d{4}-\\d{2}-\\d{2})(?:-(\\d+))?\\.burrow")
+        // "unspent-2026-10-18-1204.unspent", and "burrow-….burrow" from before the rename to Unspent (0.5.0).
+        val NAME = Regex("(?:unspent|burrow)-(\\d{4}-\\d{2}-\\d{2})(?:-(\\d+))?\\.(?:unspent|burrow)")
     }
 }
 
 /** The daily backup check. */
 class BackupAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val container = (context.applicationContext as BurrowApp).container
+        val container = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         container.appScope.launch {
             try {
@@ -345,3 +360,9 @@ object PasswordVault {
         return String(cipher.doFinal(bytes, 12, bytes.size - 12))
     }
 }
+
+/**
+ * The backup password as Backup shows it once set (user, 10 Dec): "••••d123". Always four dots, so the
+ * length doesn't show, then the last 4 characters (the last 2 under 8, as the shortest allowed is 6).
+ */
+fun passwordHint(password: String): String = "••••" + password.takeLast(if (password.length >= 8) 4 else 2)

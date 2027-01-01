@@ -107,7 +107,7 @@ class NewBillViewModel(
 
     val state: StateFlow<NewBillState?> = combine(form, money.categories, money.accounts) { f, cats, accs ->
         f ?: return@combine null
-        NewBillState(f, editId != 0L, cats.filter { it.kind == CategoryKind.EXPENSE }, accs.filter { it.account.type != AccountType.LOAN && it.account.type != AccountType.SAVINGS })
+        NewBillState(f, editId != 0L, cats.filter { it.kind == CategoryKind.EXPENSE }, accs.filter { it.account.type != AccountType.LOAN && it.account.type != AccountType.SAVINGS && it.account.id != original?.toAccountId }) // a card's bill is never paid from that card
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
@@ -147,7 +147,6 @@ class NewBillViewModel(
                     kind = f.kind, name = f.name.trim(), amount = s.amountMinor(digits), accountId = f.accountId!!, categoryId = f.categoryId,
                     repeatRule = f.repeat.encode(), onDue = f.onDue,
                     startDate = base?.startDate ?: today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-                    isSample = false,
                 ),
             )
             onSaved()

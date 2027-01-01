@@ -40,7 +40,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import app.burrow.money.R
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -58,7 +58,7 @@ fun PayeeField(value: String, onChange: (String) -> Unit, placeholder: String, c
     val text = rememberFieldText(value)
     BasicTextField(
         value = text.field, onValueChange = { text.typed(it, onChange) }, singleLine = true,
-        textStyle = BurrowType.bodyLarge.copy(color = c.onSurface),
+        textStyle = UnspentType.bodyLarge.copy(color = c.onSurface),
         cursorBrush = SolidColor(c.primary), interactionSource = interaction,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
@@ -73,7 +73,7 @@ fun PayeeField(value: String, onChange: (String) -> Unit, placeholder: String, c
             ) {
                 lead()
                 Box(Modifier.weight(1f)) {
-                    if (text.field.text.isEmpty()) Text(placeholder, style = BurrowType.bodyLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    if (text.field.text.isEmpty()) Text(placeholder, style = UnspentType.bodyLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     field()
                 }
                 if (text.field.text.isNotEmpty()) {
@@ -135,8 +135,8 @@ fun FormChip(
             circle?.invoke()
             if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(Size.iconSmall))
             // Large text: the chip may take the row's width, so a category's name is never cut ("Food & drin…").
-            Text(label, style = BurrowType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = if (isLargeText()) Size.payeeMaxWidth else Size.payeeMaxWidth / 2))
-            if (trailing != null) Text(trailing, style = BurrowType.body, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(label, style = UnspentType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = if (isLargeText()) Size.payeeMaxWidth else Size.payeeMaxWidth / 2))
+            if (trailing != null) Text(trailing, style = UnspentType.body, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

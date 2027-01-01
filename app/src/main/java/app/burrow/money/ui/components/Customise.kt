@@ -35,7 +35,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import app.burrow.money.R
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -43,7 +43,7 @@ import app.burrow.money.ui.theme.Space
 /*
  * The four blocks every Customise tab is built from (docs/DESIGN.md § Simple, not bare):
  * choice tiles (pick one), toggle tiles (pick many), ordered rows (show/hide + move), switch rows
- * (a ListRow with a BurrowSwitch). Plus PickList: a grouped list with round radio marks (80, 85).
+ * (a ListRow with an UnspentSwitch). Plus PickList: a grouped list with round radio marks (80, 85).
  */
 
 /**
@@ -89,8 +89,8 @@ fun <T> ChoiceTiles(options: List<Choice<T>>, selected: T, onSelect: (T) -> Unit
                 ) {
                     o.icon?.let { IconCircle(it, container = if (on) c.primary else null, content = if (on) c.onPrimary else null) }
                     Column(Modifier.weight(1f)) {
-                        Text(o.title, style = BurrowType.titleSmall, color = if (on) c.onPrimaryContainer else c.onSurface)
-                        o.line?.let { Text(it, style = BurrowType.body, color = if (on) c.onPrimaryContainer else c.onSurfaceVariant) }
+                        Text(o.title, style = UnspentType.titleSmall, color = if (on) c.onPrimaryContainer else c.onSurface)
+                        o.line?.let { Text(it, style = UnspentType.body, color = if (on) c.onPrimaryContainer else c.onSurfaceVariant) }
                     }
                     CheckBadge(on)
                 }
@@ -99,7 +99,7 @@ fun <T> ChoiceTiles(options: List<Choice<T>>, selected: T, onSelect: (T) -> Unit
         return
     }
     val measurer = rememberTextMeasurer()
-    val titleStyle = BurrowType.label
+    val titleStyle = UnspentType.label
     val density = LocalDensity.current
     BoxWithConstraints(modifier) {
     val width = maxWidth // read here, not only inside the lambda below, so the scope counts as used
@@ -136,18 +136,18 @@ fun <T> ChoiceTiles(options: List<Choice<T>>, selected: T, onSelect: (T) -> Unit
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(Space.group, if (pill) Alignment.CenterHorizontally else Alignment.Start),
                             ) {
-                                val style = if (o.line != null) BurrowType.label else BurrowType.button
+                                val style = if (o.line != null) UnspentType.label else UnspentType.button
                                 androidx.compose.foundation.text.BasicText(
                                     o.title, style = style.copy(color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = BurrowType.label.fontSize, maxFontSize = style.fontSize),
+                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = UnspentType.label.fontSize, maxFontSize = style.fontSize),
                                     modifier = Modifier.weight(1f, fill = !pill),
                                 )
                                 if (on) CheckBadge(true)
                             }
                             o.line?.let {
                                 androidx.compose.foundation.text.BasicText(
-                                    it, style = BurrowType.title.copy(color = fg), maxLines = 1,
-                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = BurrowType.label.fontSize, maxFontSize = BurrowType.title.fontSize),
+                                    it, style = UnspentType.title.copy(color = fg), maxLines = 1,
+                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = UnspentType.label.fontSize, maxFontSize = UnspentType.title.fontSize),
                                 )
                             }
                         }
@@ -185,7 +185,7 @@ fun ToggleTiles(options: List<Toggle>, onToggle: (String, Boolean) -> Unit, onLa
                         CheckBadge(o.on, Modifier.align(Alignment.TopEnd), ring = true)
                         Column(Modifier.align(Alignment.Center).padding(top = Space.small), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.small)) {
                             IconCircle(o.icon, container = if (o.on) c.primaryContainer else c.surfaceContainer, content = if (o.on) c.onPrimaryContainer else c.onSurfaceVariant)
-                            Text(o.title, style = BurrowType.button, color = if (o.on) c.onSecondaryContainer else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
+                            Text(o.title, style = UnspentType.button, color = if (o.on) c.onSecondaryContainer else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
                         }
                     }
                 }
@@ -218,7 +218,7 @@ fun OrderedRow(
                 Box(Modifier.alpha(if (on) 1f else HIDDEN_ALPHA)) { IconCircle(icon) }
             }
         },
-        trailing = { BurrowSwitch(on, onToggle) },
+        trailing = { UnspentSwitch(on, onToggle) },
     )
 }
 

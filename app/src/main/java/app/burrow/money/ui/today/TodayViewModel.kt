@@ -2,6 +2,7 @@ package app.burrow.money.ui.today
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import app.burrow.money.ui.setup.backupOn
 import androidx.lifecycle.viewModelScope
 import app.burrow.money.data.CaptureRepository
 import app.burrow.money.data.CategoryEntity
@@ -60,7 +61,6 @@ data class Widgets(
 data class TodayUiState(
     val hero: HeroState,
     val recent: List<TxnView>,
-    val hasSamples: Boolean,
     /** No transactions at all: Today shows only the empty state. */
     val isEmpty: Boolean,
     val toReview: Int,
@@ -79,12 +79,20 @@ data class TodayUiState(
     val showTime: Boolean,
     /** "₹35,449 coming up this week · 3 payments · Netflix today" (04): this week's coming-up items. */
     val comingThisWeek: List<app.burrow.money.ui.plan.ComingItem> = emptyList(),
+    val mailCapture: Boolean = false,
+    val backupOn: Boolean = false,
+    /** The setup card was answered with Not now. */
+    val setupOff: Boolean = false,
+    /** Accounts messages name that you don't have. */
+    val found: List<app.burrow.money.capture.FoundAccount> = emptyList(),
+    /** "Small payments may skip SMS" (India, from 2027). */
+    val mailNote: Boolean = false,
 )
 
 /** Today (04–10): the budget hero, notes, widgets, Recent. */
 class TodayViewModel(
     private val repo: MoneyRepository,
-    capture: CaptureRepository,
+    private val capture: CaptureRepository,
     private val settings: SettingsRepository,
     private val plan: PlanRepository,
     monthStartDay: Int,
@@ -155,30 +163,34 @@ class TodayViewModel(
         combine(repo.spent(period), next.spentToday(today), combine(coming, settings.settings) { c, s -> app.burrow.money.ui.plan.comingUpDue(c, period, s.upcomingLowersSafe) }) { a, b, c -> Triple(a, b, c) },
         plan.budgets(period),
         repo.latest(RECENT_MAX),
-        repo.hasSamples,
         repo.txnCount,
-    ) { (spent, spentToday, due), (overall, _), recent, samples, count ->
-        Triple(HeroState(period, period.daysLeft(today), spent, overall?.amount, digits, spentToday, due), recent, samples to (count == 0))
+    ) { (spent, spentToday, due), (overall, _), recent, count ->
+        Triple(HeroState(period, period.daysLeft(today), spent, overall?.amount, digits, spentToday, due), recent, count == 0)
     }
 
-    val state: StateFlow<TodayUiState?> = combine(money, combine(capture.reviewCount, capture.notUnderstoodCount, ::Pair), settings.settings, widgets, coming) { (hero, recent, flags), (review, missed), s, w, c ->
+    val state: StateFlow<TodayUiState?> = combine(money, combine(capture.reviewCount, capture.notUnderstoodCount, capture.foundAccounts, ::Triple), settings.settings, widgets, coming) { (hero, recent, isEmpty), (review, missed, found), s, w, c ->
         TodayUiState(
-            hero, recent.filter { it.txn.status == app.burrow.money.data.TxnStatus.POSTED }.take(s.homeRecentCount), flags.first, flags.second,
+            hero, recent.filter { it.txn.status == app.burrow.money.data.TxnStatus.POSTED }.take(s.homeRecentCount), isEmpty,
             review, missed, s.smsCapture, s.notificationCapture, s.homeWidgets, w,
             s.homeTopCard, s.homeWidgetOrder, s.homeShowReview, w.netWorth, s.showTime,
             c.filter { it.group == app.burrow.money.ui.plan.ComingGroup.OVERDUE || it.group == app.burrow.money.ui.plan.ComingGroup.THIS_WEEK },
+            s.mailCapture, s.backupOn, s.setupOff, found, app.burrow.money.ui.setup.showsMailNote(s, today),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun removeSamples() {
-        viewModelScope.launch { repo.removeSamples() }
-    }
 
     fun markPaid(occurrenceId: Long, onDone: (suspend () -> Unit) -> Unit) {
         viewModelScope.launch { plan.markPaid(occurrenceId)?.let(onDone) }
     }
 
 
+
+    fun setSetupOff(off: Boolean) { viewModelScope.launch { settings.setSetupOff(off) } }
+    fun setMail(on: Boolean) { viewModelScope.launch { settings.setMailCapture(on) } }
+    fun setMailNoteOff(off: Boolean) { viewModelScope.launch { settings.setMailNoteOff(off) } }
+    fun dismissFound(list: List<app.burrow.money.capture.FoundAccount>, dismiss: Boolean) {
+        viewModelScope.launch { if (dismiss) capture.dismissAccounts(list) else capture.undismissAccounts(list) }
+    }
 
     private companion object {
         /** Enough rows to fill the largest Recent choice (10) after upcoming ones are left out. */

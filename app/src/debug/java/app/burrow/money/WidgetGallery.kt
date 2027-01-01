@@ -30,7 +30,7 @@ class WidgetGallery : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val app = (application as BurrowApp).container
+        val app = (application as UnspentApp).container
         val which = intent.getStringExtra("which")
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(32), dp(16), dp(32)) }
         setContentView(ScrollView(this).apply { addView(list) })

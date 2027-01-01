@@ -1,4 +1,4 @@
-"""Small helpers for driving the Burrow app on an emulator or phone over adb.
+"""Small helpers for driving the Unspent app on an emulator or phone over adb.
 
 Only the Python standard library; finds elements by their visible text or TalkBack label
 (content description), so checks don't depend on screen coordinates.

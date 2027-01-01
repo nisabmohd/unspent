@@ -33,9 +33,9 @@ import app.burrow.money.data.OnDue
 import app.burrow.money.domain.Repeat
 import app.burrow.money.ui.DateText
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonGroup
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
@@ -141,7 +141,7 @@ fun BillScreen(vm: BillViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, re
                     onDueTitle(b.onDue), 3, 4,
                     supporting = if (b.remindersOn) androidx.compose.ui.res.pluralStringResource(R.plurals.reminder_at, b.remindDaysBefore, minutesLabel(reminderMinutes) /* the one reminder time from Notifications (160) */, b.remindDaysBefore) else stringResource(R.string.reminders_off),
                     lead = { IconCircle(painterResource(R.drawable.ic_notifications_duotone)) },
-                    trailing = { BurrowSwitch(b.remindersOn, vm::setReminders) },
+                    trailing = { UnspentSwitch(b.remindersOn, vm::setReminders) },
                 )
             }
             if (s.paidBefore.isNotEmpty()) {
@@ -159,15 +159,15 @@ fun BillScreen(vm: BillViewModel, onBack: () -> Unit, onEdit: (Long) -> Unit, re
             }
             if (s.current != null) {
                 Row(Modifier.fillMaxWidth().padding(top = Space.small), horizontalArrangement = Arrangement.spacedBy(Space.inline)) {
-                    BurrowButton(stringResource(R.string.skip), { vm.skip { undo -> snackbar.show(context.getString(R.string.skipped), undo) } }, Modifier.weight(1f), ButtonKind.TONAL)
-                    BurrowButton(
+                    UnspentButton(stringResource(R.string.skip), { vm.skip { undo -> snackbar.show(context.getString(R.string.skipped), undo) } }, Modifier.weight(1f), ButtonKind.TONAL)
+                    UnspentButton(
                         stringResource(if (income) R.string.mark_received else R.string.mark_paid),
                         { vm.markPaid { undo -> snackbar.show(context.getString(if (income) R.string.marked_received else R.string.marked_paid), undo) } },
                         Modifier.weight(1f), icon = painterResource(R.drawable.ic_check_regular),
                     )
                 }
             }
-            BurrowButton(stringResource(R.string.delete_bill), { confirmDelete = true }, Modifier.fillMaxWidth(), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular))
+            UnspentButton(stringResource(R.string.delete_bill), { confirmDelete = true }, Modifier.fillMaxWidth(), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular))
         }
     }
     if (confirmDelete) {
@@ -207,7 +207,7 @@ fun NewBillScreen(vm: NewBillViewModel, onClose: () -> Unit, onSaved: () -> Unit
             painterResource(R.drawable.ic_close_regular), stringResource(R.string.close), onClose,
             title = stringResource(if (s.isEdit) R.string.edit_bill else R.string.new_bill),
         ) {
-            BurrowButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), { vm.save(onSaved) }, kind = if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF)
         }
         app.burrow.money.ui.components.BlockColumn(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.screen).padding(bottom = Space.screen),
@@ -263,7 +263,7 @@ fun NewBillScreen(vm: NewBillViewModel, onClose: () -> Unit, onSaved: () -> Unit
                 }
             }
             if (f.tried && !s.canSave) {
-                androidx.compose.material3.Text(stringResource(R.string.bill_cant_save), style = app.burrow.money.ui.theme.BurrowType.body, color = c.error, modifier = Modifier.padding(start = Space.grid))
+                androidx.compose.material3.Text(stringResource(R.string.bill_cant_save), style = app.burrow.money.ui.theme.UnspentType.body, color = c.error, modifier = Modifier.padding(start = Space.grid))
             }
         }
     }
@@ -292,18 +292,18 @@ private fun WeekdaySheet(start: java.time.DayOfWeek, onPick: (java.time.DayOfWee
     val dates = rememberDateText()
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val next = Repeat.Weekly(day).nextOnOrAfter(LocalDate.now())
-    app.burrow.money.ui.components.BurrowSheet(onDismiss) {
+    app.burrow.money.ui.components.UnspentSheet(onDismiss) {
         app.burrow.money.ui.components.SheetHeader(stringResource(R.string.due_every_week_on), onDismiss)
         SheetBody {
             app.burrow.money.ui.components.WeekdayRow(day, app.burrow.money.ui.LocalDatePrefs.current.weekStart, { day = it })
             androidx.compose.material3.Text(
                 stringResource(R.string.every_weekday_next, day.getDisplayName(TextStyle.FULL, java.util.Locale.getDefault()), dates.weekdayDay(next)),
-                style = app.burrow.money.ui.theme.BurrowType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                style = app.burrow.money.ui.theme.UnspentType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
         }
         app.burrow.money.ui.components.SheetFooter {
-            app.burrow.money.ui.components.BurrowButton(
+            app.burrow.money.ui.components.UnspentButton(
                 stringResource(R.string.done), { haptics.confirm(); onPick(day) }, Modifier.fillMaxWidth(), height = Size.buttonBottom,
             )
         }

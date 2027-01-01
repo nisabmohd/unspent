@@ -42,8 +42,8 @@ import app.burrow.money.data.AccountWithBalance
 import app.burrow.money.data.CategoryEntity
 import app.burrow.money.domain.DayRange
 import app.burrow.money.ui.DateText
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Chip
 import app.burrow.money.ui.components.LinkButton
@@ -54,7 +54,7 @@ import app.burrow.money.ui.components.TonalIconButton
 import app.burrow.money.ui.components.duotoneIcon
 import app.burrow.money.ui.components.tick
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -81,7 +81,7 @@ fun FilterSheet(
 ) {
     var f by remember { mutableStateOf(start) }
     val n = count(f)
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.filter), onDismiss)
         SheetBody {
             if (showType) {
@@ -109,14 +109,14 @@ fun FilterSheet(
             }
         }
         SheetFooter {
-            BurrowButton(stringResource(R.string.reset), { f = Filters(range = f.range) }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-            BurrowButton(pluralStringResource(R.plurals.show_n, n, n), { onApply(f) }, Modifier.weight(1.4f), height = Size.buttonBottom)
+            UnspentButton(stringResource(R.string.reset), { f = Filters(range = f.range) }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+            UnspentButton(pluralStringResource(R.plurals.show_n, n, n), { onApply(f) }, Modifier.weight(1.4f), height = Size.buttonBottom)
         }
     }
 }
 
 @Composable
-private fun Label(text: Int) = Text(stringResource(text), style = BurrowType.button, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(start = Space.headingInset, top = Space.small)) // every heading at 24 dp (TOKENS; the rule wins over PNG 13's 20)
+private fun Label(text: Int) = Text(stringResource(text), style = UnspentType.button, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(start = Space.headingInset, top = Space.small)) // every heading at 24 dp (TOKENS; the rule wins over PNG 13's 20)
 
 /** "1 – 19 Oct" (or "Oct 1 – 19", as the locale writes it), "19 Oct", "28 Sep – 4 Oct". */
 fun DateText.range(r: DayRange): String = when {
@@ -138,7 +138,7 @@ fun DatesSheet(start: DayRange?, onApply: (DayRange?) -> Unit, onDismiss: () -> 
     var month by remember { mutableStateOf(YearMonth.from(start?.end ?: today)) }
     val haptics = LocalHapticFeedback.current
     val picked = from?.let { DayRange(it, to ?: it) }
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.dates), onDismiss, stringResource(if (from == null || to != null) R.string.pick_start else R.string.pick_end))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.screen), horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             listOf(
@@ -162,8 +162,8 @@ fun DatesSheet(start: DayRange?, onApply: (DayRange?) -> Unit, onDismiss: () -> 
             }
         }
         SheetFooter {
-            BurrowButton(stringResource(R.string.all_dates), { onApply(null) }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-            BurrowButton(
+            UnspentButton(stringResource(R.string.all_dates), { onApply(null) }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+            UnspentButton(
                 picked?.let { stringResource(R.string.show_range, dates.range(it)) } ?: stringResource(R.string.pick_dates),
                 { picked?.let(onApply) }, Modifier.weight(1.3f), if (picked != null) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )
@@ -176,7 +176,7 @@ fun DatesSheet(start: DayRange?, onApply: (DayRange?) -> Unit, onDismiss: () -> 
 fun MonthHeader(month: YearMonth, onPrevious: () -> Unit, onNext: () -> Unit, title: String? = null) {
     val dates = rememberDateText()
     Row(Modifier.fillMaxWidth().padding(top = Space.small), verticalAlignment = Alignment.CenterVertically) {
-        Text(title ?: dates.monthYear(month.atDay(1)), style = BurrowType.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(start = Space.headingInset))
+        Text(title ?: dates.monthYear(month.atDay(1)), style = UnspentType.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(start = Space.headingInset))
         TonalIconButton(painterResource(R.drawable.ic_chevron_left_regular), stringResource(R.string.previous_month), onPrevious)
         androidx.compose.foundation.layout.Spacer(Modifier.width(Space.inline))
         TonalIconButton(painterResource(R.drawable.ic_chevron_right_regular), stringResource(R.string.next_month), onNext)
@@ -204,7 +204,7 @@ fun MonthCalendar(
     Column(verticalArrangement = Arrangement.spacedBy(Space.group)) {
         Row(Modifier.fillMaxWidth()) {
             days.forEach { d ->
-                Text(d.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = BurrowType.label, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Text(d.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = UnspentType.label, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             }
         }
         cells.chunked(7).forEach { week ->
@@ -226,7 +226,7 @@ fun MonthCalendar(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    label, style = BurrowType.body,
+                                    label, style = UnspentType.body,
                                     color = when { end -> c.onPrimary; future -> c.onSurfaceVariant.copy(alpha = app.burrow.money.ui.theme.Alpha.future); else -> c.onSurface },
                                 )
                             }
@@ -276,7 +276,7 @@ private fun RemovableChip(label: String, close: androidx.compose.ui.graphics.pai
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.small),
     ) {
-        Text(label, style = BurrowType.button, color = c.onSecondaryContainer, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(label, style = UnspentType.button, color = c.onSecondaryContainer, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         androidx.compose.material3.Icon(close, null, tint = c.onSecondaryContainer, modifier = Modifier.size(Size.iconSmall))
     }
     }

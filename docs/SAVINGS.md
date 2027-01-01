@@ -21,7 +21,7 @@ Data (later): `savings.mode` ONCE / MONTHLY / ANY; `deposit` rows (amount, rate,
 A second choice on Savings, next to How money goes in: **How it grows** — Fixed rate · Market value. Covers SIPs, funds, shares, gold, crypto and pensions worldwide without naming them, and without going online.
 | PNG | Screen | Design |
 |---|---|---|
-| 211 | Savings · Market value | header: worth now, "+₹7,200 on ₹54,000 put in" (gain or loss in words, never coloured); rows: next instalment, "Value updated 5 Oct · Market value · Burrow never looks it up"; **Update value** row; Pay instalment; Instalments |
+| 211 | Savings · Market value | header: worth now, "+₹7,200 on ₹54,000 put in" (gain or loss in words, never coloured); rows: next instalment, "Value updated 5 Oct · Market value · Unspent never looks it up"; **Update value** row; Pay instalment; Instalments |
 | 212 | Update value | ValueSheet: today's value + keypad, line "+₹9,500 on ₹54,000 put in", Cancel · Save |
 | 213 / 208 / 209 | New savings | **How it grows**: Fixed rate · Market value (connected group + helper line). Market value hides Interest and defaults Ends to "No end date" |
 | 101 | Sunday review | row "Update 1 investment · Index fund · value from 5 Oct" when a market-value account was last updated 30+ days ago |

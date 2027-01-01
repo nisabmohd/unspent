@@ -1,8 +1,8 @@
-# Burrow design guidelines
+# Unspent design guidelines
 
-Burrow is a small, private expense tracker for Android. It records payments by itself from
+Unspent is a small, private expense tracker for Android. It records payments by itself from
 bank messages, reminds you of bills, and shows what is left. These are the rules every screen follows.
-The live reference is the prototype (`design/prototype/burrow-prototype.html`, not in git) and the
+The live reference is the prototype (`design/prototype/unspent-prototype.html`, not in git) and the
 PNGs in `design/screens/` (light; `design/screens/dark/` has a few key screens in dark, not every one).
 
 ## The feel
@@ -16,11 +16,14 @@ Rose accent, Lexend, soft tonal surfaces, round shapes, no clutter. A screen sho
    Categories, Message rules) and details (account, bill, goal, budget, category, transaction).
 3. **One signal per number.** A ring *or* a bar, plus one short line ("₹710 over", "₹5,310 left").
    Never ring + bar + % + red text together.
-4. **No buttons inside cards.** One exception (user, 12 Nov: "follow the design PNG"): Review's **CheckCard**, where each found payment or message is approved right in the list (Ignore · Edit · Save). `ProjectRulesTest.noButtonsInsideCards` allows only that one. Tap the row to open it. One main action per screen: the FAB, one
-   Review (final 12 Nov, 44/116): one list of CheckCards, each approved in place (the rule 4 exception).
-   bottom button, or the single "Mark paid" on the Next-up card.
-5. **Notes go first.** Any notice (overdue, paused, suggestion, goal reached) is the first thing on
-   the page, in the one `Note` component. Colour by kind only (info rose, warning amber, error red).
+4. **No buttons inside cards.** Two exceptions: the **Note** (a question with its answers: Not now · one pill, kit 25 Dec) and
+   Review's **CheckCard**, where each found payment or message is approved right in the list (Ignore · Edit · Save; user, 12 Nov:
+   "follow the design PNG"). `ProjectRulesTest.noButtonsInsideCards` allows only CheckCard by name. Tap a row to open it. One main
+   action per screen: the FAB, one bottom button, or the single "Mark paid" on the Next-up card.
+5. **Notes go first.** Any notice (paused, review, new account, extras, over budget, goal reached, update ready) is the first
+   thing on the page, in the one `Note` component (280–294): built like a list row on primaryContainer. A chevron when the whole
+   note opens something, otherwise its actions under the words on the right. Red only for over budget; no other colours.
+   Today shows one at a time: review, extras, new account, emails, not understood; "paused" always shows.
 6. **One shape rule.** 24 dp surfaces; circles/pills for everything small or tappable.
 7. **Filters are one component.** Funnel + calendar round buttons in the header → one Filter sheet
    (Type, Accounts, Categories as wrapping chips, fits one screen) and one Dates sheet. Active
@@ -33,7 +36,7 @@ Rose accent, Lexend, soft tonal surfaces, round shapes, no clutter. A screen sho
     pages. No exclamation marks, no "Oops", no "Awesome".
 
 ## Screens, by tab
-- **Today:** hero budget → note (review / sample / paused) → widget grid (This week, Next bill,
+- **Today:** hero budget → note (review / paused) → widget grid (This week, Next bill,
   Net worth, Top category, Goal, Money in and out) → Recent. "Edit home" toggles widgets.
 - **Activity:** header funnel + calendar → search → active-filter chips → 14-day pill chart card
   (tap a day) → day groups.
@@ -140,7 +143,7 @@ an icon + label, a 22 sp value, one line and a 60 dp visual at the bottom.
 - Every string in `strings.xml`; plurals for counts. English and हिन्दी first, more by translators.
 - Per-app language (Android 13+) via `localeConfig`; applies instantly.
 - Numbers and currency follow the locale (1,00,000 in India, 100,000 elsewhere), changeable in More.
-- Copy never assumes a country. Sample data follows the user's region currency.
+- Copy never assumes a country.
 - RTL works: use start/end, never left/right; mirror chevrons and back arrows.
 
 ## Dark theme

@@ -52,13 +52,14 @@ import app.burrow.money.data.AccountWithBalance
 import app.burrow.money.data.defaultCurrency
 import app.burrow.money.domain.MoneyFormat
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.isLargeText
-import app.burrow.money.ui.components.BurrowLogo
+import app.burrow.money.ui.components.UnspentLogo
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Chip
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.IntroCard
+import app.burrow.money.ui.components.IntroPage
 import app.burrow.money.ui.components.IntroPanel
 import app.burrow.money.ui.components.IntroTile
 import app.burrow.money.ui.components.ListGroup
@@ -71,7 +72,7 @@ import app.burrow.money.ui.components.currencyIcon
 import app.burrow.money.ui.more.rememberRestoreFlow
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.accountTypeLabel
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import app.burrow.money.ui.theme.fadeThrough
@@ -89,14 +90,10 @@ data class WelcomeState(val currency: String, val accounts: List<AccountWithBala
 class WelcomeViewModel(private val app: AppContainer) : ViewModel() {
     val currency: StateFlow<String> = app.settings.settings.map { it.mainCurrency }.stateIn(viewModelScope, SharingStarted.Eagerly, defaultCurrency())
 
-    /** The user's own accounts (not the sample month's). */
-    val accounts: StateFlow<List<AccountWithBalance>> = app.money.accounts.map { l -> l.filter { !it.account.isSample } }
+    val accounts: StateFlow<List<AccountWithBalance>> = app.money.accounts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun setCurrency(code: String) = viewModelScope.launch {
-        app.settings.setMainCurrency(code)
-        app.money.resampleIn(code)
-    }
+    fun setCurrency(code: String) = viewModelScope.launch { app.settings.setMainCurrency(code) }
 
     fun remove(a: AccountEntity) = viewModelScope.launch { app.money.updateAccount(a.copy(archived = true)) }
 
@@ -107,6 +104,7 @@ class WelcomeViewModel(private val app: AppContainer) : ViewModel() {
     }
 
     fun finish(onDone: () -> Unit) = viewModelScope.launch {
+        app.money.ensureAccount() // the accounts step skipped: Cash, so a payment can be saved
         app.settings.setOnboarded()
         onDone()
     }
@@ -149,24 +147,24 @@ fun WelcomeScreen(app: AppContainer, vm: WelcomeViewModel, onAddAccount: (String
             verticalArrangement = Arrangement.spacedBy(Space.small), maxItemsInEachRow = if (isLargeText()) 1 else 2,
         ) {
             when (page) {
-                0 -> BurrowButton(stringResource(R.string.get_started), { page = 1 }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
-                1 -> BurrowButton(stringResource(R.string.continue_), { page = 2 }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
+                0 -> UnspentButton(stringResource(R.string.get_started), { page = 1 }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
+                1 -> UnspentButton(stringResource(R.string.continue_), { page = 2 }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
                 2 -> {
-                    BurrowButton(stringResource(R.string.skip_for_now), { page = 3 }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-                    BurrowButton(stringResource(R.string.continue_), { if (budget > 0) vm.setBudget(budget); page = 3 }, Modifier.weight(1f), height = Size.buttonBottom)
+                    UnspentButton(stringResource(R.string.skip_for_now), { page = 3 }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+                    UnspentButton(stringResource(R.string.continue_), { if (budget > 0) vm.setBudget(budget); page = 3 }, Modifier.weight(1f), height = Size.buttonBottom)
                 }
                 else -> {
-                    BurrowButton(stringResource(R.string.skip), { vm.finish(onDone) }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-                    BurrowButton(stringResource(R.string.done), { vm.finish(onDone) }, Modifier.weight(1f), height = Size.buttonBottom)
+                    UnspentButton(stringResource(R.string.skip), { vm.finish(onDone) }, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+                    UnspentButton(stringResource(R.string.done), { vm.finish(onDone) }, Modifier.weight(1f), height = Size.buttonBottom)
                 }
             }
         }
         if (page == 0) {
             // Wraps "Restore a backup" onto its own line when the text is large.
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = Space.screen).padding(bottom = Space.block), horizontalArrangement = Arrangement.Center) {
-                Text(stringResource(R.string.welcome_footer) + " · ", style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.welcome_footer) + " · ", style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    stringResource(R.string.restore_backup), style = BurrowType.button, color = MaterialTheme.colorScheme.primary,
+                    stringResource(R.string.restore_backup), style = UnspentType.button, color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clip(Shapes.pill).clickable(role = Role.Button) { pickFile.launch(arrayOf("*/*")) },
                 )
             }
@@ -174,42 +172,49 @@ fun WelcomeScreen(app: AppContainer, vm: WelcomeViewModel, onAddAccount: (String
     }
 }
 
-/** 01: the logo, a panel of what Burrow does, the promise. */
+/** 01: the logo, a panel of what Unspent does, the promise. */
 @Composable
-private fun Pitch(onRestore: () -> Unit) {
+internal fun Pitch(onRestore: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val money = LocalMoney.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.padding(vertical = Space.sheet), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.block)) {
-            BurrowLogo(Size.iconCircle)
-            Text(stringResource(R.string.app_name), style = BurrowType.title, color = c.onSurface)
+    IntroPage(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen),
+        gaps = listOf(Space.sheet, Space.sheet, Space.introGap, Space.sheet, Space.sheet), panel = 1, optionalLast = true,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.block)) {
+            UnspentLogo(Size.iconCircle)
+            Text(stringResource(R.string.app_name), style = UnspentType.title, color = c.onSurface)
         }
         IntroPanel {
             IntroCard(Modifier.fillMaxWidth(), tilt = -1.5f) {
                 CategoryCircle("restaurant", 28f)
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.intro_saved_title, money.plain(240_00)), style = BurrowType.titleSmall, color = c.onSurface)
-                    Text(stringResource(R.string.intro_saved_line), style = BurrowType.body, color = c.onSurfaceVariant)
+                    Text(stringResource(R.string.intro_saved_title, money.plain(240_00)), style = UnspentType.titleSmall, color = c.onSurface)
+                    Text(stringResource(R.string.intro_saved_line), style = UnspentType.body, color = c.onSurfaceVariant)
                 }
                 IconCircle(painterResource(R.drawable.ic_check_regular), container = c.primary, content = c.onPrimary)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.block)) {
                 IntroTile(Modifier.weight(1f), tilt = 1f) {
                     RingPercent(0.68f, c.primary, c.surfaceContainerHigh)
-                    Text(stringResource(R.string.welcome_left, money.short(13_600_00)), style = BurrowType.titleSmall, color = c.onSurface)
-                    Text(stringResource(R.string.welcome_budget, app.burrow.money.ui.rememberDateText().month(java.time.LocalDate.now())), style = BurrowType.label, color = c.onSurfaceVariant)
+                    Text(stringResource(R.string.welcome_left, money.short(13_600_00)), style = UnspentType.titleSmall, color = c.onSurface)
+                    Text(stringResource(R.string.welcome_budget, app.burrow.money.ui.rememberDateText().month(java.time.LocalDate.now())), style = UnspentType.label, color = c.onSurfaceVariant)
                 }
                 IntroTile(Modifier.weight(1f), tilt = 2f) {
                     CategoryCircle("movie", 285f)
-                    Text(stringResource(R.string.welcome_bill), style = BurrowType.titleSmall, color = c.onSurface)
-                    Text(stringResource(R.string.due_today), style = BurrowType.label, color = c.onSurfaceVariant)
+                    Text(stringResource(R.string.welcome_bill), style = UnspentType.titleSmall, color = c.onSurface)
+                    Text(stringResource(R.string.due_today), style = UnspentType.label, color = c.onSurfaceVariant)
                 }
             }
         }
-        Spacer(Modifier.height(Space.introGap))
-        Text(stringResource(R.string.welcome_headline), style = BurrowType.intro, color = c.onSurface, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Space.block))
-        Text(stringResource(R.string.welcome_line), style = BurrowType.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.small))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.welcome_headline), style = UnspentType.intro, color = c.onSurface, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(Space.block))
+            Text(stringResource(R.string.welcome_line), style = UnspentType.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.small))
+        }
+        app.burrow.money.ui.components.IntroFacts(
+            listOf(R.drawable.ic_sms_regular to R.string.bank_sms, R.drawable.ic_receipt_long_regular to R.string.bills, R.drawable.ic_pie_chart_regular to R.string.budgets),
+        )
     }
 }
 
@@ -217,11 +222,11 @@ private fun Pitch(onRestore: () -> Unit) {
 @Composable
 private fun StepHeading(step: Int, title: Int, line: Int) {
     val c = MaterialTheme.colorScheme
-    Text(stringResource(R.string.step_of, step, STEPS), style = BurrowType.label, color = c.primary)
+    Text(stringResource(R.string.step_of, step, STEPS), style = UnspentType.label, color = c.primary)
     Spacer(Modifier.height(Space.small))
-    Text(stringResource(title), style = BurrowType.headline, color = c.onSurface)
+    Text(stringResource(title), style = UnspentType.headline, color = c.onSurface)
     Spacer(Modifier.height(Space.small))
-    Text(stringResource(line), style = BurrowType.body, color = c.onSurfaceVariant)
+    Text(stringResource(line), style = UnspentType.body, color = c.onSurfaceVariant)
     Spacer(Modifier.height(Space.block))
 }
 
@@ -270,7 +275,8 @@ private fun AccountsStep(vm: WelcomeViewModel, onAdd: (String) -> Unit) {
             Spacer(Modifier.height(Space.block))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
-            listOf(AccountType.BANK to R.string.account_bank, AccountType.CARD to R.string.card, AccountType.WALLET to R.string.account_wallet, AccountType.CASH to R.string.account_cash, AccountType.LOAN to R.string.account_loan).forEach { (type, label) ->
+            // No Cash: skipping starts with it.
+            listOf(AccountType.BANK to R.string.account_bank, AccountType.CARD to R.string.card, AccountType.WALLET to R.string.account_wallet, AccountType.LOAN to R.string.account_loan).forEach { (type, label) ->
                 Chip(stringResource(label), false, { onAdd(type) }, icon = painterResource(R.drawable.ic_add_regular))
             }
         }

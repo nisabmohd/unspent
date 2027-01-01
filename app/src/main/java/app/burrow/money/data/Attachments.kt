@@ -15,7 +15,7 @@ import java.io.File
  * (`files/attachments/<txnId>/`), photos shrunk to ≤ 1600 px JPEG. Never leaves the phone except
  * inside an encrypted backup.
  */
-class Attachments(private val context: Context, private val db: BurrowDatabase) {
+class Attachments(private val context: Context, private val db: UnspentDatabase) {
     /** A file picked or shot while the form is open, before the transaction has an id. */
     data class Pending(val file: File, val name: String, val mime: String, val bytes: Long)
 

@@ -21,8 +21,8 @@ import app.burrow.money.data.Settings
 import app.burrow.money.data.drive.DriveAuth
 import app.burrow.money.data.drive.DriveBackupInfo
 import app.burrow.money.data.drive.DriveResult
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ConfirmDialog
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.IconCircle
@@ -161,7 +161,7 @@ fun DriveSection(app: AppContainer, settings: Settings, onNeedPassword: () -> Un
             ListRow(
                 stringResource(R.string.wifi_only), 2, 4, supporting = stringResource(R.string.wifi_only_line),
                 lead = { IconCircle(painterResource(R.drawable.ic_wifi_duotone)) },
-                trailing = { BurrowSwitch(settings.driveWifiOnly, { on -> scope.launch { app.settings.setDriveWifiOnly(on); drive.reschedule() } }) },
+                trailing = { UnspentSwitch(settings.driveWifiOnly, { on -> scope.launch { app.settings.setDriveWifiOnly(on); drive.reschedule() } }) },
             )
             ListRow(
                 account, 3, 4, supporting = stringResource(R.string.google_account),
@@ -174,7 +174,7 @@ fun DriveSection(app: AppContainer, settings: Settings, onNeedPassword: () -> Un
 
     when (sheet) {
         // Restore from Drive: the backups as rows, like the folder's backups on Backup.
-        DriveSheet.RESTORE -> BurrowSheet({ sheet = null }) {
+        DriveSheet.RESTORE -> UnspentSheet({ sheet = null }) {
             SheetHeader(stringResource(R.string.restore_from_drive), { sheet = null }, stringResource(R.string.replaces_this_phone))
             SheetBody {
                 val list = backups
@@ -204,7 +204,7 @@ fun DriveSection(app: AppContainer, settings: Settings, onNeedPassword: () -> Un
             }
         }
         // Google account: an actions sheet like a transaction's (06), the delete row last in red.
-        DriveSheet.ACCOUNT -> BurrowSheet({ sheet = null }) {
+        DriveSheet.ACCOUNT -> UnspentSheet({ sheet = null }) {
             SheetHeader(account.orEmpty(), { sheet = null }, stringResource(R.string.google_account_line))
             SheetBody {
                 ListGroup {

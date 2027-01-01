@@ -38,7 +38,7 @@ import app.burrow.money.domain.Bucket
 import app.burrow.money.domain.bucketFor
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.Bar
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CappedFontScale
 import app.burrow.money.ui.components.CenterHeader
@@ -65,7 +65,7 @@ import app.burrow.money.ui.filters.range
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.plan.DetailFrame
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -107,7 +107,7 @@ fun InsightsScreen(vm: InsightsViewModel, onCategory: (Long) -> Unit, onDayInAct
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_event_busy_regular)) },
                     title = stringResource(R.string.no_spending_in, dates.range(s.range)),
                     line = stringResource(R.string.no_spending_line),
-                    button = { BurrowButton(stringResource(R.string.change_dates), { sheet = InsightsSheet.DATES }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.change_dates), { sheet = InsightsSheet.DATES }, kind = ButtonKind.TONAL) },
                 )
                 return@Column
             }
@@ -128,7 +128,7 @@ fun InsightsScreen(vm: InsightsViewModel, onCategory: (Long) -> Unit, onDayInAct
                             visual = {
                                 if (big != null) Row(verticalAlignment = Alignment.CenterVertically) {
                                     CategoryCircle(big.categoryIcon, big.categoryHue)
-                                    Text(big.categoryName.orEmpty(), style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) TextAlign.Left else TextAlign.Right, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                    Text(big.categoryName.orEmpty(), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) TextAlign.Left else TextAlign.Right, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 }
                             },
                         )
@@ -175,8 +175,8 @@ private fun SpendCard(s: InsightsState) {
         // The x-axis keeps only the start and end dates; under it one legend: this period solid, before dashed,
         // each with its total (36). Large text puts the two entries one under the other.
         Row(Modifier.fillMaxWidth()) {
-            Text(dates.shortDay(s.range.start), style = BurrowType.label, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(dates.shortDay(s.range.end), style = BurrowType.label, color = c.onSurfaceVariant)
+            Text(dates.shortDay(s.range.start), style = UnspentType.label, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(dates.shortDay(s.range.end), style = UnspentType.label, color = c.onSurfaceVariant)
         }
         val now = @Composable { app.burrow.money.ui.components.LineLegend(stringResource(R.string.legend_period, dates.range(s.range), money.short(s.spent)), before = false) }
         val before = @Composable { app.burrow.money.ui.components.LineLegend(stringResource(R.string.legend_period, dates.range(s.previousRange), money.short(s.previousSpent)), before = true) }
@@ -196,7 +196,7 @@ private fun ByCategoryCard(s: InsightsState, onCategory: (Long) -> Unit) {
         label = stringResource(R.string.by_category),
         value = "",
         line = null,
-        trailing = { Text(s.byCategory.size.toString(), style = BurrowType.label, color = c.onSurfaceVariant) },
+        trailing = { Text(s.byCategory.size.toString(), style = UnspentType.label, color = c.onSurfaceVariant) },
     ) {
         StackBar(parts, Modifier.padding(bottom = Space.small))
         s.byCategory.forEach { share ->
@@ -205,8 +205,8 @@ private fun ByCategoryCard(s: InsightsState, onCategory: (Long) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.card),
             ) {
                 CategoryCircle(share.category.icon, share.category.colorHue)
-                Text(stringResource(R.string.share_line, share.category.name, share.percent), style = BurrowType.bodyLarge, color = c.onSurface, modifier = Modifier.weight(1f), maxLines = if (isLargeText()) 2 else 1)
-                Text(money.plain(share.total), style = BurrowType.titleSmall, color = c.onSurface)
+                Text(stringResource(R.string.share_line, share.category.name, share.percent), style = UnspentType.bodyLarge, color = c.onSurface, modifier = Modifier.weight(1f), maxLines = if (isLargeText()) 2 else 1)
+                Text(money.plain(share.total), style = UnspentType.titleSmall, color = c.onSurface)
             }
         }
     }
@@ -255,8 +255,8 @@ private fun Patterns(s: InsightsState) {
                     Column(verticalArrangement = Arrangement.spacedBy(Space.grid)) {
                         top?.next?.forEach { (name, total) ->
                             Row(Modifier.fillMaxWidth()) {
-                                Text(name, style = BurrowType.label, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                Text(money.plain(total), style = BurrowType.label, color = c.onSurface)
+                                Text(name, style = UnspentType.label, color = c.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Text(money.plain(total), style = UnspentType.label, color = c.onSurface)
                             }
                         }
                     }
@@ -283,15 +283,15 @@ private fun HeatmapCard(s: InsightsState, onDay: (LocalDate) -> Unit) {
     ) {
         // Only the top day: the month's total is already the big number at the top of Insights.
         Column(Modifier.fillMaxWidth().padding(bottom = Space.card)) {
-            Text(top?.let { dates.shortDay(it.key) } ?: "–", style = BurrowType.title, color = c.onSurface)
-            Text(stringResource(R.string.top_day, money.plain(top?.value ?: 0)), style = BurrowType.body, color = c.onSurfaceVariant)
+            Text(top?.let { dates.shortDay(it.key) } ?: "–", style = UnspentType.title, color = c.onSurface)
+            Text(stringResource(R.string.top_day, money.plain(top?.value ?: 0)), style = UnspentType.body, color = c.onSurfaceVariant)
         }
         val first = app.burrow.money.ui.LocalDatePrefs.current.weekStart
         val lead = (s.heatMonth.atDay(1).dayOfWeek.value - first.value + 7) % 7
         val cells = List(lead) { null } + (1..s.heatMonth.lengthOfMonth()).map { s.heatMonth.atDay(it) }
         Row(Modifier.fillMaxWidth()) {
             (0 until 7).forEach { i ->
-                Text(first.plus(i.toLong()).getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = BurrowType.label, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Text(first.plus(i.toLong()).getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = UnspentType.label, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(Space.small))
@@ -316,7 +316,7 @@ private fun HeatmapCard(s: InsightsState, onDay: (LocalDate) -> Unit) {
                                 ) {
                                     CappedFontScale {
                                         Text(
-                                            d.dayOfMonth.toString(), style = BurrowType.label,
+                                            d.dayOfMonth.toString(), style = UnspentType.label,
                                             color = when { future -> c.onSurfaceVariant.copy(alpha = app.burrow.money.ui.theme.Alpha.future); level >= 3 -> c.onPrimary; else -> c.onSurface },
                                         )
                                     }
@@ -328,9 +328,9 @@ private fun HeatmapCard(s: InsightsState, onDay: (LocalDate) -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = Space.card), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.less), style = BurrowType.label, color = c.onSurfaceVariant, modifier = Modifier.padding(end = Space.small))
+            Text(stringResource(R.string.less), style = UnspentType.label, color = c.onSurfaceVariant, modifier = Modifier.padding(end = Space.small))
             (0..4).forEach { l -> Box(Modifier.padding(horizontal = Space.row).size(Size.legendDot).clip(Shapes.pill).background(heatColor(l))) }
-            Text(stringResource(R.string.more_word), style = BurrowType.label, color = c.onSurfaceVariant, modifier = Modifier.padding(start = Space.small))
+            Text(stringResource(R.string.more_word), style = UnspentType.label, color = c.onSurfaceVariant, modifier = Modifier.padding(start = Space.small))
         }
     }
 }
@@ -367,7 +367,7 @@ fun CategoryInsightsScreen(vm: CategoryInsightsViewModel, onBack: () -> Unit, on
                 shape = { app.burrow.money.ui.components.Ghost(painterResource(app.burrow.money.ui.components.duotoneIcon(s.category.icon)), s.category.colorHue) },
                 title = stringResource(R.string.no_category_in_dates, s.category.name),
                 line = stringResource(R.string.category_dates_line, s.category.name),
-                button = { BurrowButton(stringResource(R.string.change_dates), { picking = true }, kind = ButtonKind.TONAL, icon = painterResource(R.drawable.ic_calendar_month_regular)) },
+                button = { UnspentButton(stringResource(R.string.change_dates), { picking = true }, kind = ButtonKind.TONAL, icon = painterResource(R.drawable.ic_calendar_month_regular)) },
             )
         } else {
             val sel = selected ?: s.bars.indices.maxByOrNull { s.bars[it].second }

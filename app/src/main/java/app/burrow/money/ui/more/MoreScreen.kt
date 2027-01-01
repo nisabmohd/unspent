@@ -23,8 +23,8 @@ import app.burrow.money.BuildConfig
 import app.burrow.money.R
 import app.burrow.money.domain.BudgetPeriod
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.Chevron
 import app.burrow.money.ui.components.ConfirmDialog
 import app.burrow.money.ui.components.IconCircle
@@ -48,7 +48,7 @@ enum class MoreDest { CAPTURE, BACKUP, LOCK, APPEARANCE, CATEGORIES, ACCOUNTS, C
 /**
  * More (53, 54): four status tiles (Auto-capture, Backup, App lock, Appearance); Money (Categories,
  * Accounts, Main currency, Month starts on); App (Language, Font and text size, Notifications,
- * Hide amounts, Export or import CSV); About (About Burrow, Delete all data). Plain lists.
+ * Hide amounts, Export or import CSV); About (About Unspent, Delete all data). Plain lists.
  */
 @Composable
 fun MoreScreen(vm: MoreViewModel, onOpen: (MoreDest) -> Unit) {
@@ -63,39 +63,70 @@ fun MoreScreen(vm: MoreViewModel, onOpen: (MoreDest) -> Unit) {
         val st = s.settings
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
             // What really records, not just the saved switches (On while Android blocks it was wrong).
-            val capture = app.burrow.money.ui.capture.rememberCaptureStatus(st.smsCapture, st.notificationCapture)
-            val captureOn = capture.anyOn
-            // Tiles pair up; at large text each takes a row (157).
+            val capture = app.burrow.money.ui.capture.rememberCaptureStatus(st.smsCapture, st.notificationCapture, st.mailCapture)
+            val tile = captureTile(capture, s.capturedThisMonth)
+            val captureOn = tile == CaptureTile.SHARE || tile == CaptureTile.NOTHING_YET || tile == CaptureTile.EMAILS_ONLY
+            // Tiles pair up; at large text each takes a row (338).
             app.burrow.money.ui.components.PairRow(first = { m ->
                 StatusTile(
-                    painterResource(R.drawable.ic_sms_duotone), 28f,
-                    // 53 / 147 / 148: On · "92% by itself", Needs access · "Tap to fix", Not set up · "Tap to turn on".
-                    stringResource(
-                        when (capture.tile) {
-                            app.burrow.money.capture.CaptureStatus.Tile.ON -> R.string.on
-                            app.burrow.money.capture.CaptureStatus.Tile.PAUSED -> R.string.needs_access
-                            app.burrow.money.capture.CaptureStatus.Tile.OFF -> R.string.not_set_up
-                        },
-                    ),
-                    stringResource(R.string.auto_capture), when (capture.tile) {
-                        app.burrow.money.capture.CaptureStatus.Tile.PAUSED -> stringResource(R.string.tap_to_fix)
-                        app.burrow.money.capture.CaptureStatus.Tile.OFF -> stringResource(R.string.tap_to_turn_on)
-                        else -> if (s.trustPercent != null && s.capturedThisMonth > 0) stringResource(R.string.percent_by_itself, s.trustPercent)
-                            else stringResource(R.string.n_this_month, s.capturedThisMonth)
+                    painterResource(if (tile == CaptureTile.EMAILS_ONLY) R.drawable.ic_envelope_duotone else R.drawable.ic_sms_duotone), 28f,
+                    stringResource(if (captureOn) R.string.on else if (tile == CaptureTile.OFF) R.string.not_set_up else R.string.needs_access),
+                    stringResource(R.string.auto_capture),
+                    when (tile) {
+                        CaptureTile.OFF -> stringResource(R.string.tap_to_turn_on)
+                        CaptureTile.BLOCKED -> stringResource(R.string.tap_to_fix)
+                        CaptureTile.NEEDS_APPS -> stringResource(R.string.apps_need_access)
+                        CaptureTile.NEEDS_EMAILS -> stringResource(R.string.emails_need_access)
+                        CaptureTile.NEEDS_SMS -> stringResource(R.string.sms_needs_access)
+                        CaptureTile.EMAILS_ONLY -> stringResource(R.string.bank_emails_only)
+                        CaptureTile.NOTHING_YET -> stringResource(R.string.nothing_yet_this_month)
+                        CaptureTile.SHARE -> s.trustPercent?.let { stringResource(R.string.percent_by_itself, it) } ?: stringResource(R.string.n_this_month, s.capturedThisMonth)
                     },
                     captureOn, { onOpen(MoreDest.CAPTURE) }, m,
                 )
             }) { m ->
+                val b = backupTile(st, s.folderMissing, java.time.LocalDate.now())
                 StatusTile(
-                    painterResource(R.drawable.ic_cloud_done_duotone), 215f, st.lastBackupAt?.let { dates.time(it) },
-                    stringResource(R.string.backup), backupLine(st.backupSchedule, st.lastBackupAt),
+                    painterResource(
+                        when (b) {
+                            BackupTile.Failed -> R.drawable.ic_error_duotone
+                            BackupTile.FolderGone -> R.drawable.ic_folder_duotone
+                            is BackupTile.Recent -> R.drawable.ic_cloud_done_duotone
+                            else -> R.drawable.ic_backup_duotone
+                        },
+                    ), 215f,
+                    when (b) {
+                        BackupTile.Never -> stringResource(R.string.off)
+                        BackupTile.Waiting -> stringResource(R.string.on)
+                        BackupTile.Failed -> stringResource(R.string.didnt_save)
+                        BackupTile.FolderGone -> stringResource(R.string.folder_missing)
+                        is BackupTile.Old -> pluralStringResource(R.plurals.days_ago, b.days, b.days)
+                        is BackupTile.Recent -> dates.time(b.at)
+                    },
+                    stringResource(R.string.backup),
+                    when (b) {
+                        BackupTile.Never -> stringResource(R.string.tap_to_turn_on)
+                        BackupTile.Waiting -> stringResource(R.string.never)
+                        BackupTile.Failed -> stringResource(R.string.tap_to_fix)
+                        BackupTile.FolderGone -> stringResource(R.string.pick_folder_again)
+                        is BackupTile.Old -> stringResource(R.string.last_on_day, dates.shortDay(dates.date(b.at)))
+                        is BackupTile.Recent -> {
+                            val last = stringResource(R.string.last_on, dates.day(dates.date(b.at)).replaceFirstChar { it.lowercase() })
+                            val how = if (b.drive) stringResource(R.string.drive_short) else when (st.backupSchedule) {
+                                "DAILY" -> stringResource(R.string.daily)
+                                "WEEKLY" -> stringResource(R.string.weekly)
+                                else -> null
+                            }
+                            if (how != null) stringResource(R.string.dot_join, how, last) else last.replaceFirstChar { it.uppercase() }
+                        }
+                    },
                     false, { onOpen(MoreDest.BACKUP) }, m,
                 )
             }
             app.burrow.money.ui.components.PairRow(Modifier.padding(top = Space.block), first = { m ->
                 StatusTile(
                     painterResource(R.drawable.ic_fingerprint_duotone), 140f, stringResource(if (st.appLock) R.string.on else R.string.off),
-                    stringResource(R.string.app_lock), stringResource(if (st.appLock) R.string.pin_and_fingerprint else R.string.lock_off_line),
+                    stringResource(R.string.app_lock), stringResource(if (!st.appLock) R.string.lock_off_line else if (Biometrics.available(context)) R.string.pin_and_fingerprint else R.string.pin_only),
                     st.appLock, { onOpen(MoreDest.LOCK) }, m,
                 )
             }) { m ->
@@ -105,14 +136,15 @@ fun MoreScreen(vm: MoreViewModel, onOpen: (MoreDest) -> Unit) {
                     false, { onOpen(MoreDest.APPEARANCE) }, m,
                 )
             }
+            app.burrow.money.ui.update.UpdateReadyNote(vm.updates, Modifier.padding(top = Space.block))
             SectionHeader(stringResource(R.string.money))
             ListGroup {
-                ListRow(stringResource(R.string.accounts), 0, 2, supporting = pluralStringResource(R.plurals.accounts_line, s.accounts, s.accounts, money.short(s.netWorth).let { if (s.netWorth < 0) app.burrow.money.domain.MoneyFormat.MINUS + it else it }), lead = { IconCircle(painterResource(R.drawable.ic_account_balance_wallet_duotone), hue = 192f) }, onClick = { onOpen(MoreDest.ACCOUNTS) })
+                ListRow(stringResource(R.string.accounts), 0, 2, supporting = if (s.onlyCash) stringResource(R.string.only_cash) else pluralStringResource(R.plurals.accounts_line, s.accounts, s.accounts, money.short(s.netWorth).let { if (s.netWorth < 0 && !st.hideAmounts) app.burrow.money.domain.MoneyFormat.MINUS + it else it }), lead = { IconCircle(painterResource(R.drawable.ic_account_balance_wallet_duotone), hue = 192f) }, onClick = { onOpen(MoreDest.ACCOUNTS) })
                 ListRow(stringResource(R.string.categories), 1, 2, supporting = pluralStringResource(R.plurals.n_categories, s.categories, s.categories), lead = { IconCircle(painterResource(R.drawable.ic_category_duotone), hue = 28f) }, onClick = { onOpen(MoreDest.CATEGORIES) })
             }
             SectionHeader(stringResource(R.string.customise))
             ListGroup {
-                ListRow(stringResource(R.string.today_screen), 0, 5, supporting = stringResource(R.string.today_screen_line), lead = { IconCircle(painterResource(R.drawable.ic_grid_view_duotone), hue = 345f) }, onClick = { onOpen(MoreDest.CUSTOMISE_TODAY) })
+                ListRow(stringResource(R.string.today_screen), 0, 5, supporting = stringResource(R.string.today_screen_line), lead = { IconCircle(painterResource(R.drawable.ic_dashboard_customize_duotone), hue = 345f) }, onClick = { onOpen(MoreDest.CUSTOMISE_TODAY) })
                 ListRow(stringResource(R.string.new_expense_form), 1, 5, supporting = stringResource(R.string.new_expense_form_line), lead = { IconCircle(painterResource(R.drawable.ic_edit_note_duotone), hue = 140f) }, onClick = { onOpen(MoreDest.CUSTOMISE_EXPENSE) })
                 ListRow(stringResource(R.string.transactions), 2, 5, supporting = stringResource(R.string.transactions_line), lead = { IconCircle(painterResource(R.drawable.ic_sms_duotone), hue = 215f) }, onClick = { onOpen(MoreDest.CUSTOMISE_TRANSACTIONS) })
                 ListRow(stringResource(R.string.language_and_region), 3, 5, supporting = stringResource(R.string.dot_join, AppLanguage.currentName(context), money.sampleNumber()), lead = { IconCircle(painterResource(R.drawable.ic_translate_duotone), hue = 192f) }, onClick = { onOpen(MoreDest.CUSTOMISE_REGION) })
@@ -121,13 +153,13 @@ fun MoreScreen(vm: MoreViewModel, onOpen: (MoreDest) -> Unit) {
             SectionHeader(stringResource(R.string.app))
             ListGroup {
                 ListRow(stringResource(R.string.notifications), 0, 3, supporting = stringResource(R.string.notifications_line), lead = { IconCircle(painterResource(R.drawable.ic_notifications_duotone), hue = 10f) }, onClick = { onOpen(MoreDest.NOTIFICATIONS) })
-                ListRow(stringResource(R.string.hide_amounts), 1, 3, supporting = stringResource(R.string.hide_amounts_line, money.withHidden(true).plain(0)), lead = { IconCircle(painterResource(R.drawable.ic_visibility_off_duotone), hue = 318f) }, trailing = { BurrowSwitch(st.hideAmounts, vm::setHideAmounts) })
+                ListRow(stringResource(R.string.hide_amounts), 1, 3, supporting = stringResource(R.string.hide_amounts_line, money.withHidden(true).plain(0)), lead = { IconCircle(painterResource(R.drawable.ic_visibility_off_duotone), hue = 318f) }, trailing = { UnspentSwitch(st.hideAmounts, vm::setHideAmounts) })
                 ListRow(stringResource(R.string.import_export), 2, 3, supporting = stringResource(R.string.import_export_line), lead = { IconCircle(painterResource(R.drawable.ic_import_duotone), hue = 168f) }, onClick = { onOpen(MoreDest.CSV) })
             }
             SectionHeader(stringResource(R.string.about))
             ListGroup {
                 ListRow(
-                    stringResource(R.string.about_burrow), 0, 2, supporting = stringResource(R.string.about_line, BuildConfig.VERSION_NAME),
+                    stringResource(R.string.about_unspent), 0, 2, supporting = stringResource(R.string.about_line, BuildConfig.VERSION_NAME),
                     lead = { IconCircle(painterResource(R.drawable.ic_notification), container = MaterialTheme.colorScheme.primary, content = MaterialTheme.colorScheme.onPrimary) },
                     onClick = { onOpen(MoreDest.ABOUT) },
                 )
@@ -192,17 +224,6 @@ fun currencyLine(code: String): String {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val name = runCatching { java.util.Currency.getInstance(code).getDisplayName(locale) }.getOrDefault(code)
     return "${name.replaceFirstChar { it.uppercase() }} · ${app.burrow.money.domain.MoneyFormat.symbolFor(code, locale)}"
-}
-
-@Composable
-private fun backupLine(schedule: String, last: Long?): String {
-    val dates = rememberDateText()
-    val when_ = last?.let { stringResource(R.string.last_on, dates.day(dates.date(it)).replaceFirstChar { c -> c.lowercase() }) } ?: stringResource(R.string.never)
-    return when (schedule) {
-        "DAILY" -> stringResource(R.string.dot_join, stringResource(R.string.daily), when_)
-        "WEEKLY" -> stringResource(R.string.dot_join, stringResource(R.string.weekly), when_)
-        else -> if (last == null) stringResource(R.string.not_set_up) else when_.replaceFirstChar { it.uppercase() }
-    }
 }
 
 /** "1,00,000.00": the number style as Region shows it. */

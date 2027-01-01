@@ -5,7 +5,10 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.burrow.money.AppContainer
+import app.burrow.money.capture.mailQuiet
 import app.burrow.money.capture.onMessage
+import app.burrow.money.data.SAMPLE_SENDER
+import app.burrow.money.data.SAMPLE_SENDER_INDIA
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,6 +29,9 @@ data class AutoCaptureState(
     val trust: app.burrow.money.data.Trust = app.burrow.money.data.Trust(0, 0),
     /** The India pack is on: "Built-in for India" on the Message rules row. */
     val indiaPack: Boolean = false,
+    /** Bank emails are wanted; [mailQuiet]: on for a week and none came. */
+    val mail: Boolean = false,
+    val mailQuiet: Boolean = false,
 )
 
 /** Auto-capture (48): the two switches, messages to teach, rules, Try it. */
@@ -33,14 +39,17 @@ class AutoCaptureViewModel(private val app: AppContainer, monthStartDay: Int) : 
     val state: StateFlow<AutoCaptureState?> = combine(
         combine(app.capture.savedThisMonth(monthStartDay), app.next.trust(BudgetPeriod.containing(java.time.LocalDate.now(), monthStartDay)), ::Pair),
         app.settings.settings,
-        app.capture.banksSeen("SMS"),
+        combine(app.capture.banksSeen("SMS"), app.capture.lastMailAt, ::Pair),
         app.capture.notUnderstoodCount,
         app.capture.userRules,
-    ) { (saved, trust), s, banks, unread, mine ->
-        AutoCaptureState(saved, s.smsCapture, s.notificationCapture, banks, unread, mine.size, trust, "in" in s.enabledPacks)
+    ) { (saved, trust), s, (banks, lastMail), unread, mine ->
+        AutoCaptureState(saved, s.smsCapture, s.notificationCapture, banks, unread, mine.size, trust, "in" in s.enabledPacks,
+            s.mailCapture, s.mailCapture && !s.mailQuietOff && mailQuiet(s.mailSince, lastMail, System.currentTimeMillis()))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setSms(on: Boolean) = viewModelScope.launch { app.settings.setSmsCapture(on) }
+    fun setMail(on: Boolean) = viewModelScope.launch { app.settings.setMailCapture(on) }
+    fun setMailQuietOff(off: Boolean) = viewModelScope.launch { app.settings.setMailQuietOff(off) }
     fun setApps(on: Boolean) = viewModelScope.launch { app.settings.setNotificationCapture(on) }
 
     /**
@@ -51,7 +60,7 @@ class AutoCaptureViewModel(private val app: AppContainer, monthStartDay: Int) : 
         if ("in" in app.settings.settings.first().enabledPacks) {
             val rupees = 100 + Random.nextInt(400)
             val ref = 600_000_000 + Random.nextInt(99_999_999)
-            app.onMessage("SMS", "AX-HDFCBK", "Rs.$rupees.00 debited from A/c XX1234 on today to VPA thirdwave@okicici. UPI Ref $ref.")
+            app.onMessage("SMS", SAMPLE_SENDER_INDIA, "Rs.$rupees.00 debited from A/c XX1234 on today to VPA thirdwave@okicici. UPI Ref $ref.")
         } else {
             app.onMessage("SMS", SAMPLE_SENDER, "Card XX1234 paid ${5 + Random.nextInt(35)} at Third Wave Coffee.", extra = listOf(SAMPLE_RULE))
         }
@@ -61,11 +70,9 @@ class AutoCaptureViewModel(private val app: AppContainer, monthStartDay: Int) : 
     suspend fun firstNotUnderstood(): Long? = app.capture.notUnderstood.first().firstOrNull()?.id
 }
 
-private const val SAMPLE_SENDER = "BURROW"
-
 /** Reads only Try it's own sample; never part of the saved rules. */
 private val SAMPLE_RULE = app.burrow.money.capture.Rule(
-    id = "sample", name = "Burrow", sender = "^$SAMPLE_SENDER$",
+    id = "sample", name = "Unspent", sender = "^$SAMPLE_SENDER$",
     pattern = "Card [Xx]*(?<account>\\d{2,}) paid (?<amount>\\d+) at (?<payee>.+?)\\.$",
 )
 

@@ -51,9 +51,9 @@ import app.burrow.money.data.TxnType
 import app.burrow.money.domain.Fx
 import app.burrow.money.domain.MoneyFormat
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonGroup
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.Choice
@@ -78,7 +78,7 @@ import app.burrow.money.ui.more.AppLanguage
 import app.burrow.money.ui.pickers.AccountSheet
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import app.burrow.money.ui.theme.fadeThrough
@@ -187,7 +187,7 @@ private fun TodayTab(vm: CustomiseViewModel, settings: Settings, s: CustomiseSta
         ListRow(
             stringResource(R.string.to_review), 0, 1, supporting = stringResource(R.string.note_on_today),
             lead = { IconCircle(painterResource(R.drawable.ic_sms_duotone)) },
-            trailing = { BurrowSwitch(settings.homeShowReview, vm::showReview) },
+            trailing = { UnspentSwitch(settings.homeShowReview, vm::showReview) },
         )
     }
 }
@@ -389,7 +389,7 @@ private fun MonthStartSheet(day0: Int, onDone: (Int) -> Unit, onDismiss: () -> U
 /** A plain pick-one sheet (swipe actions). */
 @Composable
 private fun OptionSheet(title: String, options: List<Pair<String, Int>>, selected: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss)
         SheetBody {
             ListGroup {
@@ -414,7 +414,7 @@ private fun AddCurrencySheet(main: String, have: Set<String>, onPick: (String) -
         .filter { it != main }
         .filter { query.isBlank() || it.contains(query, true) || currencyName(it, locale).contains(query, true) }
         .take(40)
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.add_currency), onDismiss, stringResource(R.string.add_currency_line))
         SheetBody {
             PillTextField(query, { query = it }, stringResource(R.string.search_currencies), leading = painterResource(R.drawable.ic_search_regular), clearLabel = stringResource(R.string.clear))

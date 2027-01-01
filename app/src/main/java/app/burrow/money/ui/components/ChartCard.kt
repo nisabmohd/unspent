@@ -21,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -45,12 +45,12 @@ fun ChartCard(
         // At least 24 dp; taller at large text so the label's descenders aren't clipped.
         Row(Modifier.fillMaxWidth().heightIn(min = Size.icon), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             Icon(icon, null, tint = c.primary, modifier = Modifier.size(Size.iconSmall))
-            Text(label, style = BurrowType.label, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(label, style = UnspentType.label, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             trailing?.invoke()
         }
         Spacer(Modifier.height(Space.small))
-        if (value.isNotEmpty()) Text(value, style = BurrowType.headline, color = c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        if (line != null) Text(line, style = BurrowType.body, color = c.onSurfaceVariant)
+        if (value.isNotEmpty()) Text(value, style = UnspentType.headline, color = c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (line != null) Text(line, style = UnspentType.body, color = c.onSurfaceVariant)
         Spacer(Modifier.height(Space.card))
         chart()
     }
@@ -61,8 +61,8 @@ fun ChartCard(
 fun AverageLegend(text: String) {
     val c = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.group)) {
-        Text("- - -", style = BurrowType.label, color = c.outline)
-        Text(text, style = BurrowType.label, color = c.onSurfaceVariant)
+        Text("- - -", style = UnspentType.label, color = c.outline)
+        Text(text, style = UnspentType.label, color = c.onSurfaceVariant)
     }
 }
 
@@ -86,7 +86,7 @@ fun LineLegend(text: String, before: Boolean, modifier: Modifier = Modifier) {
             )
         }
         Text(
-            text, style = BurrowType.label, color = if (before) c.onSurfaceVariant else c.onSurface,
+            text, style = UnspentType.label, color = if (before) c.onSurfaceVariant else c.onSurface,
             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
@@ -99,7 +99,7 @@ fun LineLegend(text: String, before: Boolean, modifier: Modifier = Modifier) {
 @Composable
 fun ChartHeaderLink(text: String, onClick: () -> Unit) {
     Text(
-        text, style = BurrowType.button, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        text, style = UnspentType.button, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         modifier = Modifier.minimumInteractiveComponentSize().clip(Shapes.pill)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = Space.small),
     )

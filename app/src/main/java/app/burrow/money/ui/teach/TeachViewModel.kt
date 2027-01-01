@@ -18,10 +18,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The parts Burrow reads and the user can fix (52, 235); Type is the fourth row. */
+/** The parts Unspent reads and the user can fix (52, 235); Type is the fourth row. */
 val TAPPED_PARTS = listOf(Part.AMOUNT, Part.PAYEE, Part.ACCOUNT)
 
-/** Check a message (52): Burrow's reading and "Is this right?"; Fix it (235, 239): What's wrong? and the ringed choices. */
+/** Check a message (52): Unspent's reading and "Is this right?"; Fix it (235, 239): What's wrong? and the ringed choices. */
 enum class TeachMode { CHECK, FIX }
 
 @Immutable
@@ -29,6 +29,8 @@ data class TeachState(
     val text: String,
     val sender: String,
     val receivedAt: Long?,
+    /** It came as a bank email. */
+    val mail: Boolean = false,
     /** Fix it: the part the next tap picks (239); null = the What's wrong? list (235), or nothing to pick (CHECK). */
     val step: Part?,
     val picks: Map<Part, IntRange>,
@@ -75,7 +77,7 @@ data class TeachState(
 }
 
 /**
- * Burrow reads a message itself (52, 116): the amount, who was paid and the account it can find, and the type from its
+ * Unspent reads a message itself (52, 116): the amount, who was paid and the account it can find, and the type from its
  * words, then the rule those parts make. With no amount it opens on Fix it › Tap the right amount. Shared by Check a
  * message and the Not understood cards.
  */
@@ -115,7 +117,7 @@ fun rebuildRule(s: TeachState, engine: RuleEngine, ruleName: String): TeachState
 
 /**
  * Check a message (52, 235, 236, 239, 240, 149; final 12 Nov): from a message not understood ([captureId], then the
- * next ones waiting) or a pasted one. Burrow reads the amount, who was paid, the account and the type itself and asks
+ * next ones waiting) or a pasted one. Unspent reads the amount, who was paid, the account and the type itself and asks
  * "Is this right?"; No, fix it lists the parts, and fixing one rings what it could be in the message. Yes, save keeps
  * the rule, so messages like it are read from then on.
  */
@@ -162,7 +164,7 @@ class TeachViewModel(
         current = id
         _state.value = read(
             TeachState(
-                text = c.body, sender = c.sender, receivedAt = c.receivedAt, step = null, picks = emptyMap(),
+                text = c.body, sender = c.sender, receivedAt = c.receivedAt, mail = c.source == app.burrow.money.capture.SOURCE_EMAIL, step = null, picks = emptyMap(),
                 position = position, total = queue.size, bank = bankOf(c.sender),
             ),
         )
@@ -175,7 +177,7 @@ class TeachViewModel(
     private var current: Long = captureId
 
     /**
-     * Burrow reads it first (52): the amount, who was paid and the account it can find, and the type from its words.
+     * Unspent reads it first (52): the amount, who was paid and the account it can find, and the type from its words.
      * With no amount it opens on Fix it › Tap the right amount.
      */
     private fun read(s: TeachState): TeachState = readMessage(s, engine, ruleName)

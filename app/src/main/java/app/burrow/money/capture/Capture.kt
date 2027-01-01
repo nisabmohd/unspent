@@ -44,3 +44,13 @@ suspend fun AppContainer.onMessage(
     if (result is CaptureResult.Found) app.burrow.money.home.HomeSurfaces.refresh(this) // "Review N payments" shortcut
     return result
 }
+
+/**
+ * A mail app's notification: [from] is its title, the sender's name. With Bank emails off, or from anyone but a bank,
+ * nothing else of it is read ([text] is only asked for then) and nothing is kept.
+ */
+suspend fun AppContainer.onMail(from: String, at: Long, text: () -> String) {
+    if (!settings.settings.first().mailCapture || !isBankMail(from, capture.mailBanks())) return
+    val body = text()
+    if (body.isNotEmpty()) onMessage(SOURCE_EMAIL, from, body, at)
+}

@@ -3,7 +3,7 @@ package app.burrow.money.capture
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import app.burrow.money.data.CaptureStatus
 import kotlinx.coroutines.launch
 
@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 class CaptureActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val captureId = intent.getLongExtra(EXTRA_CAPTURE, 0L).takeIf { it != 0L } ?: return
-        val container = (context.applicationContext as BurrowApp).container
+        val container = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         container.appScope.launch {
             try {

@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
 import app.burrow.money.data.TxnType
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.ConfirmDialog
@@ -164,7 +164,7 @@ fun TxnScreen(
                             a.name, i, n, supporting = stringResource(R.string.receipt_line, android.text.format.Formatter.formatShortFileSize(context, a.bytes)),
                             lead = { IconCircle(painterResource(R.drawable.ic_attach_file_duotone)) },
                             onClick = {
-                                val uri = (context.applicationContext as app.burrow.money.BurrowApp).container.attachments.uriFor(a)
+                                val uri = (context.applicationContext as app.burrow.money.UnspentApp).container.attachments.uriFor(a)
                                 runCatching {
                                     context.startActivity(
                                         android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, a.mime)
@@ -206,11 +206,11 @@ fun TxnScreen(
                 }
             }
             s.capture?.let { m ->
-                app.burrow.money.ui.components.SectionHeader(stringResource(if (m.source == "SMS") R.string.recorded_from_sms else R.string.recorded_from_app))
+                app.burrow.money.ui.components.SectionHeader(stringResource(when (m.source) { "SMS" -> R.string.recorded_from_sms; app.burrow.money.capture.SOURCE_EMAIL -> R.string.recorded_from_email; else -> R.string.recorded_from_app }))
                 if (m.body.isBlank()) {
-                    androidx.compose.material3.Text(stringResource(R.string.message_forgotten), style = app.burrow.money.ui.theme.BurrowType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.material3.Text(stringResource(R.string.message_forgotten), style = app.burrow.money.ui.theme.UnspentType.body, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    app.burrow.money.ui.components.MessageBox(stringResource(R.string.dot_join, m.sender, dates.time(m.receivedAt)), m.body, emptyList())
+                    app.burrow.money.ui.components.MessageBox(stringResource(R.string.dot_join, m.sender, dates.time(m.receivedAt)), m.body, emptyList(), mail = m.source == app.burrow.money.capture.SOURCE_EMAIL)
                 }
             }
             // Delete is a red row at the bottom, never a button (21).
@@ -230,7 +230,7 @@ fun TxnScreen(
             }
         }
         if (upcoming) {
-            BurrowButton(
+            UnspentButton(
                 stringResource(R.string.add_now), { vm.addNow { undo -> snackbar.show(context.getString(R.string.added_now), undo) } },
                 Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.block), ButtonKind.FILLED, painterResource(R.drawable.ic_check_regular), height = Size.buttonBottom,
             )

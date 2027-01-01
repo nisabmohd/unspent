@@ -2,7 +2,7 @@ package app.burrow.money.ui.add
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,15 +24,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,7 +57,7 @@ import app.burrow.money.data.FormExtra
 import app.burrow.money.data.Lend
 import app.burrow.money.data.TxnType
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.FormChip
 import app.burrow.money.ui.components.FormChipRow
@@ -67,10 +75,12 @@ import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.pickers.DateSheet
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.Duration
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import kotlinx.coroutines.delay
 
 private enum class AddSheet { TYPE, CATEGORY, ACCOUNT, TO_ACCOUNT, DATE, TIME, NOTE, REPEAT_OR_LEND, ATTACH }
 
@@ -119,6 +129,36 @@ fun AddContent(
         vm.save(done)
     }
     val imeUp = WindowInsets.isImeVisible
+    // Paid to has the keyboard. Follows the field's focus, not each word from the keyboard: while the app
+    // comes back from Recents the keyboard reports hidden and shown in turn, and letting go of Paid to on
+    // each one made the keypad and the keyboard flicker against each other (user, 2026-12-30).
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    var payeeFocused by remember { mutableStateOf(false) }
+    var typing by remember { mutableStateOf(false) }
+    var away by remember { mutableStateOf(false) }
+    LaunchedEffect(imeUp, windowFocused, payeeFocused) {
+        when {
+            !windowFocused -> away = true // another app, Recents: Paid to keeps its place
+            !payeeFocused -> { typing = false; away = false }
+            imeUp -> { typing = true; delay(Duration.MEDIUM.toLong()); away = false }
+            typing -> {
+                // Back in the app: the keyboard comes back too. Otherwise it was closed (back): Paid to lets
+                // go, so the keypad and the amount's caret come back alone, never with a second caret.
+                if (away) { keyboard?.show(); delay(Duration.LONG.toLong() * 2) } else delay(Duration.SHORT.toLong())
+                focus.clearFocus()
+            }
+        }
+    }
+    // A sheet takes over from Paid to; closing it goes back to the keypad.
+    LaunchedEffect(sheet) { if (sheet != null) focus.clearFocus() }
+    val keypadUp = !typing && !imeUp
+    // Keypad beside the form only on a short, wide window (landscape phone, Day 26). Decided from the
+    // window, not the space the keyboard leaves: a tall keyboard (Samsung) left a box wider than high,
+    // the form was rebuilt beside the keypad, and Paid to lost its focus and the keyboard mid-word.
+    val config = LocalConfiguration.current
+    val side = config.screenWidthDp > config.screenHeightDp && config.screenHeightDp.dp < Size.landscapeMaxHeight
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         ScreenTopBar(
@@ -128,7 +168,7 @@ fun AddContent(
             title = stringResource(titleFor(f.type, s.isEdit)),
             onTitle = { sheet = AddSheet.TYPE },
         ) {
-            BurrowButton(stringResource(R.string.save), save, kind = if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), save, kind = if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF)
         }
         val keypad: @Composable (Modifier) -> Unit = { m ->
             Keypad(
@@ -144,17 +184,16 @@ fun AddContent(
                 modifier = m.padding(start = Space.screen, end = Space.screen, top = Space.small, bottom = Space.screen),
             )
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            // Short and wide (landscape phone): the keypad sits beside the form (Day 26).
-            if (maxWidth > maxHeight && maxHeight < Size.landscapeMaxHeight) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (side) {
                 Row(Modifier.fillMaxSize()) {
-                    Form(s, vm, !imeUp, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), onSplit)
-                    if (!imeUp) keypad(Modifier.width(Size.keypadSide).align(Alignment.CenterVertically))
+                    Form(s, vm, keypadUp, { payeeFocused = it }, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), onSplit)
+                    if (keypadUp) keypad(Modifier.width(Size.keypadSide).align(Alignment.CenterVertically))
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    Form(s, vm, !imeUp, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), onSplit)
-                    if (!imeUp) keypad(Modifier)
+                    Form(s, vm, keypadUp, { payeeFocused = it }, { sheet = it }, done, onFavourites, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), onSplit)
+                    if (keypadUp) keypad(Modifier)
                 }
             }
         }
@@ -184,6 +223,7 @@ private fun Form(
     s: AddUiState,
     vm: AddActions,
     caret: Boolean,
+    onPayeeFocus: (Boolean) -> Unit,
     open: (AddSheet) -> Unit,
     onSaved: (Saved) -> Unit,
     onFavourites: () -> Unit,
@@ -202,7 +242,7 @@ private fun Form(
                 Text(
                     // What was typed ("12." keeps its dot); with + / − the total, the sum shows below.
                     if (f.input.hasOperator) money.plain(s.amount) else money.typed(f.input.text),
-                    style = BurrowType.display,
+                    style = UnspentType.display,
                     color = if (s.amount > 0) c.onSurface else c.onSurfaceVariant,
                     maxLines = 1,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -214,7 +254,7 @@ private fun Form(
                 transfer -> stringResource(R.string.not_counted)
                 else -> null
             }
-            if (below != null) Text(below, style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            if (below != null) Text(below, style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         // While the form is empty (01), one row of pills under the amount: favourites ("₹20 Chai",
         // filled; one tap saves straight away, with Undo), then Recent (the last few different
@@ -241,6 +281,7 @@ private fun Form(
             PayeeField(
                 f.payee, vm::setPayee, stringResource(payeeLabel(f.type)), stringResource(R.string.clear),
                 lead = { if (known) CategoryCircle(cat!!.icon, cat.colorHue) else IconCircle(painterResource(R.drawable.ic_storefront_duotone)) },
+                modifier = Modifier.onFocusChanged { onPayeeFocus(it.isFocused) },
             )
             // Payee matches while typing (03).
             when {
@@ -271,7 +312,7 @@ private fun Form(
                 FormChip(stringResource(R.string.more), { open(AddSheet.CATEGORY) }, icon = painterResource(R.drawable.ic_expand_more_regular))
             }
             if (f.tried && s.missingCategory) {
-                Text(stringResource(R.string.pick_category_to_save), style = BurrowType.body, color = c.error, modifier = Modifier.fillMaxWidth().padding(start = Space.headingInset))
+                Text(stringResource(R.string.pick_category_to_save), style = UnspentType.body, color = c.error, modifier = Modifier.fillMaxWidth().padding(start = Space.headingInset))
             }
         }
         // One line: "HDFC Savings · Today" (each part opens its sheet); a transfer reads From → To.
@@ -294,7 +335,7 @@ private fun Form(
         } else {
             Row(Modifier.padding(top = Space.small), verticalAlignment = Alignment.CenterVertically) {
                 LineButton(accountIcon, s.account?.account?.name ?: stringResource(R.string.choose_account)) { open(AddSheet.ACCOUNT) }
-                Text("·", style = BurrowType.body, color = c.onSurfaceVariant)
+                Text("·", style = UnspentType.body, color = c.onSurfaceVariant)
                 LineButton(clock, when_) { open(AddSheet.DATE) }
             }
         }
@@ -356,7 +397,7 @@ private fun LineButton(icon: Painter, text: String, error: Boolean = false, onCl
         horizontalArrangement = Arrangement.spacedBy(Space.small),
     ) {
         Icon(icon, null, tint = fg, modifier = Modifier.size(Size.iconSmall))
-        Text(text, style = BurrowType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = UnspentType.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

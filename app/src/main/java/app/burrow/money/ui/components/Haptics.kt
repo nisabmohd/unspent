@@ -30,7 +30,7 @@ fun HapticFeedback.confirm() = performHapticFeedback(HapticFeedbackType.Confirm)
  * lacks them (many Vivo, Oppo, Realme, older Samsung) play nothing at all. There each type falls back
  * to a classic constant every phone plays, so a tap always answers.
  */
-class BurrowHapticFeedback(private val view: android.view.View) : HapticFeedback {
+class UnspentHapticFeedback(private val view: android.view.View) : HapticFeedback {
     private val rich: Boolean = android.os.Build.VERSION.SDK_INT >= 34 && runCatching {
         val vibrator = view.context.getSystemService(android.os.Vibrator::class.java)
         vibrator.areAllPrimitivesSupported(

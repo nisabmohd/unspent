@@ -1,4 +1,4 @@
-# Contributing to Burrow
+# Contributing to Unspent
 
 Thanks for helping. Bug reports, fixes, message rules for your bank, design work and translations are all welcome.
 
@@ -9,8 +9,8 @@ Before you start, read [`CLAUDE.md`](CLAUDE.md). It lists the rules every change
 You need JDK 17 or later (Android Studio's bundled JDK works; the system JDK 25 is too new) and the Android SDK with API 36.
 
 ```sh
-git clone https://github.com/nisabmohd/burrow.git
-cd burrow
+git clone https://github.com/nisabmohd/unspent.git
+cd unspent
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :app:assemblePlayDebug
 ```
@@ -42,7 +42,7 @@ adb shell settings put system font_scale 2.0
 
 ## Adding a feature
 
-1. Open an issue first if the change is large or adds a dependency. Burrow never adds a library that needs the network.
+1. Open an issue first if the change is large or adds a dependency. Unspent never adds a library that needs the network.
 2. Put logic in `domain/` with unit tests, and UI in the matching `ui/` package, built only from the components in `docs/COMPONENTS.md`.
 3. Add a check to `tools/smoke.py`, and follow the `add-feature` skill in `.claude/skills/`.
 4. Add a line to `CHANGELOG.md` if users will notice the change.
@@ -53,7 +53,7 @@ A payment message no rule reads can be taught in the app (Not understood → Tea
 
 ## Translations
 
-Burrow ships in English, Hindi, Spanish, German, French, Portuguese (Brazil) and Japanese. All UI text is in `app/src/main/res/values/strings.xml`; each language has its own `values-xx/strings.xml` with the same keys.
+Unspent ships in English, Hindi, Spanish, German, French, Portuguese (Brazil) and Japanese. All UI text is in `app/src/main/res/values/strings.xml`; each language has its own `values-xx/strings.xml` with the same keys.
 
 - **Improve a language:** edit its `values-xx/strings.xml` and open a pull request.
 - **Add a language:** copy `values/strings.xml` to `values-xx/`, translate every string, then add the tag to `localeFilters` in `app/build.gradle.kts`.

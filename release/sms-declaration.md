@@ -2,7 +2,7 @@
 
 **Permissions:** RECEIVE_SMS, READ_SMS (in every build, the play flavour too since 0.1.0 code 3).
 
-**Core functionality:** Burrow is an expense tracker whose main feature is recording payments
+**Core functionality:** Unspent is an expense tracker whose main feature is recording payments
 automatically from bank transaction SMS ("Rs.240 debited from A/c XX1234 to …"). Without SMS access the
 app cannot record card and bank payments that are not made through a payment app.
 
@@ -10,7 +10,8 @@ app cannot record card and bank payments that are not made through a payment app
 
 **How it's used:** messages from banks are matched against message rules on the device to read the
 amount, payee and account. OTPs, offers and failed transactions are skipped. Message text is deleted
-after 30 days. Nothing is uploaded: the app has no INTERNET permission.
+after 30 days. Messages are never uploaded. INTERNET is used only by the optional Google Drive backup,
+which the user turns on and which is encrypted on the phone first.
 
 **User control:** off until the user turns it on in the Auto-capture intro; can be turned off at any time.
 

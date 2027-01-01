@@ -3,7 +3,7 @@ package app.burrow.money.data.drive
 import android.annotation.SuppressLint
 import android.app.job.JobParameters
 import android.app.job.JobService
-import app.burrow.money.BurrowApp
+import app.burrow.money.UnspentApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The scheduled Drive backup (JobScheduler: overnight, charging, on the right network). It never
- * shows a screen: if Google asks the user to allow Burrow again, the backup is marked failed and
+ * shows a screen: if Google asks the user to allow Unspent again, the backup is marked failed and
  * Backup shows "Last Drive backup failed".
  */
 @SuppressLint("SpecifyJobSchedulerIdRange")
@@ -22,7 +22,7 @@ class DriveBackupJob : JobService() {
     private var running: Job? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
-        val container = (application as BurrowApp).container
+        val container = (application as UnspentApp).container
         running = scope.launch {
             val drive = container.drive
             val s = container.settings.settings.first()

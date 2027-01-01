@@ -142,8 +142,9 @@ object Size {
     val outline = 1.dp
     val ring = 2.dp
     val pinDot = 16.dp        // a PIN digit: a ring, filled once typed (71)
+    val iconCluster = 14.dp   // each icon of a note that covers several things (286)
     val legendDot = 16.dp     // a heatmap legend step (Less … More, 41)
-    val notificationIcon = 26.dp // the Burrow mark in the capture notification preview
+    val notificationIcon = 26.dp // the Unspent mark in the capture notification preview
 }
 
 /** Strokes, gaps and dots inside the Canvas charts (Charts.kt). */
@@ -183,7 +184,7 @@ object Shapes {
     val surface = RoundedCornerShape(24.dp)
     val sheet = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     val pill = CircleShape // RoundedCornerShape(50) for wide pills
-    /** The Burrow mark's tile (About 112, Welcome 40): the app icon's corner, 112/512 of its side (TOKENS § Shape). */
+    /** The Unspent mark's tile (About 112, Welcome 40): the app icon's corner, 112/512 of its side (TOKENS § Shape). */
     fun logo(side: androidx.compose.ui.unit.Dp) = RoundedCornerShape(side * 112f / 512f)
     /** A message inside a CheckCard (44, 116): a box inside a 24 dp card, so a step smaller (16), as the design draws it. */
     val inset = RoundedCornerShape(16.dp)

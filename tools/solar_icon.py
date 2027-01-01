@@ -1,8 +1,9 @@
-"""Converts Solar icons (480 Design, CC BY 4.0) into Burrow's vector drawables (docs/ICONS.md).
+"""Converts Solar icons (480 Design, CC BY 4.0) into Unspent's vector drawables (docs/ICONS.md).
 
 Each meaning gets ic_<name>_regular.xml, ic_<name>_fill.xml and ic_<name>_duotone.xml, all the same Linear
 (outline) icon: the weight names stay so the code doesn't change, and a selected or tinted state comes from the
-container (pill, circle), not the glyph. Viewport 24, white strokes (tint it).
+container (pill, circle), not the glyph. The one exception is the five bottom-nav tabs (NAV): their fill weight, shown
+while selected, is Solar's Bold Duotone, as in Asusual (user, 2026-12-25). Viewport 24, white (tint it).
 
 usage: python3 tools/solar_icon.py <path to @iconify-json/solar package> [meaning ...]
        python3 tools/solar_icon.py --kit design/icons/solar-icons.json   # the design's own paths (12 Nov):
@@ -79,6 +80,9 @@ ICONS = {
     "wifi_off": "wi-fi-router-minimalistic",
 }
 
+# The bottom-nav tabs: ic_<name>_fill (the selected tab) is Bold Duotone, of the glyph the design's outline shows.
+NAV = {"home": "home-2", "receipt_long": "bill-list", "calendar_month": "calendar", "insights": "graph-up", "more_horiz": "menu-dots"}
+
 # A different glyph for the regular weight, when one is ever needed.
 LINE = {}
 
@@ -144,8 +148,8 @@ def shapes(body):
     return out
 
 
-def drawable(name, weight, solar, els):
-    style = STYLES[weight].replace("-", " ").title()
+def drawable(name, weight, solar, els, style=None):
+    style = (style or STYLES[weight]).replace("-", " ").title()
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         f'<!-- Solar {solar} ({style}) by 480 Design, CC BY 4.0. Tint it: Icon(painterResource(R.drawable.ic_{name}_{weight}), tint = …) -->',
@@ -183,8 +187,10 @@ def main(pkg, names):
     for name in names or sorted(ICONS):
         existing = [w for w in WEIGHTS if os.path.exists(os.path.join(OUT, f"ic_{name}_{w}.xml"))]
         for weight in (existing if everything and existing else WEIGHTS):
-            solar = LINE.get(name, ICONS[name]) if weight == "regular" else ICONS[name]
-            key = f"{solar}-{STYLES[weight]}"
+            nav = weight == "fill" and name in NAV
+            solar = NAV[name] if nav else LINE.get(name, ICONS[name]) if weight == "regular" else ICONS[name]
+            style = "bold-duotone" if nav else STYLES[weight]
+            key = f"{solar}-{style}"
             try:
                 if key not in icons:
                     raise ValueError("not in the set")
@@ -192,7 +198,7 @@ def main(pkg, names):
             except ValueError as e:
                 problems.append(f"{name}: {key}: {e}")
                 continue
-            open(os.path.join(OUT, f"ic_{name}_{weight}.xml"), "w").write(drawable(name, weight, solar, els))
+            open(os.path.join(OUT, f"ic_{name}_{weight}.xml"), "w").write(drawable(name, weight, solar, els, style))
     if problems:
         sys.exit("\n".join(problems))
 
@@ -202,7 +208,8 @@ def from_kit(path):
     kit = json.load(open(os.path.expanduser(path)))
     problems, written = [], 0
     for name, body in sorted(kit.items()):
-        weights = [w for w in WEIGHTS if os.path.exists(os.path.join(OUT, f"ic_{name}_{w}.xml"))]
+        # The kit has outlines only: a selected tab's duotone comes from the npm package (main).
+        weights = [w for w in WEIGHTS if not (w == "fill" and name in NAV) and os.path.exists(os.path.join(OUT, f"ic_{name}_{w}.xml"))]
         if not weights:
             continue  # the design has it, the app doesn't use it
         try:

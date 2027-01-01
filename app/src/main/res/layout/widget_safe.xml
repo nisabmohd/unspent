@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget 4×2 (02): the Burrow mark + "Safe to spend today", the amount, what is left
+<!-- Home-screen widget 4×2 (02): the Unspent mark + "Safe to spend today", the amount, what is left
      this month, a thin bar, and a 56 dp + that opens New expense. Tapping anywhere else opens Today. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

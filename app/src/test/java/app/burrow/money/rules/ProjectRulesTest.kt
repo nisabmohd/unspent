@@ -39,7 +39,7 @@ class ProjectRulesTest {
                 val outer = before.trimEnd().removeSuffix("Modifier")
                     .replace(Regex("""(->\s*|if\s*\([^()]*\)\s*|else\s+)Modifier"""), "")
                 val fromStart = outer.substring(outer.lastIndexOf("Modifier").coerceAtLeast(0))
-                if ("clip(" in fromStart) null else "${rel(f)}:${i + 1}: ${lines[i].trim().take(110)}"
+                if ("clip(" in fromStart || ".container(" in fromStart) null else "${rel(f)}:${i + 1}: ${lines[i].trim().take(110)}"
             }
         }
         assertNone("clickable without a clip before it: its press ripple is a square", found)
@@ -74,7 +74,7 @@ class ProjectRulesTest {
     @Test fun noMaterialIconsLibrary() = assertNone("material-icons (use Solar drawables)",
         violations { _, _, l -> "androidx.compose.material.icons" in l })
 
-    @Test fun notificationsUseTheBurrowMark() = assertNone("setSmallIcon not R.drawable.ic_notification",
+    @Test fun notificationsUseTheUnspentMark() = assertNone("setSmallIcon not R.drawable.ic_notification",
         violations { _, _, l -> "setSmallIcon(" in l && "ic_notification" !in l })
 
     /**
@@ -121,6 +121,12 @@ class ProjectRulesTest {
         violations { f, _, l -> "Cookie(" in l && f.name !in setOf("Blocks.kt", "TxnScreen.kt", "ImportScreens.kt", "LockScreens.kt") && !l.trim().startsWith("//") && !l.trim().startsWith("*") },
     )
 
+    /** The selected nav tab is duotone (user, 2026-12-25), and nothing else is: every other icon is an outline. */
+    @Test fun onlyTheSelectedTabIsDuotone() {
+        val duotone = File("src/main/res/drawable").listFiles { f -> f.name.startsWith("ic_") && "Bold Duotone" in f.readText() }!!.map { it.name }.toSet()
+        org.junit.Assert.assertEquals(setOf("home", "receipt_long", "calendar_month", "insights", "more_horiz").map { "ic_${it}_fill.xml" }.toSet(), duotone)
+    }
+
     /** Empty states share one spacing: only the status screens move the picture down. */
     @Test fun emptyStatesShareOneSpacing() = assertNone(
         "EmptyState(top = …) outside the status screens",
@@ -150,10 +156,10 @@ class ProjectRulesTest {
         violations { _, _, l -> "Text(" in l && "measure(" !in l && Regex("""maxLines = 1\b""").containsMatchIn(l) && !Regex("overflow|softWrap|autoSize").containsMatchIn(l) },
     )
 
-    /** Every button label is one line that shrinks, never wraps (BurrowButton). */
+    /** Every button label is one line that shrinks, never wraps (UnspentButton). */
     @Test fun buttonLabelsShrinkNotWrap() {
-        val body = File(main, "java/app/burrow/money/ui/components/Controls.kt").readText().substringAfter("fun BurrowButton(").substringBefore("\n}\n")
-        assertTrue("BurrowButton's label must be softWrap = false with autoSize", "softWrap = false" in body && "autoSize" in body)
+        val body = File(main, "java/app/burrow/money/ui/components/Controls.kt").readText().substringAfter("fun UnspentButton(").substringBefore("\n}\n")
+        assertTrue("UnspentButton's label must be softWrap = false with autoSize", "softWrap = false" in body && "autoSize" in body)
     }
 
     /** Every widget shows a real picture in the launcher's picker, light and dark (tools/widget_previews.py), never the app icon. */
@@ -302,13 +308,13 @@ class ProjectRulesTest {
         })
 
     /** Screens build from the shared components only: Material widgets are wrapped once in ui/components. */
-    @Test fun materialWidgetsOnlyInComponents() = assertNone("Material widget on a screen: use the Burrow component (BurrowButton, Chip, BurrowSwitch, BurrowSheet…)",
+    @Test fun materialWidgetsOnlyInComponents() = assertNone("Material widget on a screen: use the Unspent component (UnspentButton, Chip, UnspentSwitch, UnspentSheet…)",
         violations { f, _, l ->
             !inComponents(f) && !inTheme(f) &&
                 Regex("""(?<![\w.])(Button|OutlinedButton|TextButton|FilledTonalButton|ElevatedButton|IconButton|FilledIconButton|FilterChip|AssistChip|SuggestionChip|InputChip|Switch|Checkbox|RadioButton|Slider|Card|ElevatedCard|OutlinedCard|AlertDialog|ModalBottomSheet|HorizontalDivider|Divider|NavigationBar|TopAppBar|CenterAlignedTopAppBar)\(""").containsMatchIn(code(l))
         })
 
-    /** Every Text names its style (BurrowType); the Material default would bring another size and weight. */
+    /** Every Text names its style (UnspentType); the Material default would bring another size and weight. */
     @Test fun everyTextHasAStyle() {
         val found = kotlin.flatMap { f ->
             val t = f.readText()
@@ -336,11 +342,11 @@ class ProjectRulesTest {
 
     /**
      * DESIGN rule 4: no buttons inside cards; tap the row or card to open it. A composable named …Card, …Row or …Tile
-     * never draws a button of its own. The one exception: [BUTTON_CARDS] (Review's CheckCard, approved in the list;
+     * never draws a button of its own. The exceptions: [BUTTON_CARDS] (Review's CheckCard, and Note, which isn't named as a card;
      * user, 12 Nov: "follow the design PNG").
      */
     @Test fun noButtonsInsideCards() {
-        val button = Regex("""(?<![\w.])(BurrowButton|TextButton|LinkButton|TonalIconButton)\(""")
+        val button = Regex("""(?<![\w.])(UnspentButton|TextButton|LinkButton|TonalIconButton)\(""")
         val found = kotlin.flatMap { f ->
             val t = f.readText()
             Regex("""fun (\w*(Card|Row|Tile))\(""").findAll(t).filter { it.groupValues[1] !in BUTTON_CARDS }.mapNotNull { m ->

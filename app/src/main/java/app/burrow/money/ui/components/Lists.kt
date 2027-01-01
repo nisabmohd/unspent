@@ -28,10 +28,11 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
+import app.burrow.money.ui.theme.container
 import app.burrow.money.ui.theme.categoryColors
 
 /*
@@ -101,22 +102,22 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, meta: String? = 
         if (meta != null && trailing == null && isLargeText()) {
             // Large text: a hint that doesn't fit beside the title wraps under it, never squeezing the title.
             FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = BurrowType.button, color = titleColor, modifier = Modifier.padding(end = Space.block))
-                Text(meta, style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(title, style = UnspentType.button, color = titleColor, modifier = Modifier.padding(end = Space.block))
+                Text(meta, style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return@Row
         }
-        Text(title, style = BurrowType.button, color = titleColor, modifier = Modifier.weight(1f))
+        Text(title, style = UnspentType.button, color = titleColor, modifier = Modifier.weight(1f))
         when {
             trailing != null -> trailing()
-            meta != null -> Text(meta, style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            meta != null -> Text(meta, style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 /**
- * The one list row: 72 dp (56 when there is no supporting line), lead circle, headline + one
- * supporting line, trailing slot (amount, ring, switch, chevron). Selected rows use secondaryContainer.
+ * The one list row: 72 dp (56 when there is no supporting line), lead circle, headline + a
+ * supporting line (each wraps to two lines at most), trailing slot (amount, ring, switch, chevron). Selected rows use secondaryContainer.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -147,8 +148,7 @@ fun ListRow(
             .fillMaxWidth()
             .heightIn(min = if (supporting == null) Size.rowOneLine else Size.row)
             .then(if (lifted) Modifier.shadow(Size.dragLift, shape) else Modifier)
-            .clip(shape)
-            .background(when { lifted -> colors.surfaceContainerHigh; selected -> colors.secondaryContainer; else -> colors.surfaceContainerLow })
+            .container(shape, when { lifted -> colors.surfaceContainerHigh; selected -> colors.secondaryContainer; else -> colors.surfaceContainerLow })
             .then(
                 when {
                     onLongClick != null -> Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onLongClick() })
@@ -162,16 +162,17 @@ fun ListRow(
     ) {
         lead?.invoke()
         Column(Modifier.weight(1f)) {
-            // Large text (Day 26): rows grow to two lines instead of cutting words off. The headline
-            // always may: on a small phone (320 dp) a switch row leaves "Hide amounts in…" no room.
-            val lines = if (LocalDensity.current.fontScale > LARGE_TEXT) 2 else 1
-            Text(headline, style = BurrowType.bodyLarge, color = headlineColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Headline and supporting line may each take two lines instead of cutting words off (Day 26;
+            // user, 10 Dec: a subtext that says what you get, "A day before each bill is due, at 9:00 AM",
+            // was cut to "A day before each bill is due, at …" beside a switch).
+            val lines = 2
+            Text(headline, style = UnspentType.bodyLarge, color = headlineColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (supporting != null && supportingIcon != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.grid)) {
                     androidx.compose.material3.Icon(supportingIcon, null, tint = supportingColor, modifier = Modifier.size(Size.iconSmall))
-                    Text(supporting, style = BurrowType.body, color = supportingColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                    Text(supporting, style = UnspentType.body, color = supportingColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 }
-            } else if (supporting != null) Text(supporting, style = BurrowType.body, color = supportingColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
+            } else if (supporting != null) Text(supporting, style = UnspentType.body, color = supportingColor, maxLines = lines, overflow = TextOverflow.Ellipsis)
         }
         trailing?.invoke()
     }
@@ -187,8 +188,8 @@ fun ListGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 @Composable
 fun AmountTrailing(amount: String, status: String? = null, statusColor: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Column(horizontalAlignment = Alignment.End) {
-        Text(amount, style = BurrowType.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        if (status != null) Text(status, style = BurrowType.label, color = statusColor)
+        Text(amount, style = UnspentType.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        if (status != null) Text(status, style = UnspentType.label, color = statusColor)
     }
 }
 
@@ -224,7 +225,7 @@ fun isLargeText(): Boolean = LocalDensity.current.fontScale > LARGE_TEXT
 @Composable
 fun LetterCircle(letter: String, modifier: Modifier = Modifier) {
     Box(modifier.size(Size.iconCircle).clip(Shapes.pill).background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
-        Text(letter, style = BurrowType.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(letter, style = UnspentType.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

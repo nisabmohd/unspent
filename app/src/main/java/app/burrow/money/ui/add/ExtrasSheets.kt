@@ -22,8 +22,8 @@ import app.burrow.money.AppContainer
 import app.burrow.money.R
 import app.burrow.money.data.Lend
 import app.burrow.money.data.TxnType
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.ButtonGroup
 import app.burrow.money.ui.components.Chip
 import app.burrow.money.ui.components.IconCircle
@@ -46,7 +46,7 @@ private val STARTER_TAGS = listOf("Work", "Trip", "Family", "Reimbursable")
 /** Done at the bottom of every extras sheet. */
 @Composable
 private fun DoneFooter(onDone: () -> Unit) = SheetFooter {
-    BurrowButton(stringResource(R.string.done), onDone, Modifier.fillMaxWidth(), height = Size.buttonBottom)
+    UnspentButton(stringResource(R.string.done), onDone, Modifier.fillMaxWidth(), height = Size.buttonBottom)
 }
 
 /** Note (74): Paid to, the note, tags. */
@@ -54,7 +54,7 @@ private fun DoneFooter(onDone: () -> Unit) = SheetFooter {
 @Composable
 fun NoteSheet(vm: AddActions, s: AddUiState, onDismiss: () -> Unit) {
     val f = s.form
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.note), onDismiss, stringResource(R.string.optional))
         SheetBody {
             if (f.type != TxnType.TRANSFER) {
@@ -92,7 +92,7 @@ fun AttachSheet(app: AppContainer, vm: AddActions, s: AddUiState, onDismiss: () 
         uri?.let { scope.launch { app.attachments.take(it)?.let(vm::addAttachment) } }
     }
     val f = s.form
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.extra_attach), onDismiss, stringResource(R.string.attach_line))
         SheetBody {
             ListGroup {
@@ -113,7 +113,7 @@ fun AttachSheet(app: AppContainer, vm: AddActions, s: AddUiState, onDismiss: () 
                 ListGroup {
                     rows.forEachIndexed { i, (name, bytes, remove) ->
                         ListRow(
-                            name, i, rows.size, supporting = stringResource(R.string.saved_in_burrow, Formatter.formatShortFileSize(context, bytes)),
+                            name, i, rows.size, supporting = stringResource(R.string.saved_in_unspent, Formatter.formatShortFileSize(context, bytes)),
                             lead = { IconCircle(painterResource(R.drawable.ic_image_duotone)) },
                             trailing = { TonalIconButton(painterResource(R.drawable.ic_close_regular), stringResource(R.string.remove_named, name), remove) },
                         )
@@ -133,7 +133,7 @@ fun TypeSheet(type: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
         Triple(TxnType.INCOME, R.string.money_in, R.drawable.ic_arrow_downward_duotone),
         Triple(TxnType.TRANSFER, R.string.type_transfer_line, R.drawable.ic_swap_horiz_duotone),
     )
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.type), onDismiss)
         SheetBody {
             ListGroup {
@@ -185,7 +185,7 @@ fun RepeatOrLendSheet(vm: AddActions, s: AddUiState, onDismiss: () -> Unit) {
             else -> { vm.setRepeat(Every.NEVER); vm.setSubscription(false); vm.setLend(key) }
         }
     }
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.repeat_or_lend), onDismiss)
         SheetBody {
             ListGroup {

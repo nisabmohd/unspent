@@ -30,11 +30,11 @@ data class ImportRow(
     val currency: String?,
     /** Cashew's "Balance Correction": money moved between the user's own accounts, never spending. */
     val adjustment: Boolean = false,
-    /** Burrow's own export: money back for a purchase (lowers its category, never income). */
+    /** Unspent's own export: money back for a purchase (lowers its category, never income). */
     val refund: Boolean = false,
-    /** Burrow's own export: a transfer, "HDFC → Kotak", [account] the one it left and this the one it went to. */
+    /** Unspent's own export: a transfer, "HDFC → Kotak", [account] the one it left and this the one it went to. */
     val toAccount: String? = null,
-    /** Burrow's own export: kept out of spending and income (lent or borrowed money). */
+    /** Unspent's own export: kept out of spending and income (lent or borrowed money). */
     val excluded: Boolean = false,
 )
 
@@ -150,13 +150,13 @@ object Importer {
 
     private fun readRow(cell: (ImportField) -> String?, signedFile: Boolean, digitsOf: (String?) -> Int, source: ImportSource): ImportRow? {
         val typeText = cell(ImportField.TYPE)?.lowercase(Locale.ROOT)
-        // Burrow's own export (QA 12 Nov): a transfer names both accounts ("HDFC → Kotak") and comes back as
+        // Unspent's own export (QA 12 Nov): a transfer names both accounts ("HDFC → Kotak") and comes back as
         // one; another app's transfer row, or one into a goal (not here any more), isn't a payment.
         val arrow = cell(ImportField.ACCOUNT)?.split(" → ")?.takeIf { it.size == 2 && it.all(String::isNotBlank) }
         val transfer = typeText != null && "transfer" in typeText
         if (transfer && arrow == null) return null
         if (typeText == "goal") return null
-        // Burrow's "Fix balance" rows: corrections of one account, never spending.
+        // Unspent's "Fix balance" rows: corrections of one account, never spending.
         val fix = typeText != null && typeText.startsWith("adjust")
         val currency = cell(ImportField.CURRENCY)?.uppercase(Locale.ROOT)?.takeIf { it.length == 3 }
         val digits = digitsOf(currency)
@@ -274,7 +274,7 @@ object Importer {
     fun key(payee: String?): String = payee.orEmpty().lowercase(Locale.ROOT).filter { !it.isWhitespace() }
 
     /**
-     * Their category name → one of Burrow's category icons ("Dining" → restaurant), so names in any
+     * Their category name → one of Unspent's category icons ("Dining" → restaurant), so names in any
      * language map onto the right default category. Null = no guess.
      */
     fun guessIcon(name: String, income: Boolean): String? {

@@ -16,11 +16,11 @@ import app.burrow.money.R
 
 /**
  * Bill reminders and budget alerts (CLAUDE.md § Behaviour: app name + time, a title, one line, no
- * buttons). The small icon is always the Burrow mark. Tapping opens the bill or Plan.
+ * buttons). The small icon is always the Unspent mark. Tapping opens the bill or Plan.
  */
 class Notifier(private val context: Context) {
 
-    /** [kind] shows next to the app name ("Burrow · Sunday review · 6:00 PM"). */
+    /** [kind] shows next to the app name ("Unspent · Sunday review · 6:00 PM"). */
     fun show(id: Int, title: String, line: String, open: Intent, kind: String? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -36,6 +36,8 @@ class Notifier(private val context: Context) {
             .setSubText(kind)
             .setAutoCancel(true)
             .setContentIntent(tap)
+            // Its own group: Android bundles loose notifications, and a tap on the bundle opens Today, not this one's screen.
+            .setGroup("$CHANNEL.$id")
             .build()
         postNotification(context, id, n)
     }
@@ -71,7 +73,7 @@ class Notifier(private val context: Context) {
 }
 
 /**
- * Posts [n] only when Burrow may: Android 13+ asks for the permission and the user can take it back at
+ * Posts [n] only when Unspent may: Android 13+ asks for the permission and the user can take it back at
  * any time, so a missing permission skips the notification and is never a crash.
  */
 fun postNotification(context: Context, id: Int, n: android.app.Notification) {

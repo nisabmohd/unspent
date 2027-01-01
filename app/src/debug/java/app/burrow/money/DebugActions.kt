@@ -1,5 +1,6 @@
 package app.burrow.money
 
+import app.burrow.money.capture.onMail
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -7,6 +8,8 @@ import app.burrow.money.data.AccountEntity
 import app.burrow.money.data.AccountType
 import app.burrow.money.data.CaptureEntity
 import app.burrow.money.data.CaptureStatus
+import app.burrow.money.data.clearSamples
+import app.burrow.money.data.seedSamples
 import app.burrow.money.home.AddExpenseWidget
 import app.burrow.money.home.HomeSurfaces
 import app.burrow.money.home.NextBillWidget
@@ -23,13 +26,13 @@ import java.time.temporal.TemporalAdjusters
  * sends the Sunday review now (as if it were this Sunday, 6:30 PM); `…debug.HOME` redraws the widgets
  * and shortcuts; `…debug.PIN_WIDGET --es which safe|bill|add` asks the launcher to put that widget on the home
  * screen (smoke checks the widgets update as data changes). Used by tools/smoke.py. `…debug.SEED_REVIEW` adds data to check the 2026-10-27 changes
- * by hand (TODO.md › Design todo): messages not understood, and three cards on one credit line. `…debug.KEEP_SAMPLES`
- * makes the sample month look like real data (every isSample flag cleared), so store shots show Today without the
- * sample note (tools/capture.py; user, 12 Nov). Restart the app after it: the screens read the database afresh.
+ * by hand (TODO.md › Design todo): messages not understood, and three cards on one credit line. `…debug.SEED_SAMPLES`
+ * adds a made-up month (data/SampleData.kt), `…debug.CLEAR_SAMPLES` takes it out again but for an empty HDFC Savings, `…debug.KEEP_SAMPLES`
+ * makes the sample month count as real data (every isSample flag cleared; tools/capture.py). Restart the app after it: the screens read the database afresh.
  */
 class DebugActions : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = (context.applicationContext as BurrowApp).container
+        val app = (context.applicationContext as UnspentApp).container
         val pending = goAsync()
         app.appScope.launch {
             try {
@@ -38,6 +41,8 @@ class DebugActions : BroadcastReceiver() {
                         val sunday = LocalDateTime.now().toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
                         app.runWeeklyReview(sunday.atTime(18, 30))
                     }
+                    // A mail app's notification: --es from "HDFC Bank InstaAlerts" --es text "Rs.320.00 has been debited …"
+                    "app.burrow.money.debug.MAIL" -> app.onMail(intent.getStringExtra("from").orEmpty(), System.currentTimeMillis()) { intent.getStringExtra("text").orEmpty() }
                     "app.burrow.money.debug.HOME" -> HomeSurfaces.refresh(app)
                     "app.burrow.money.debug.PIN_WIDGET" -> {
                         val provider = when (intent.getStringExtra("which")) {
@@ -49,6 +54,8 @@ class DebugActions : BroadcastReceiver() {
                             .requestPinAppWidget(android.content.ComponentName(context, provider), null, null)
                     }
                     "app.burrow.money.debug.SEED_REVIEW" -> seedReview(app)
+                    "app.burrow.money.debug.SEED_SAMPLES" -> seedSamples(app)
+                    "app.burrow.money.debug.CLEAR_SAMPLES" -> clearAllButHdfc(app)
                     "app.burrow.money.debug.KEEP_SAMPLES" -> keepSamples(app)
                 }
             } finally {
@@ -92,6 +99,12 @@ private suspend fun seedReview(app: AppContainer) {
     val regalia = app.money.addAccount(card("HDFC Regalia", "4471", 45_000, 345f, limit = 2_00_000))
     app.money.addAccount(card("HDFC Millennia", "8820", 12_500, 210f, sharesWith = regalia))
     app.money.addAccount(card("Regalia add-on", "4472", 3_200, 30f, sharesWith = regalia))
+}
+
+/** The month goes; HDFC Savings stays at zero, as an account of one's own for the checks that follow. */
+private suspend fun clearAllButHdfc(app: AppContainer) {
+    app.database.openHelper.writableDatabase.execSQL("UPDATE AccountEntity SET isSample = 0, openingBalance = 0 WHERE isSample = 1 AND name = 'HDFC Savings'")
+    app.database.clearSamples()
 }
 
 /** Every table with an isSample column: the flag cleared, so the sample month counts as the user's own (store shots). */

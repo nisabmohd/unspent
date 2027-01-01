@@ -29,8 +29,8 @@ import app.burrow.money.data.AccountType
 import app.burrow.money.data.AccountWithBalance
 import app.burrow.money.data.CategoryEntity
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
 import app.burrow.money.ui.components.IconCircle
 import app.burrow.money.ui.components.ListGroup
 import app.burrow.money.ui.components.ListRow
@@ -47,7 +47,7 @@ import java.time.LocalDate
 
 /*
  * The pickers every form shares (docs/DESIGN.md rule 8: every picker is a bottom sheet).
- * Each is a BurrowSheet: header with title, one line and close; rows; selected row tinted with a check.
+ * Each is an UnspentSheet: header with title, one line and close; rows; selected row tinted with a check.
  */
 
 /** The 40 dp circle of a category, in its own colours. */
@@ -82,7 +82,7 @@ fun CategorySheet(
     val spent = LocalCategorySpent.current
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val shown = if (query.isBlank()) categories else categories.filter { it.name.contains(query.trim(), ignoreCase = true) }
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         val newCategory = LocalNewCategory.current
         // No match (185): the header keeps only its title, so the empty state has the room.
         SheetHeader(stringResource(R.string.category), onDismiss, if (spent != null && shown.isNotEmpty()) stringResource(R.string.category_sheet_line) else null)
@@ -105,8 +105,8 @@ fun CategorySheet(
                     // Clear search (tonal) · New category (filled), as 185.
                     button = {
                         androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(app.burrow.money.ui.theme.Space.inline)) {
-                            BurrowButton(stringResource(R.string.clear_search), { query = "" }, kind = app.burrow.money.ui.components.ButtonKind.TONAL)
-                            newCategory?.let { onNew -> BurrowButton(stringResource(R.string.new_category), { onDismiss(); onNew() }) }
+                            UnspentButton(stringResource(R.string.clear_search), { query = "" }, kind = app.burrow.money.ui.components.ButtonKind.TONAL)
+                            newCategory?.let { onNew -> UnspentButton(stringResource(R.string.new_category), { onDismiss(); onNew() }) }
                         }
                     },
                 )
@@ -156,7 +156,7 @@ fun AccountSheet(
 ) {
     val money = LocalMoney.current
     val haptics = LocalHapticFeedback.current
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.account), onDismiss, stringResource(R.string.account_sheet_line))
         SheetBody {
             // No account to pick (only a card, say): say what to add instead of an empty sheet (QA 13 Nov).
@@ -198,12 +198,12 @@ fun TextSheet(title: String, value: String, placeholder: String, onDone: (String
     val focus = remember { FocusRequester() }
     val haptics = LocalHapticFeedback.current
     val done = { haptics.confirm(); onDone(text.text.trim()) }
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss)
         SheetBody {
             PillTextFieldValue(text, { text = it }, placeholder, Modifier.focusRequester(focus), onDone = done)
         }
-        SheetFooter { BurrowButton(stringResource(R.string.done), done, Modifier.fillMaxWidth(), height = Size.buttonBottom) }
+        SheetFooter { UnspentButton(stringResource(R.string.done), done, Modifier.fillMaxWidth(), height = Size.buttonBottom) }
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
@@ -259,7 +259,7 @@ fun DateSheet(
         quick && picked.isAfter(today) -> stringResource(R.string.upcoming_added_on, dates.weekdayDay(picked))
         else -> line
     }
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title ?: stringResource(R.string.date), onDismiss, header)
         SheetBody {
             if (quick) {
@@ -292,7 +292,7 @@ fun DateSheet(
             }
         }
         SheetFooter {
-            BurrowButton(stringResource(R.string.done), {
+            UnspentButton(stringResource(R.string.done), {
                 haptics.confirm()
                 pickedTime?.let { if (it != time) onTime(it) }
                 onPick(picked)

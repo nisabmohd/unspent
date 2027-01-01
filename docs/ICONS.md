@@ -1,7 +1,7 @@
 # Icons
 
 **Solar**, Linear (outline) style, by 480 Design (CC BY 4.0, Figma community file, npm `@iconify-json/solar`).
-Chosen over Hugeicons; outline only, no duotone, so every icon looks the same (user, 2026-10-31). CC BY needs credit: the licence text with the credit line is
+Chosen over Hugeicons; outline only, no duotone, so every icon looks the same (user, 2026-10-31), except the **selected bottom-nav tab**, which goes Bold Duotone as in Asusual (user, 2026-12-25). CC BY needs credit: the licence text with the credit line is
 `res/raw/licence_solar_cc_by.txt`, shown in About › Licences as "Solar icons by 480 Design". Keep that row.
 
 **Source of truth since 12 Nov: the design's own paths, `design/icons/solar-icons.json`** (from `burrow-design-final-1112.zip`).
@@ -12,7 +12,8 @@ npm package below.
 Every icon is a vector drawable in `app/src/main/res/drawable/`, named by meaning: `ic_<meaning>_<weight>.xml`
 with weights `regular`, `fill`, `duotone`. The app uses **one style**, Linear (1.5 strokes, round caps, viewport 24),
 so the three files are the same outline icon. The weight names stay so screens pick a weight by role; the selected
-or tinted state comes from the container (the nav pill, the tonal circle), never from the glyph. Never use Solar's
+or tinted state comes from the container (the tonal circle), never from the glyph. The one exception: `ic_<tab>_fill` of the
+five nav tabs (`NAV` in the script) is Bold Duotone, shown only while that tab is selected. Nowhere else use Solar's
 Bold, Duotone or Broken styles. `isShrinkResources` drops every file the app doesn't reference.
 
 Glyphs that sit inside a circle or badge (check, add, close, remove) use Solar's bare shape, not the `-circle` one.
@@ -23,7 +24,8 @@ Pick the most specific glyph for the meaning (a safe for a bank account, a calcu
 |---|---|---|
 | Inside a tonal circle (rows, widgets, notes, headers), widget labels | **duotone** | 22 dp in a 40 dp circle, 36 dp in a 64 dp circle |
 | Actions: app-bar buttons, back, close, add, search, filter, calendar, chevrons, chips | **regular** | 24 dp (20 in buttons, 18 in chips) |
-| Selected bottom-nav tab, status icons, the check in a selected chip | **fill** | 24 dp |
+| Selected bottom-nav tab (nav bar and rail) | **fill**, drawn Bold Duotone | 24 dp |
+| Status icons, the check in a selected chip | **fill** | 24 dp |
 
 Tint every icon (`tint =`): the files are white so one drawable serves every colour.
 Never mix icon sets. Never draw an icon with emoji.
@@ -247,7 +249,7 @@ Solar has no rupee or pound glyph: those use banknotes.
 | `wifi_off` | wi-fi-router |
 
 `ic_shortcut_*`: layer-list, a white glyph on the rose circle (app shortcuts; launchers draw them as they are).
-`ic_notification`, `ic_launcher_*`, `ic_mid_apps`: the Burrow and mid apps marks, not icons from the set.
+`ic_notification`, `ic_launcher_*`, `ic_mid_apps`: the Unspent and mid apps marks, not icons from the set.
 
 The Edit category picker (62) lists 60 icons grouped by kind of spending; order lives in `CATEGORY_ICONS`
 (`ui/components/AppIcons.kt`).

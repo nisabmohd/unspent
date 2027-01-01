@@ -50,7 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.BuildConfig
 import app.burrow.money.R
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CATEGORY_ICONS
 import app.burrow.money.ui.components.CenterHeader
@@ -67,7 +67,7 @@ import app.burrow.money.ui.components.SectionHeader
 import app.burrow.money.ui.components.TonalIconButton
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.plan.DetailFrame
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.CategoryHues
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
@@ -105,7 +105,7 @@ fun CategoriesScreen(vm: CategoriesViewModel, onBack: () -> Unit, onEdit: (Long)
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.small),
                         ) {
                             CategoryCircle(l.category.icon, l.category.colorHue, Size.categoryTile)
-                            Text(l.category.name.substringBefore(" &").substringBefore(" "), style = BurrowType.body, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(l.category.name.substringBefore(" &").substringBefore(" "), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                     repeat((3 - lines.size % 3) % 3) { Spacer(Modifier.weight(1f)) }
@@ -117,7 +117,7 @@ fun CategoriesScreen(vm: CategoriesViewModel, onBack: () -> Unit, onEdit: (Long)
                             l.category.name, i, lines.size,
                             supporting = if (l.spent > 0) stringResource(R.string.spent_this_month, money.plain(l.spent)) else stringResource(R.string.nothing_this_month),
                             lead = { CategoryCircle(l.category.icon, l.category.colorHue) },
-                            trailing = { if (l.spent > 0) Text("${l.percent}%", style = BurrowType.label, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            trailing = { if (l.spent > 0) Text("${l.percent}%", style = UnspentType.label, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                             onClick = { onEdit(l.category.id) },
                         )
                     }
@@ -146,13 +146,13 @@ fun EditCategoryScreen(vm: EditCategoryViewModel, onClose: () -> Unit) {
             painterResource(R.drawable.ic_close_regular), stringResource(R.string.close), onClose,
             title = stringResource(if (vm.id == 0L) R.string.new_category else R.string.edit_category),
         ) {
-            BurrowButton(stringResource(R.string.save), { vm.save(onClose) }, kind = if (f.name.isNotBlank()) ButtonKind.FILLED else ButtonKind.OFF)
+            UnspentButton(stringResource(R.string.save), { vm.save(onClose) }, kind = if (f.name.isNotBlank()) ButtonKind.FILLED else ButtonKind.OFF)
         }
         FormBody {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             CategoryCircle(f.icon, f.hue, Size.iconCircleBig)
             Spacer(Modifier.height(Space.block))
-            Text(f.name.ifBlank { stringResource(R.string.new_category) }, style = BurrowType.titleSmall, color = c.onSurface)
+            Text(f.name.ifBlank { stringResource(R.string.new_category) }, style = UnspentType.titleSmall, color = c.onSurface)
         }
         LabeledField(stringResource(R.string.name)) {
             PillTextField(f.name, { v -> vm.edit { it.copy(name = v) } }, stringResource(R.string.category_name_hint), leading = painterResource(R.drawable.ic_edit_note_regular), clearLabel = stringResource(R.string.clear))
@@ -162,7 +162,7 @@ fun EditCategoryScreen(vm: EditCategoryViewModel, onClose: () -> Unit) {
         SectionHeader(stringResource(R.string.icon))
         app.burrow.money.ui.components.IconPicker(CATEGORY_ICONS, f.icon, f.hue, { icon -> vm.edit { it.copy(icon = icon) } })
         if (vm.id != 0L) {
-            BurrowButton(stringResource(R.string.delete_category), { confirm = true }, Modifier.fillMaxWidth().padding(top = Space.block), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular))
+            UnspentButton(stringResource(R.string.delete_category), { confirm = true }, Modifier.fillMaxWidth().padding(top = Space.block), ButtonKind.DANGER, painterResource(R.drawable.ic_delete_regular))
         }
         }
     }
@@ -225,19 +225,19 @@ fun CurrencyScreen(
                 )
             }
         }
-        Text(stringResource(R.string.currency_note), style = BurrowType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Space.grid).padding(top = Space.block))
+        Text(stringResource(R.string.currency_note), style = UnspentType.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Space.grid).padding(top = Space.block))
     }
     ask?.let { (code, n) ->
         val from = app.burrow.money.domain.MoneyFormat.symbolFor(current, locale)
         val to = app.burrow.money.domain.MoneyFormat.symbolFor(code, locale)
-        app.burrow.money.ui.components.BurrowSheet({ ask = null }) {
+        app.burrow.money.ui.components.UnspentSheet({ ask = null }) {
             app.burrow.money.ui.components.SheetHeader(
                 stringResource(R.string.move_accounts_title, to), { ask = null },
                 androidx.compose.ui.res.pluralStringResource(R.plurals.move_accounts_line, n, n, from, to),
             )
             app.burrow.money.ui.components.SheetFooter {
-                app.burrow.money.ui.components.BurrowButton(stringResource(R.string.keep_in, from), { ask = null; onPick(code, false) }, Modifier.weight(1f), app.burrow.money.ui.components.ButtonKind.TONAL, height = Size.buttonBottom)
-                app.burrow.money.ui.components.BurrowButton(stringResource(R.string.move_to, to), { ask = null; onPick(code, true) }, Modifier.weight(1f), height = Size.buttonBottom)
+                app.burrow.money.ui.components.UnspentButton(stringResource(R.string.keep_in, from), { ask = null; onPick(code, false) }, Modifier.weight(1f), app.burrow.money.ui.components.ButtonKind.TONAL, height = Size.buttonBottom)
+                app.burrow.money.ui.components.UnspentButton(stringResource(R.string.move_to, to), { ask = null; onPick(code, true) }, Modifier.weight(1f), height = Size.buttonBottom)
             }
         }
     }
@@ -252,20 +252,29 @@ fun AboutScreen(updates: app.burrow.money.data.update.UpdateManager, onBack: () 
     val rateScope = androidx.compose.runtime.rememberCoroutineScope()
     DetailFrame(onBack, stringResource(R.string.about)) {
         Column(Modifier.fillMaxWidth().padding(vertical = Space.sheet), horizontalAlignment = Alignment.CenterHorizontally) {
-            app.burrow.money.ui.components.BurrowLogo(Size.logo)
+            app.burrow.money.ui.components.UnspentLogo(Size.logo)
             Spacer(Modifier.height(Space.card))
-            Text(stringResource(R.string.app_name), style = BurrowType.headline, color = c.onSurface)
+            Text(stringResource(R.string.app_name), style = UnspentType.headline, color = c.onSurface)
             // "Version 0.2.1 · build 6" (72): the version without the build's suffix ("-github").
-            Text(stringResource(R.string.version_build, BuildConfig.VERSION_NAME.substringBefore('-'), BuildConfig.VERSION_CODE), style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.version_build, BuildConfig.VERSION_NAME.substringBefore('-'), BuildConfig.VERSION_CODE), style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            // Things to know, not to tap (user, 10 Dec): lines under the version, never rows in the list.
+            Text(
+                stringResource(R.string.dot_join, stringResource(R.string.data_stays), stringResource(R.string.data_stays_line)),
+                style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = Space.small),
+            )
+            app.burrow.money.ui.update.updatesLine(updates)?.let {
+                Text(stringResource(it), style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
         }
         val rows = buildList<Triple<Int, Int?, Pair<Int, (() -> Unit)?>>> {
-            add(Triple(R.string.source_code, R.string.source_code_line, R.drawable.ic_code_duotone to { open(BuildConfig.REPO_URL) }))
-            add(Triple(R.string.data_stays, R.string.data_stays_line, R.drawable.ic_shield_check_duotone to null))
-            // Play's own rating card over the app (play build, as Weft); the store page when Play can't show it.
-            if (BuildConfig.PLAY_LISTED) add(Triple(R.string.rate, null, R.drawable.ic_star_duotone to {
+            // Play (72): Rate Unspent first, in place of Check for updates (Play updates the app itself). Play's own
+            // rating card over the app (as Weft); the store page when Play can't show it.
+            if (BuildConfig.PLAY_LISTED) add(Triple(R.string.rate, R.string.rate_line, R.drawable.ic_star_duotone to {
                 val activity = context.findActivity()
                 rateScope.launch { if (activity == null || !app.burrow.money.data.review.PlayReview.launch(activity)) open(BuildConfig.PLAY_STORE_URL) }
             }))
+            add(Triple(R.string.source_code, R.string.source_code_line, R.drawable.ic_code_duotone to { open(BuildConfig.REPO_URL) }))
             add(Triple(R.string.report_problem, null, R.drawable.ic_bug_report_duotone to { open(BuildConfig.REPO_URL + "/issues") }))
             add(Triple(R.string.licences, R.string.licences_line, R.drawable.ic_description_duotone to onLicences))
         }
@@ -293,7 +302,7 @@ fun AboutScreen(updates: app.burrow.money.data.update.UpdateManager, onBack: () 
             )
         }
         Text(
-            stringResource(R.string.made_by), style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
+            stringResource(R.string.made_by), style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = Space.sheet),
         )
     }
@@ -305,9 +314,9 @@ enum class LicenceGroup(val title: Int) { APP(R.string.licences_app), LIBRARIES(
 /** One thing in the app: its name, its licence, and the licence's full text (res/raw, read offline). */
 data class Licence(val name: String, val licence: String, val text: Int, val group: LicenceGroup)
 
-/** Burrow itself, then everything bundled into it. Keep in step with the version catalog, res/font and the icons. */
+/** Unspent itself, then everything bundled into it. Keep in step with the version catalog, res/font and the icons. */
 val LICENCES = listOf(
-    Licence("Burrow", "GNU General Public License v3.0", R.raw.licence_gpl3, LicenceGroup.APP),
+    Licence("Unspent", "GNU General Public License v3.0", R.raw.licence_gpl3, LicenceGroup.APP),
     Licence("AndroidX (Compose, Material 3, Room, DataStore, Navigation, Lifecycle, Activity, Core)", "Apache License 2.0", R.raw.licence_apache2, LicenceGroup.LIBRARIES),
     Licence("Kotlin, kotlinx.coroutines and kotlinx.serialization", "Apache License 2.0", R.raw.licence_apache2, LicenceGroup.LIBRARIES),
     Licence("Solar icons by 480 Design", "Creative Commons Attribution 4.0", R.raw.licence_solar_cc_by, LicenceGroup.ICONS_FONTS),
@@ -365,8 +374,8 @@ fun LicenceTextScreen(index: Int, onBack: () -> Unit) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(start = Space.screen, end = Space.screen, bottom = Space.screen),
             verticalArrangement = Arrangement.spacedBy(Space.block),
         ) {
-            item { Text(l.name, style = BurrowType.titleSmall, color = c.onSurface) }
-            items(list.size) { i -> Text(list[i], style = BurrowType.body, color = c.onSurfaceVariant) }
+            item { Text(l.name, style = UnspentType.titleSmall, color = c.onSurface) }
+            items(list.size) { i -> Text(list[i], style = UnspentType.body, color = c.onSurfaceVariant) }
         }
     }
 }

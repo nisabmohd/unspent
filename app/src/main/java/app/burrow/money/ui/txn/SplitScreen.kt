@@ -43,7 +43,7 @@ import app.burrow.money.domain.BudgetPeriod
 import app.burrow.money.domain.canSaveSplit
 import app.burrow.money.domain.splitRemaining
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.Chip
@@ -58,7 +58,7 @@ import app.burrow.money.ui.components.confirm
 import app.burrow.money.ui.components.tick
 import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 import app.burrow.money.ui.title
@@ -180,7 +180,7 @@ fun SplitScreen(vm: SplitViewModel, onClose: () -> Unit) {
     repeat(digits) { unit *= 10 }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         ScreenTopBar(painterResource(R.drawable.ic_close_regular), stringResource(R.string.close), onClose, title = stringResource(R.string.split_payment)) {
-            BurrowButton(stringResource(R.string.save), {
+            UnspentButton(stringResource(R.string.save), {
                 if (s.canSave) {
                     haptics.confirm()
                     vm.save { undo -> snackbar.show(context.getString(R.string.split_saved), undo); onClose() }
@@ -229,7 +229,7 @@ fun SplitScreen(vm: SplitViewModel, onClose: () -> Unit) {
                     false, vm::settle, icon = painterResource(R.drawable.ic_call_split_regular),
                 )
             }
-            Text(stringResource(R.string.split_explain), style = BurrowType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.small))
+            Text(stringResource(R.string.split_explain), style = UnspentType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.small))
             if (s.wasSplit) LinkButton(stringResource(R.string.unsplit), {
                 vm.unsplit { undo -> snackbar.show(context.getString(R.string.unsplit_done), undo); onClose() }
             })

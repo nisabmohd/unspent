@@ -1,4 +1,4 @@
-# Burrow: designs still needed
+# Unspent: designs still needed
 
 UI that is built and working in the app but has **no design PNG yet**, or has **changed since its PNG**.
 For each: where it lives, what is on it, the states to draw, and the existing PNGs to match for style.
@@ -39,7 +39,7 @@ Message rules › Add rule › "Paste a message".
 
 ### A5. Licences + licence text (from About, 72)
 About › Licences.
-- **Licences list**: grouped rows, each: name ("Burrow", "AndroidX (…)", "Phosphor Icons", "Lexend font", …) · licence
+- **Licences list**: grouped rows, each: name ("Unspent", "AndroidX (…)", "Phosphor Icons", "Lexend font", …) · licence
   ("GNU General Public License v3.0", "Apache License 2.0", "MIT License", "SIL Open Font License 1.1") · chevron.
 - **Licence text**: top bar with back + licence name; the item's name as a small title; then the full licence as
   readable paragraphs (body style, muted), long scroll (GPL is ~35 KB).
@@ -56,7 +56,7 @@ About (72): a new first row "Check for updates" (download icon). Its line change
 - A "What's new" block (surfaceContainerLow, 24 dp): up to five bullet lines with small primary dots.
 - Footer: Later (tonal) + Update (filled).
 - States: **ready** · **downloading** (wavy progress + "Downloading… 42%", Update looks off) · **downloaded, needs
-  permission** (hint "Allow Burrow to install apps, then tap Install", button Install) · **downloaded** (Install) ·
+  permission** (hint "Allow Unspent to install apps, then tap Install", button Install) · **downloaded** (Install) ·
   **failed** ("The download didn't finish" in error colour, button "Open release page").
 - Also shown once a day on app start (same sheet).
 - Match: `72-about.png`, `32-budget-edit-sheet.png` (sheet + footer), the wavy bar in `04-today.png`.
@@ -71,7 +71,7 @@ Plan › Goals › Add goal.
 - Match: `33-goal.png`, `106-edit-account.png` (icon grid card), `27-new-bill.png`.
 
 ### A8. Sheets that have no PNG
-All are `BurrowSheet`s (title + one muted line + ✕, body, pinned footer):
+All are `UnspentSheet`s (title + one muted line + ✕, body, pinned footer):
 - **Time** (New expense › Time extra): hours/minutes picker + Done.
 - **Type an amount** (tap the amount on Split / Refund / Welcome budget): amount display + keypad + Done.
 - **Text** (generic one-field sheet: payee, names): title, one pill field, Done.
@@ -97,7 +97,7 @@ The bottom nav becomes a **side nav rail** (same five tabs, same icons and selec
   apps to record payments by themselves"; only the two switches and "How it works" show (no "When a payment is
   found", Message rules, Try it).
 - **Blocked after installing from a file** (Android 13+ Restricted settings): warning Note "Android is blocking
-  access · Burrow was installed from a file. In App info tap ⋮ › Allow restricted settings, then turn it on here
+  access · Unspent was installed from a file. In App info tap ⋮ › Allow restricted settings, then turn it on here
   again" with an "App info" button.
 - Bank SMS line is always "Reads messages from banks" (no bank list).
 - Match: `48-auto-capture.png`, `07-today-capture-paused.png` (warning note).
@@ -139,12 +139,12 @@ The bottom nav becomes a **side nav rail** (same five tabs, same icons and selec
 - Match: `110-activity-chart-open.png`, `12-activity-day.png`.
 
 ### B8. About (72): new rows
-- Order: **Check for updates** (A6) · Source code · **"Your data stays yours · Burrow never sends your data
+- Order: **Check for updates** (A6) · Source code · **"Your data stays yours · Unspent never sends your data
   anywhere"** (shield icon; replaces "No internet permission") · Rate (Play only) · Report a problem · Licences.
 - Match: `72-about.png`.
 
 ### B9. Capture intro (45–47): privacy card wording
-- The small "No internet" card now reads **"Nothing sent"** (shield icon); the page's line says "Burrow never sends
+- The small "No internet" card now reads **"Nothing sent"** (shield icon); the page's line says "Unspent never sends
   your data anywhere. It keeps only the amount and who you paid."
 - Match: `46-capture-intro-2.png`, `47-capture-intro-3.png`.
 

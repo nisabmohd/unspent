@@ -55,7 +55,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 
@@ -80,7 +80,7 @@ fun TonalIconButton(icon: Painter, label: String, onClick: () -> Unit, active: B
             Box(
                 Modifier.align(Alignment.TopEnd).offset(-Space.row, Space.row).sizeIn(minWidth = Size.badge, minHeight = Size.badge).clip(Shapes.pill).background(c.primary),
                 contentAlignment = Alignment.Center,
-            ) { Text("$badge", style = BurrowType.label, color = c.onPrimary, modifier = Modifier.padding(horizontal = Space.grid)) }
+            ) { Text("$badge", style = UnspentType.label, color = c.onPrimary, modifier = Modifier.padding(horizontal = Space.grid)) }
         }
     }
 }
@@ -118,15 +118,15 @@ fun <T> ChipWrap(items: List<T>, label: (T) -> String, selected: (T) -> Boolean,
 }
 
 /** The kinds of button (docs/COMPONENTS.md § Buttons). [OFF] looks disabled but still takes taps. */
-/** OUTLINED: a quiet second action beside a filled one (a CheckCard's Edit, 44). */
-enum class ButtonKind { FILLED, TONAL, DANGER, OFF, OUTLINED }
+/** OUTLINED: a quiet second action beside a filled one (a CheckCard's Edit, 44). SURFACE: the page's colour on a tinted note or card, text in its colour. */
+enum class ButtonKind { FILLED, TONAL, DANGER, OFF, OUTLINED, SURFACE }
 
 /**
  * Every button: a 48 dp pill (56 dp at the bottom of a screen or sheet: pass [height]).
  * An [OFF] button still calls [onClick], so a form can show what is missing ("can't save yet").
  */
 @Composable
-fun BurrowButton(
+fun UnspentButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -141,6 +141,7 @@ fun BurrowButton(
         ButtonKind.DANGER -> c.errorContainer to c.onErrorContainer
         ButtonKind.OFF -> c.onSurface.copy(alpha = app.burrow.money.ui.theme.Alpha.disabledContainer) to c.onSurface.copy(alpha = app.burrow.money.ui.theme.Alpha.disabledContent)
         ButtonKind.OUTLINED -> androidx.compose.ui.graphics.Color.Transparent to c.onSurface
+        ButtonKind.SURFACE -> c.background to androidx.compose.material3.LocalContentColor.current
     }
     Button(
         onClick = onClick,
@@ -159,9 +160,9 @@ fun BurrowButton(
         // button) shrinks to fit, centred, then ends in "…". Wrapping hid the last word and left the
         // label off-centre (user, 2026-11-09).
         androidx.compose.foundation.text.BasicText(
-            text, style = BurrowType.button.copy(color = androidx.compose.material3.LocalContentColor.current, textAlign = TextAlign.Center),
+            text, style = UnspentType.button.copy(color = androidx.compose.material3.LocalContentColor.current, textAlign = TextAlign.Center),
             maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = ButtonMinText, maxFontSize = BurrowType.button.fontSize),
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = ButtonMinText, maxFontSize = UnspentType.button.fontSize),
         )
     }
 }
@@ -181,7 +182,7 @@ fun <T> ButtonGroup(options: List<T>, selected: T, label: @Composable (T) -> Str
         // (a long translation, a small phone, large text, many options) wrapping chips, never a
         // tall stack of full-width pills (user, 2026-11-09).
         val each = (maxWidth - Space.group * (options.size - 1)) / options.size
-        val widest = with(density) { labels.maxOf { measurer.measure(it, BurrowType.button.copy(fontSize = ButtonMinText), maxLines = 1).size.width }.toDp() }
+        val widest = with(density) { labels.maxOf { measurer.measure(it, UnspentType.button.copy(fontSize = ButtonMinText), maxLines = 1).size.width }.toDp() }
         val wraps = widest + Size.iconSmall + Space.group + Space.small * 2 > each
         val pill: @Composable (Int, Modifier) -> Unit = { i, m -> GroupPill(labels[i], options[i] == selected, { onSelect(options[i]) }, m) }
         if (wraps) {
@@ -224,8 +225,8 @@ private fun GroupPill(text: String, on: Boolean, onClick: () -> Unit, modifier: 
         }
         // Long translations and large text shrink to fit instead of clipping (never below 10 sp).
         androidx.compose.foundation.text.BasicText(
-            text, style = BurrowType.button.copy(color = fg), maxLines = 1,
-            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = ButtonMinText, maxFontSize = BurrowType.button.fontSize),
+            text, style = UnspentType.button.copy(color = fg), maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = ButtonMinText, maxFontSize = UnspentType.button.fontSize),
         )
     }
 }
@@ -247,7 +248,7 @@ fun <T> PillTabs(options: List<T>, selected: T, label: @Composable (T) -> String
             // ("Coming up" in a third of a small phone at 2× text) takes two lines, and the tabs
             // grow together. Never a word split across lines when one line would do.
             val room = (maxWidth - Space.inline * (options.size - 1)) / options.size - Space.inline * 2
-            val button = BurrowType.button
+            val button = UnspentType.button
             fun width(text: String, size: androidx.compose.ui.unit.TextUnit) =
                 with(density) { measurer.measure(text, button.copy(fontSize = size), maxLines = 1).size.width.toDp() }
             val lines = if (labels.all { width(it, ButtonMinText) <= room }) 1 else 2
@@ -274,7 +275,7 @@ fun <T> PillTabs(options: List<T>, selected: T, label: @Composable (T) -> String
 }
 
 @Composable
-private fun PillTab(text: String, on: Boolean, onClick: () -> Unit, modifier: Modifier, height: androidx.compose.ui.unit.Dp, inset: androidx.compose.ui.unit.Dp, lines: Int = 1, maxFont: androidx.compose.ui.unit.TextUnit = BurrowType.button.fontSize) {
+private fun PillTab(text: String, on: Boolean, onClick: () -> Unit, modifier: Modifier, height: androidx.compose.ui.unit.Dp, inset: androidx.compose.ui.unit.Dp, lines: Int = 1, maxFont: androidx.compose.ui.unit.TextUnit = UnspentType.button.fontSize) {
     val c = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     Box(
@@ -287,7 +288,7 @@ private fun PillTab(text: String, on: Boolean, onClick: () -> Unit, modifier: Mo
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.text.BasicText(
-            text, style = BurrowType.button.copy(color = if (on) c.onPrimary else c.onSurfaceVariant, textAlign = TextAlign.Center), maxLines = lines,
+            text, style = UnspentType.button.copy(color = if (on) c.onPrimary else c.onSurfaceVariant, textAlign = TextAlign.Center), maxLines = lines,
             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = ButtonMinText, maxFontSize = maxFont),
         )
     }
@@ -328,7 +329,7 @@ fun PillTextField(
         onValueChange = { text.typed(it, onValueChange) },
         singleLine = !tall,
         minLines = lines,
-        textStyle = BurrowType.bodyLarge.copy(color = c.onSurface),
+        textStyle = UnspentType.bodyLarge.copy(color = c.onSurface),
         cursorBrush = SolidColor(c.primary),
         visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         keyboardOptions = KeyboardOptions(capitalization = capitalization, imeAction = imeAction, keyboardType = keyboardType),
@@ -348,7 +349,7 @@ fun PillTextField(
                     Spacer(Modifier.width(Space.card))
                 }
                 Box(Modifier.weight(1f)) {
-                    if (text.field.text.isEmpty()) Text(placeholder, style = BurrowType.bodyLarge, color = c.onSurfaceVariant, maxLines = lines)
+                    if (text.field.text.isEmpty()) Text(placeholder, style = UnspentType.bodyLarge, color = c.onSurfaceVariant, maxLines = lines)
                     field()
                 }
                 if (text.field.text.isNotEmpty() && clearLabel != null) {
@@ -365,7 +366,7 @@ fun PillTextField(
 @Composable
 fun LinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     androidx.compose.material3.TextButton(onClick = onClick, modifier = modifier) {
-        Text(text, style = BurrowType.button, color = MaterialTheme.colorScheme.primary)
+        Text(text, style = UnspentType.button, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -389,8 +390,8 @@ fun Chip(
         selected = selected,
         onClick = { haptics.tick(); onClick() },
         label = {
-            if (check) Text(label, style = BurrowType.button, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            else Text(label, style = BurrowType.button, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (check) Text(label, style = UnspentType.button, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            else Text(label, style = UnspentType.button, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         },
         modifier = modifier.height(Size.chip),
         shape = Shapes.pill,
@@ -412,7 +413,7 @@ fun Chip(
 
 /** Material 3 switch with the app's toggle haptic. TalkBack reads the row it sits in. */
 @Composable
-fun BurrowSwitch(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun UnspentSwitch(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     androidx.compose.material3.Switch(checked = checked, onCheckedChange = { haptics.toggle(it); onChange(it) }, modifier = modifier)
 }
@@ -459,7 +460,7 @@ fun WeekdayRow(selected: java.time.DayOfWeek, first: java.time.DayOfWeek, onPick
                     // The letter sits in a fixed circle, so it stops growing at 1.3× (like a ring's number).
                     CappedFontScale {
                         Text(
-                            day.getDisplayName(java.time.format.TextStyle.NARROW, locale), style = BurrowType.titleSmall,
+                            day.getDisplayName(java.time.format.TextStyle.NARROW, locale), style = UnspentType.titleSmall,
                             color = if (on) c.onPrimary else c.onSurface,
                             modifier = Modifier.clearAndSetSemantics { },
                         )

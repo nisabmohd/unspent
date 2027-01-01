@@ -11,7 +11,8 @@ class SecretsTest {
         val stored = PinHash.make("1234")
         assertTrue(PinHash.matches("1234", stored))
         assertFalse(PinHash.matches("1235", stored))
-        assertFalse(stored.contains("1234"))
+        // A long PIN: four digits turn up in 96 random hex digits by chance, about once in 700 runs.
+        assertFalse(PinHash.make("123412341234").contains("123412341234"))
         assertTrue(PinHash.make("1234") != stored) // salted
     }
 

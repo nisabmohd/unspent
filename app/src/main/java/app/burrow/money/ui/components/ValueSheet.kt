@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import app.burrow.money.R
 import app.burrow.money.domain.AmountInput
 import app.burrow.money.ui.LocalMoney
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -87,15 +87,15 @@ fun ValueSheet(
 ) {
     val c = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss, line)
         SheetBody {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.small)) {
-                if (label != null) Text(label, style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+                if (label != null) Text(label, style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
                 Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.text.BasicText(
-                        value, style = BurrowType.display.copy(color = if (valueError) c.error else c.onSurface), maxLines = 1,
-                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = BurrowType.title.fontSize, maxFontSize = BurrowType.display.fontSize),
+                        value, style = UnspentType.display.copy(color = if (valueError) c.error else c.onSurface), maxLines = 1,
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = UnspentType.title.fontSize, maxFontSize = UnspentType.display.fontSize),
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Caret()
@@ -103,15 +103,15 @@ fun ValueSheet(
                 if (chips != null) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(Space.small)) { chips() }
                 }
-                if (below != null) Text(below, style = BurrowType.body, color = if (valueError) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center)
+                if (below != null) Text(below, style = UnspentType.body, color = if (valueError) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center)
             }
             rows?.invoke()
             NumberPad(onKey, showDot = showDot)
         }
         SheetFooter {
-            if (secondary != null) BurrowButton(secondary.first, secondary.second, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-            else if (cancel) BurrowButton(stringResource(R.string.cancel), onDismiss, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-            BurrowButton(
+            if (secondary != null) UnspentButton(secondary.first, secondary.second, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+            else if (cancel) UnspentButton(stringResource(R.string.cancel), onDismiss, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+            UnspentButton(
                 confirm, { if (confirmEnabled) haptics.confirm(); onConfirm() }, Modifier.weight(1f),
                 kind = if (confirmEnabled) ButtonKind.FILLED else ButtonKind.OFF, height = Size.buttonBottom,
             )
@@ -188,7 +188,7 @@ fun ValuePill(text: String, onClick: () -> Unit, label: String, modifier: Modifi
             Modifier.heightIn(min = Size.chip).clip(Shapes.pill).background(c.secondaryContainer)
                 .indication(interaction, androidx.compose.material3.ripple()).padding(horizontal = Space.block),
             contentAlignment = Alignment.Center,
-        ) { Text(text, style = BurrowType.titleSmall, color = c.onSecondaryContainer, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+        ) { Text(text, style = UnspentType.titleSmall, color = c.onSecondaryContainer, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
     }
 }
 
@@ -215,7 +215,7 @@ fun AmountField(value: String, onValue: (String) -> Unit, title: String, modifie
         )
         androidx.compose.foundation.layout.Spacer(Modifier.size(Space.card))
         Text(
-            if (minor > 0) money.plain(minor) else money.plain(0), style = BurrowType.bodyLarge,
+            if (minor > 0) money.plain(minor) else money.plain(0), style = UnspentType.bodyLarge,
             color = if (minor > 0) c.onSurface else c.onSurfaceVariant, maxLines = 1,
         )
     }
@@ -230,8 +230,8 @@ fun AmountField(value: String, onValue: (String) -> Unit, title: String, modifie
 @Composable
 fun ValueText(text: String, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
     androidx.compose.foundation.text.BasicText(
-        text, style = BurrowType.display.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center), maxLines = 1,
-        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = BurrowType.title.fontSize, maxFontSize = BurrowType.display.fontSize),
+        text, style = UnspentType.display.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center), maxLines = 1,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = UnspentType.title.fontSize, maxFontSize = UnspentType.display.fontSize),
         modifier = modifier.fillMaxWidth().clip(Shapes.pill).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick).padding(vertical = Space.small),
     )
 }

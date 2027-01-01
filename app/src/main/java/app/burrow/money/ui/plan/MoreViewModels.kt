@@ -112,6 +112,9 @@ class GoalViewModel(private val plan: PlanRepository, money: MoneyRepository, va
         plan.deleteGoal(id)
         onDone()
     }
+
+    /** I bought it: saved as an expense, the goal leaves the list. [onDone] gets the undo. */
+    fun bought(onDone: (suspend () -> Unit) -> Unit) = viewModelScope.launch { plan.buyGoal(id)?.let(onDone) }
 }
 
 @Immutable
@@ -148,7 +151,7 @@ class NewGoalViewModel(private val plan: PlanRepository, private val money: Mone
             plan.saveGoal(
                 (original ?: GoalEntity(name = "", target = 0, accountId = from, icon = f.icon, colorHue = f.hue)).copy(
                     name = f.name.trim(), target = app.burrow.money.domain.TypedAmount.parse(f.target, digits),
-                    targetDate = f.by?.atTime(12, 0)?.atZone(zone)?.toInstant()?.toEpochMilli(), icon = f.icon, colorHue = f.hue, isSample = false,
+                    targetDate = f.by?.atTime(12, 0)?.atZone(zone)?.toInstant()?.toEpochMilli(), icon = f.icon, colorHue = f.hue,
                 ),
             )
             onSaved()

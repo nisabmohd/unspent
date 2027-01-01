@@ -42,7 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import app.burrow.money.R
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -87,12 +87,13 @@ fun TimeWheelSheet(title: String, line: String?, time: LocalTime, onPick: (Local
     val minuteState = rememberLazyListState(m0)
     val halfState = rememberLazyListState(if (pm0) 1 else 0)
     val haptics = LocalHapticFeedback.current
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(title, onDismiss, line)
         // Drags in the wheel area belong to the wheels: the sheet must not move or close when a
-        // wheel runs past its first or last row, or when the drag starts between the columns (as Weft).
+        // wheel runs past its first or last row, when the drag starts between the columns, or when flicks
+        // follow each other quickly (holdsSheet).
         Box(
-            Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.small)
+            Modifier.fillMaxWidth().holdsSheet().padding(horizontal = Space.screen, vertical = Space.small)
                 .nestedScroll(KeepScrollInside)
                 .pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } },
             contentAlignment = Alignment.Center,
@@ -105,13 +106,13 @@ fun TimeWheelSheet(title: String, line: String?, time: LocalTime, onPick: (Local
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 WheelColumn(hours, hourState, stringResource(R.string.hour)) { haptics.stepTick() }
-                Text(":", style = BurrowType.headline, color = MaterialTheme.colorScheme.onSurface)
+                Text(":", style = UnspentType.headline, color = MaterialTheme.colorScheme.onSurface)
                 WheelColumn(minutes, minuteState, stringResource(R.string.minute)) { haptics.stepTick() }
                 if (!h24) WheelColumn(halves, halfState, stringResource(R.string.am_pm)) { haptics.stepTick() }
             }
         }
         SheetFooter {
-            BurrowButton(stringResource(R.string.done), {
+            UnspentButton(stringResource(R.string.done), {
                 haptics.confirm()
                 onPick(wheelTime(hourState.centred(), minuteState.centred(), halfState.centred() == 1, h24))
             }, Modifier.fillMaxWidth(), height = Size.buttonBottom)
@@ -149,7 +150,7 @@ private fun WheelColumn(items: List<String>, state: LazyListState, label: String
             ) {
                 Text(
                     items[i], textAlign = TextAlign.Center, maxLines = 1,
-                    style = if (on) BurrowType.headline else BurrowType.keypad,
+                    style = if (on) UnspentType.headline else UnspentType.keypad,
                     color = if (on) c.onSurface else c.onSurfaceVariant,
                 )
             }

@@ -1,7 +1,7 @@
-# Burrow: next ideas (designed, not merged)
+# Unspent: next ideas (designed, not merged)
 
-Goal: people keep using Burrow after week one. Every idea saves taps or gives a reason to open the app.
-Never a new screen people have to learn. `burrow-next-prototype.html` is clickable (side panel › New ideas).
+Goal: people keep using Unspent after week one. Every idea saves taps or gives a reason to open the app.
+Never a new screen people have to learn. `unspent-next-prototype.html` is clickable (side panel › New ideas).
 PNGs in `screens/`. Same design rules as `docs/DESIGN.md`: 24 dp surfaces, pills for everything tappable,
 one hero (Today), notes first, no buttons inside cards.
 
@@ -12,9 +12,9 @@ Today's hero line, the home-screen widget and the Sunday review all show this sa
 ## Add
 | # | Screen | What it is |
 |---|---|---|
-| 02 · 89 | Home-screen widgets (RemoteViews, no Glance) | 4×2: Burrow mark + "Safe to spend today", 44 sp amount, "₹13.6k left in October · 13 days", thin progress bar, 56 dp + button (opens New expense); tap anywhere else opens Today. Small 2×2 widgets (15 Nov): Add expense with the first 2 favourites as one-tap pills (4 s "Saved · tap to undo"); Next bill with its category circle, a ✓ ring that marks it paid, "Due today · 2 more this week", and "Nothing due / This week" (→ Coming up) when nothing is due this week. System font. |
+| 02 · 89 | Home-screen widgets (RemoteViews, no Glance) | 4×2: Unspent mark + "Safe to spend today", 44 sp amount, "₹13.6k left in October · 13 days", thin progress bar, 56 dp + button (opens New expense); tap anywhere else opens Today. Small 2×2 widgets (15 Nov): Add expense with the first 2 favourites as one-tap pills (4 s "Saved · tap to undo"); Next bill with its category circle, a ✓ ring that marks it paid, "Due today · 2 more this week", and "Nothing due / This week" (→ Coming up) when nothing is due this week. System font. |
 | 02 | App shortcuts | Long-press the icon: New expense, New income, Review N payments, Search. Static + one dynamic (Review only when there are payments). |
-| 03 | Quick settings tile | "Add expense · Burrow" tile with the Burrow mark; opens New expense directly. |
+| 03 | Quick settings tile | "Add expense · Unspent" tile with the Unspent mark; opens New expense directly. |
 | 04–05 | Favourites | On New expense (Expense type, empty amount): label "Favourites · one tap saves" + chips (24 dp category circle, name, amount) + "Edit". **One tap saves** the expense to today with an Undo snackbar. Add one with the Favourite chip in the extras row, or from the long-press sheet. Favourites screen: centred header (count), rows with drag handle + remove. |
 | 10–11 | Import | More › Import or export: Cashew, Walnut, Money Manager (letter circles, no brand logos), Any spreadsheet (CSV); Restore a backup; Export to CSV. Check screen: count + date range, category mapping rows (unmatched in red "Choose a category"), account mapping, "Skip ones already here" switch (duplicates = same day, amount, payee), one button "Import N transactions". Runs on the phone. |
 | 07–09 | Split and refund | Transaction detail gets two rows: "Split across categories" and "Add a refund". Split screen: centred header shows "₹X still to put in a category"; parts are rows (category circle, − amount +); "Add a part"; chip "Put ₹X in <last>"; Save only when parts add up and 2+ parts > 0. Refund sheet: stepper, All of it / Half, "Back into <account>", lowers the category's spending, not income. |

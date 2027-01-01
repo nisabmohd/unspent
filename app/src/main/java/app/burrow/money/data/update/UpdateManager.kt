@@ -20,6 +20,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withTimeoutOrNull
@@ -47,6 +50,11 @@ sealed interface UpdateCheck {
     data object Failed : UpdateCheck
 }
 
+/** A downloaded update, checked and waiting for Android's installer. */
+data class ReadyUpdate(val version: String, val apk: File)
+
+private val READY_APK = Regex("unspent-(\\d[\\w.]*)\\.apk")
+
 sealed interface DownloadState {
     /** 0..1, or null while the size is unknown. */
     data class Progress(val fraction: Float?) : DownloadState
@@ -55,10 +63,10 @@ sealed interface DownloadState {
 }
 
 /**
- * Checks GitHub Releases for a newer Burrow and installs it: download the APK, check it against
+ * Checks GitHub Releases for a newer Unspent and installs it: download the APK, check it against
  * the release's SHA256SUMS.txt, then hand it to Android's installer (which also checks it is
  * signed with the same key). Only the github build does this ([enabled]) and it is the only thing in
- * Burrow that uses the network: it sends nothing but the request for the latest release. The F-Droid
+ * Unspent that uses the network: it sends nothing but the request for the latest release. The F-Droid
  * and Play builds are updated by their stores and have no INTERNET permission at all.
  */
 class UpdateManager(private val context: Context, private val settings: SettingsRepository) {
@@ -91,12 +99,32 @@ class UpdateManager(private val context: Context, private val settings: Settings
 
     suspend fun later(update: AppUpdate) = settings.dismissUpdate(update.version)
 
+    /** A checked download that waits to be installed, newer than this version: More's "Version 1.1 is ready". */
+    private val _ready = MutableStateFlow<ReadyUpdate?>(null)
+    val ready: StateFlow<ReadyUpdate?> = _ready
+
+    /** Looks for one from before the app was closed. */
+    suspend fun findReady() = withContext(Dispatchers.IO) {
+        if (!enabled) return@withContext
+        val skipped = settings.dismissedUpdate()
+        _ready.value = File(context.cacheDir, "updates").listFiles().orEmpty().mapNotNull { f ->
+            READY_APK.matchEntire(f.name)?.groupValues?.get(1)?.takeIf { isNewerVersion(it, BuildConfig.VERSION_NAME) && it != skipped }?.let { ReadyUpdate(it, f) }
+        }.firstOrNull()
+    }
+
+    /** Not now on the note ([off]), or its Undo. */
+    suspend fun setReadyOff(update: ReadyUpdate, off: Boolean) {
+        settings.dismissUpdate(update.version.takeIf { off })
+        _ready.value = update.takeIf { !off }
+    }
+
     /** Downloads the release APK into the cache, reporting progress, and checks its SHA-256. */
     fun download(update: AppUpdate): Flow<DownloadState> = flow {
         val url = update.apkUrl ?: run { emit(DownloadState.Failed); return@flow }
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val apk = File(dir, "burrow-${update.version}.apk")
+        // Gets its real name only once it is checked, so a download cut short is never offered.
+        val apk = File(dir, "download.part")
         val digest = MessageDigest.getInstance("SHA-256")
         try {
             emit(DownloadState.Progress(null))
@@ -122,11 +150,15 @@ class UpdateManager(private val context: Context, private val settings: Settings
             }
             val expected = update.checksumsUrl?.let { expectedSha256(it, update.apkName) }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            if (expected != null && !expected.equals(actual, ignoreCase = true)) {
+            // A release that lists checksums is installed only when this one was read and matches.
+            if (update.checksumsUrl != null && !actual.equals(expected, ignoreCase = true)) {
                 apk.delete()
                 emit(DownloadState.Failed)
             } else {
-                emit(DownloadState.Ready(apk))
+                val done = File(dir, "unspent-${update.version}.apk")
+                if (!apk.renameTo(done)) throw IOException("rename")
+                _ready.value = ReadyUpdate(update.version, done)
+                emit(DownloadState.Ready(done))
             }
         } catch (e: IOException) {
             apk.delete()
@@ -134,10 +166,10 @@ class UpdateManager(private val context: Context, private val settings: Settings
         }
     }.flowOn(Dispatchers.IO)
 
-    /** False until the user allows Burrow to install apps; see [openInstallPermission]. */
+    /** False until the user allows Unspent to install apps; see [openInstallPermission]. */
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** Opens "Install unknown apps" for Burrow. */
+    /** Opens "Install unknown apps" for Unspent. */
     fun openInstallPermission() {
         start(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()))
     }
@@ -207,7 +239,7 @@ class UpdateManager(private val context: Context, private val settings: Settings
         c.connectTimeout = 10_000
         c.readTimeout = 30_000
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        c.setRequestProperty("User-Agent", "Burrow/${BuildConfig.VERSION_NAME}")
+        c.setRequestProperty("User-Agent", "Unspent/${BuildConfig.VERSION_NAME}")
         if (c.responseCode !in 200..299) {
             c.disconnect()
             throw IOException("HTTP ${c.responseCode} for $url")

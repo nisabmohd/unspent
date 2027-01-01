@@ -12,12 +12,12 @@ import java.time.format.DateTimeFormatter
  * Export to CSV (More › Import or export): every real transaction as a spreadsheet. Importing goes
  * through Import (domain/Import.kt), which also reads this file back.
  */
-class CsvTransfer(private val money: MoneyRepository, private val db: BurrowDatabase) {
+class CsvTransfer(private val money: MoneyRepository, private val db: UnspentDatabase) {
     private val zone = ZoneId.systemDefault()
     private val stamp = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
     suspend fun export(): String = withContext(Dispatchers.Default) {
-        val rows = money.everything().first().filter { !it.txn.isSample }.map { t ->
+        val rows = money.everything().first().map { t ->
             val x = t.txn
             listOf(
                 // Money put into a goal is its own type: a goal isn't an account to import into.

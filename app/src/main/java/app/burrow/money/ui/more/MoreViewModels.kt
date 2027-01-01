@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.burrow.money.AppContainer
+import app.burrow.money.data.AccountType
 import app.burrow.money.data.CategoryEntity
 import app.burrow.money.data.CategoryKind
 import app.burrow.money.data.Settings
@@ -12,7 +13,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -30,6 +33,10 @@ data class MoreState(
     val otherCurrencies: Int,
     /** "92% recorded by itself" on the Auto-capture tile (15). */
     val trustPercent: Int? = null,
+    /** Nothing added yet but the Cash account every new app starts with. */
+    val onlyCash: Boolean = false,
+    /** The backup folder was deleted or can't be opened. */
+    val folderMissing: Boolean = false,
 )
 
 /** More (53, 54). */
@@ -41,19 +48,23 @@ class MoreViewModel(private val app: AppContainer) : ViewModel() {
             combine(app.capture.savedThisMonth(st.monthStartDay), app.next.trust(BudgetPeriod.containing(LocalDate.now(), st.monthStartDay))) { a, b -> a to b.percent }
         },
         app.money.categories,
-        app.money.netWorth,
+        combine(app.money.netWorth, app.money.accounts, app.settings.settings.map { it.backupFolder }.distinctUntilChanged().map { f -> f != null && app.backup.folderMissing(f) }, ::Triple),
         app.money.rates,
-    ) { s, (captured, trust), cats, nw, rates ->
-        MoreState(s, captured, cats.count { it.kind == "EXPENSE" }, nw.count, nw.total, rates.count { it.currency != s.mainCurrency }, trust)
+    ) { s, (captured, trust), cats, (nw, accounts, folderMissing), rates ->
+        MoreState(s, captured, cats.count { it.kind == "EXPENSE" }, nw.count, nw.total, rates.count { it.currency != s.mainCurrency }, trust,
+            onlyCash = accounts.singleOrNull()?.account?.type == AccountType.CASH, folderMissing = folderMissing)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val updates get() = app.updates
 
     fun setHideAmounts(on: Boolean) = viewModelScope.launch { app.settings.setHideAmounts(on) }
     fun setMonthStart(day: Int) = viewModelScope.launch { app.settings.setMonthStartDay(day) }
 
-    /** Delete all data: tables, settings (the welcome stays done), then defaults without the samples. */
+    /** Delete all data: tables, settings (the welcome stays done), then the defaults. */
     fun deleteAll(onDone: () -> Unit) = viewModelScope.launch {
         app.money.deleteAll()
         app.settings.clearAllButOnboarding()
+        app.money.ensureAccount()
         onDone()
     }
 }

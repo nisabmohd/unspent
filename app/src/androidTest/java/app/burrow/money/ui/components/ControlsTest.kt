@@ -31,13 +31,13 @@ class ControlsTest {
 
     @Test fun offButtonStillTapsSoTheFormCanSayWhatIsMissing() {
         var taps = 0
-        rule.show { BurrowButton("Save", { taps++ }, kind = ButtonKind.OFF) }
+        rule.show { UnspentButton("Save", { taps++ }, kind = ButtonKind.OFF) }
         rule.onNodeWithText("Save").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, taps)
     }
 
     @Test fun buttonLabelFitsAtLargeText() {
-        rule.show(320.dp, 2f) { BurrowButton("Open release page", {}) }
+        rule.show(320.dp, 2f) { UnspentButton("Open release page", {}) }
         rule.onNodeWithText("Open release page", useUnmergedTree = true).assertIsDisplayed().assertNotClipped()
     }
 
@@ -56,7 +56,7 @@ class ControlsTest {
     @Test fun switchFlips() {
         rule.show {
             var on by remember { mutableStateOf(false) }
-            BurrowSwitch(on, { on = it })
+            UnspentSwitch(on, { on = it })
         }
         val sw = rule.onNode(isToggleable())
         sw.assertIsOff().performClick()

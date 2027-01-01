@@ -42,7 +42,7 @@ object PinHash {
 }
 
 class WrongPassword : Exception("wrong backup password")
-class NotABackup : Exception("not a Burrow backup")
+class NotABackup : Exception("not an Unspent backup")
 
 /**
  * A backup file: "BURROW1", then a 16-byte salt, a 12-byte IV, and the gzipped JSON sealed with

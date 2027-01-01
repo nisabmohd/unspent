@@ -1,6 +1,6 @@
 # Size, speed and responsiveness
 
-Burrow must feel instant on a ₹8,000 phone and stay tiny.
+Unspent must feel instant on a ₹8,000 phone and stay tiny.
 
 ## Budgets (fail the release if missed)
 | Metric | Budget | How to check |
@@ -40,6 +40,11 @@ Burrow must feel instant on a ₹8,000 phone and stay tiny.
   (`LazyDetailFrame`, one item per day header and per day group). `TxnRow` outside a lazy item fails `ProjectRulesTest`.
 - `LongHistoryTest` (androidTest, in-memory Room): 20,000 rows over 3 years, 6 accounts, a quiet card. Budgets: month
   query < 30 ms, account page < 60 ms, filter keys < 150 ms (emulator, 12 Nov: 1 / 6 / 10 ms).
+- **Review's cards** (`ui/review/Answered.kt`, 25 Dec): a card leaves on the tap; its save runs off the main thread, one
+  at a time. The lists are built off the main thread too, one whole pass at a time (`conflate`, never `mapLatest`: quick
+  taps cancelled every pass, so the list stood still until the taps stopped), and read accounts, cards and rules once per
+  pass (`CaptureRepository.reviewFacts`). `ReviewQuickTapsTest`: 30 cards each leave in < 100 ms and are saved once.
+- Widgets and shortcuts redraw off the main thread, once for a burst of changes (`AppContainer`).
 - Compose: stable keys in every `LazyColumn` (`key = { it.id }`), `contentType` for headers vs rows,
   immutable UI state (`@Immutable` data classes, `ImmutableList`-like `List` from `toList()`), lambdas
   that read state late (`Modifier.offset { }`), `derivedStateOf` for "scrolled" flags, no `remember`

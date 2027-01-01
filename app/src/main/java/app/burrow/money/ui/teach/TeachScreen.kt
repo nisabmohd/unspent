@@ -35,9 +35,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.burrow.money.R
 import app.burrow.money.capture.MoneyType
 import app.burrow.money.capture.Part
-import app.burrow.money.ui.components.BurrowButton
-import app.burrow.money.ui.components.BurrowSheet
-import app.burrow.money.ui.components.BurrowSwitch
+import app.burrow.money.ui.components.UnspentButton
+import app.burrow.money.ui.components.UnspentSheet
+import app.burrow.money.ui.components.UnspentSwitch
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CheckBadge
 import app.burrow.money.ui.components.Chevron
@@ -57,12 +57,12 @@ import app.burrow.money.ui.components.SheetHeader
 import app.burrow.money.ui.components.confirm
 import app.burrow.money.ui.components.tick
 import app.burrow.money.ui.rememberDateText
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
 
 /**
- * Check a message (52, 240; final 12 Nov): ✕ · "Check a message" · "1 of 2". **Burrow read it as**: a 64 dp circle with
+ * Check a message (52, 240; final 12 Nov): ✕ · "Check a message" · "1 of 2". **Unspent read it as**: a 64 dp circle with
  * the type's icon, the signed amount, "Expense · to Zomato", "from Kotak ••4471 · Sat, 18 Oct". **From your SMS** with
  * what it read highlighted. **Is this right?** (or, when the words don't say, **Did money go out or in?** with type
  * chips) · footer No, fix it / Yes, save. Fix it (235, 239) lists the parts; one tapped rings what it could be. When
@@ -91,7 +91,7 @@ fun TeachScreen(vm: TeachViewModel, onClose: () -> Unit) {
             title = stringResource(if (s.mode == TeachMode.FIX && !s.done) R.string.fix_it else R.string.check_a_message),
         ) {
             if (s.total > 0 && !s.done) Text(
-                stringResource(R.string.n_of_m, s.position, s.total), style = BurrowType.body,
+                stringResource(R.string.n_of_m, s.position, s.total), style = UnspentType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = Space.block),
             )
         }
@@ -100,7 +100,7 @@ fun TeachScreen(vm: TeachViewModel, onClose: () -> Unit) {
                 shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_task_alt_regular)) },
                 title = stringResource(R.string.all_checked),
                 line = stringResource(R.string.all_checked_line),
-                button = { BurrowButton(stringResource(R.string.back_to_review), onClose, kind = ButtonKind.TONAL) },
+                button = { UnspentButton(stringResource(R.string.back_to_review), onClose, kind = ButtonKind.TONAL) },
             )
             s.mode == TeachMode.CHECK -> {
                 CheckBody(s, Modifier.weight(1f), onType = vm::pickType)
@@ -108,8 +108,8 @@ fun TeachScreen(vm: TeachViewModel, onClose: () -> Unit) {
                     Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.block),
                     horizontalArrangement = Arrangement.spacedBy(Space.inline),
                 ) {
-                    BurrowButton(stringResource(R.string.no_fix_it), vm::fix, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
-                    BurrowButton(
+                    UnspentButton(stringResource(R.string.no_fix_it), vm::fix, Modifier.weight(1f), ButtonKind.TONAL, height = Size.buttonBottom)
+                    UnspentButton(
                         stringResource(R.string.yes_save), save, Modifier.weight(1f), if (s.canSave) ButtonKind.FILLED else ButtonKind.OFF,
                         icon = painterResource(R.drawable.ic_check_regular), height = Size.buttonBottom,
                     )
@@ -117,7 +117,7 @@ fun TeachScreen(vm: TeachViewModel, onClose: () -> Unit) {
             }
             else -> {
                 FixBody(s, Modifier.weight(1f), onChoose = vm::choose, onType = { typeSheet = true }, onTap = { offset -> haptics.tick(); vm.tap(offset) })
-                BurrowButton(
+                UnspentButton(
                     stringResource(R.string.done), vm::doneFixing,
                     Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.block),
                     icon = painterResource(R.drawable.ic_check_regular), height = Size.buttonBottom,
@@ -128,7 +128,7 @@ fun TeachScreen(vm: TeachViewModel, onClose: () -> Unit) {
     if (typeSheet) TypeSheet(s, vm, onDismiss = { typeSheet = false })
 }
 
-/** Is this right? (52, 240): Burrow's reading, the message, the question. */
+/** Is this right? (52, 240): Unspent's reading, the message, the question. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CheckBody(s: TeachState, modifier: Modifier, onType: (MoneyType) -> Unit) {
@@ -139,14 +139,14 @@ private fun CheckBody(s: TeachState, modifier: Modifier, onType: (MoneyType) -> 
         modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.screen).padding(bottom = Space.screen),
         verticalArrangement = Arrangement.spacedBy(Space.block),
     ) {
-        // Burrow read it as: the type's circle, the signed amount, what it was and where from.
+        // Unspent read it as: the type's circle, the signed amount, what it was and where from.
         Column(
             Modifier.fillMaxWidth().padding(top = Space.small, bottom = Space.group),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.group),
         ) {
-            Text(stringResource(R.string.burrow_read_it_as), style = BurrowType.label, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.unspent_read_it_as), style = UnspentType.label, color = c.onSurfaceVariant)
             Box(Modifier.padding(vertical = Space.group)) { app.burrow.money.ui.components.HeaderIcon(painterResource(typeIcon(s.type))) }
-            Text(amountText(s, money), style = BurrowType.display, color = c.onSurface, textAlign = TextAlign.Center)
+            Text(amountText(s, money), style = UnspentType.display, color = c.onSurface, textAlign = TextAlign.Center)
             val payee = s.picks[Part.PAYEE]?.let { payeeName(s.text.substring(it)) }
             val inward = s.type.direction == app.burrow.money.capture.Direction.IN
             val typeWord = if (s.typeUnknown) stringResource(R.string.type_unknown) else stringResource(typeName(s.type))
@@ -156,28 +156,28 @@ private fun CheckBody(s: TeachState, modifier: Modifier, onType: (MoneyType) -> 
                     if (s.typeUnknown) withStyle(androidx.compose.ui.text.SpanStyle(color = c.error)) { append(typeWord) } else append(typeWord)
                     if (rest != null) append(stringResource(R.string.dot_join, "", rest))
                 },
-                style = BurrowType.body, color = c.onSurface, textAlign = TextAlign.Center,
+                style = UnspentType.body, color = c.onSurface, textAlign = TextAlign.Center,
             )
             val account = accountText(s)
             val line = listOfNotNull(
                 account?.let { stringResource(if (inward) R.string.to_name else R.string.from_name, it) },
                 s.receivedAt?.let { dates.weekdayDay(dates.date(it)) },
             ).joinToString(" · ")
-            if (line.isNotEmpty()) Text(line, style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            if (line.isNotEmpty()) Text(line, style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         Column {
-            SectionHeader(stringResource(R.string.from_your_sms))
-            MessageBox(s.bank.ifBlank { stringResource(R.string.message) }, s.text, readMarks(s))
+            SectionHeader(stringResource(if (s.mail) R.string.from_your_email else R.string.from_your_sms))
+            MessageBox(s.bank.ifBlank { stringResource(R.string.message) }, s.text, readMarks(s), mail = s.mail)
         }
         if (s.picks[Part.AMOUNT] != null && s.rule == null) {
-            Text(stringResource(R.string.teach_fails), style = BurrowType.body, color = c.error, modifier = Modifier.padding(start = Space.headingInset))
+            Text(stringResource(R.string.teach_fails), style = UnspentType.body, color = c.error, modifier = Modifier.padding(start = Space.headingInset))
         }
         Column(
             Modifier.fillMaxWidth().padding(horizontal = Space.small, vertical = Space.group),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.group),
         ) {
-            Text(stringResource(if (s.asksType) R.string.did_money_go else R.string.is_this_right), style = BurrowType.title, color = c.onSurface, textAlign = TextAlign.Center)
-            if (s.asksType) Text(stringResource(R.string.message_doesnt_say), style = BurrowType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(stringResource(if (s.asksType) R.string.did_money_go else R.string.is_this_right), style = UnspentType.title, color = c.onSurface, textAlign = TextAlign.Center)
+            if (s.asksType) Text(stringResource(R.string.message_doesnt_say), style = UnspentType.body, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         // Out or in (240): the message doesn't say, so the four kinds as chips; Yes, save waits for one.
         if (s.asksType) FlowRow(
@@ -210,7 +210,7 @@ private fun FixBody(s: TeachState, modifier: Modifier, onChoose: (Part) -> Unit,
                     s.step == Part.ACCOUNT -> AnnotatedString(stringResource(R.string.tap_right_account))
                     else -> AnnotatedString(stringResource(R.string.whats_wrong))
                 },
-                style = BurrowType.title, color = c.onSurface,
+                style = UnspentType.title, color = c.onSurface,
             )
             Text(
                 stringResource(
@@ -220,7 +220,7 @@ private fun FixBody(s: TeachState, modifier: Modifier, onChoose: (Part) -> Unit,
                         else -> R.string.tap_part_to_fix
                     },
                 ),
-                style = BurrowType.body, color = if (s.notAmount) c.error else c.onSurfaceVariant,
+                style = UnspentType.body, color = if (s.notAmount) c.error else c.onSurfaceVariant,
             )
         }
         ListGroup {
@@ -245,9 +245,9 @@ private fun FixBody(s: TeachState, modifier: Modifier, onChoose: (Part) -> Unit,
             )
         }
         Column {
-            SectionHeader(stringResource(R.string.from_your_sms))
+            SectionHeader(stringResource(if (s.mail) R.string.from_your_email else R.string.from_your_sms))
             MessageBox(
-                s.bank.ifBlank { stringResource(R.string.message) }, s.text, fixMarks(s),
+                s.bank.ifBlank { stringResource(R.string.message) }, s.text, fixMarks(s), mail = s.mail,
                 onTap = if (s.step != null || s.addingWord) onTap else null,
             )
         }
@@ -291,7 +291,7 @@ private fun partValue(s: TeachState, part: Part, money: app.burrow.money.domain.
 @Composable
 private fun TypeSheet(s: TeachState, vm: TeachViewModel, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    BurrowSheet(onDismiss) {
+    UnspentSheet(onDismiss) {
         SheetHeader(stringResource(R.string.type), onDismiss, stringResource(R.string.type_sheet_line))
         SheetBody {
             ListGroup {
@@ -316,12 +316,12 @@ private fun TypeSheet(s: TeachState, vm: TeachViewModel, onDismiss: () -> Unit) 
                     Chip(stringResource(R.string.add_a_word), false, { vm.startAddingWord(); onDismiss() }, icon = painterResource(R.drawable.ic_add_regular))
                 }
                 Text(
-                    stringResource(R.string.type_words_line), style = BurrowType.body, color = c.onSurfaceVariant,
+                    stringResource(R.string.type_words_line), style = UnspentType.body, color = c.onSurfaceVariant,
                     modifier = Modifier.padding(start = Space.headingInset, top = Space.block),
                 )
             }
         }
-        SheetFooter { BurrowButton(stringResource(R.string.done), onDismiss, Modifier.fillMaxWidth(), height = Size.buttonBottom) }
+        SheetFooter { UnspentButton(stringResource(R.string.done), onDismiss, Modifier.fillMaxWidth(), height = Size.buttonBottom) }
     }
 }
 
@@ -362,7 +362,7 @@ internal fun typeIcon(t: MoneyType) = when (t) {
     MoneyType.NOT_PAYMENT -> R.drawable.ic_block_duotone
 }
 
-/** Is this right? (52): the parts Burrow read strongly, the word that gives the type softly. */
+/** Is this right? (52): the parts Unspent read strongly, the word that gives the type softly. */
 internal fun readMarks(s: TeachState): List<Mark> = buildList {
     s.picks.values.forEach { add(Mark(it, MarkStyle.STRONG)) }
     s.found?.takeIf { it.type == s.type }?.let { f -> if (s.picks.values.none { it.first <= f.range.last && f.range.first <= it.last }) add(Mark(f.range, MarkStyle.SOFT)) }

@@ -65,7 +65,7 @@ data class SubscriptionHint(val payee: String, val amount: Long, val categoryId:
  * "Not paid yet" until it is marked (CLAUDE.md § Behaviour).
  */
 class PlanRepository(
-    private val db: BurrowDatabase,
+    private val db: UnspentDatabase,
     private val money: MoneyRepository,
     private val strings: Strings,
     private val zone: ZoneId = ZoneId.systemDefault(),
@@ -170,8 +170,7 @@ class PlanRepository(
         fun txn(type: String, value: Long, category: Long? = null, to: Long? = null) = TxnEntity(
             type = type, amount = value, currency = account.currency, baseAmount = value, accountId = b.accountId,
             toAccountId = to, categoryId = category, payee = b.name, at = at, source = "BILL", billOccurrenceId = o.id,
-            // Paying a sample bill keeps the sample month (it isn't the user's first real entry).
-            isSample = b.isSample, createdAt = at, updatedAt = at,
+            createdAt = at, updatedAt = at,
         )
         val ids = when (b.kind) {
             BillKind.EMI -> {
@@ -220,7 +219,7 @@ class PlanRepository(
                 .copy(
                     name = a.name, amount = each, accountId = from, toAccountId = a.id, repeatRule = Repeat.Monthly(start.dayOfMonth).encode(),
                     startDate = start.millis(), endDate = a.maturityDate, icon = a.icon, colorHue = a.colorHue,
-                    remindersOn = a.remind, remindDaysBefore = 1, archived = false, isSample = a.isSample,
+                    remindersOn = a.remind, remindDaysBefore = 1, archived = false,
                 ),
         )
     }
@@ -237,7 +236,7 @@ class PlanRepository(
             TxnEntity(
                 type = TxnType.TRANSFER, amount = amount, currency = account.currency, baseAmount = amount, accountId = from, toAccountId = accountId,
                 payee = bill?.name, at = at, source = if (o != null) "BILL" else "MANUAL", billOccurrenceId = o?.id,
-                isSample = account.isSample, createdAt = System.currentTimeMillis(), updatedAt = System.currentTimeMillis(),
+                createdAt = System.currentTimeMillis(), updatedAt = System.currentTimeMillis(),
             ),
         )
         if (o != null) db.bills().updateOccurrence(o.copy(status = OccurrenceStatus.PAID, txnId = id, amount = amount))
@@ -274,6 +273,7 @@ class PlanRepository(
         val hit = txn.merchant?.let { matchBill(it, txn.amount, date, bills) } ?: matchBill(txn.payee, txn.amount, date, bills) ?: return@withTransaction false
         val o = db.bills().occurrence(hit.occurrenceId) ?: return@withTransaction false
         val b = db.bills().find(o.billId) ?: return@withTransaction false
+        if (b.toAccountId == txn.accountId) return@withTransaction false // spent on the card itself: not its bill being paid
         when (b.kind) {
             BillKind.CARD, BillKind.SAVINGS -> if (b.toAccountId != null) {
                 db.txns().upsert(txn.copy(type = TxnType.TRANSFER, toAccountId = b.toAccountId, categoryId = null, billOccurrenceId = o.id))
@@ -349,7 +349,7 @@ class PlanRepository(
     suspend fun setBudget(period: BudgetPeriod, categoryId: Long?, amount: Long, carryOver: Boolean): (suspend () -> Unit) {
         val month = period.month.toString()
         val before = db.budgets().exact(month, categoryId)
-        db.budgets().upsert((before ?: BudgetEntity(month = month, categoryId = categoryId, amount = 0)).copy(amount = amount, carryOver = carryOver, isSample = false))
+        db.budgets().upsert((before ?: BudgetEntity(month = month, categoryId = categoryId, amount = 0)).copy(amount = amount, carryOver = carryOver))
         return {
             // A row this change added goes again, so an earlier month's budget carries on as before
             // (setting it to 0 hid that budget, or made the overall one ₹0: QA 12 Nov).
@@ -367,7 +367,51 @@ class PlanRepository(
 
     fun added(goalId: Long): Flow<List<TxnEntity>> = ready { db.txns().forGoal(goalId) }
 
-    suspend fun saveGoal(goal: GoalEntity): Long = db.goals().upsert(goal).let { if (it == -1L) goal.id else it }
+    /** Saves a goal; one whose target was raised above what is saved isn't reached any more. */
+    suspend fun saveGoal(goal: GoalEntity): Long {
+        val saved = goals.first().firstOrNull { it.goal.id == goal.id }?.saved ?: 0
+        val g = if (saved < goal.target) goal.copy(reachedAt = null) else goal
+        return db.goals().upsert(g).let { if (it == -1L) g.id else it }
+    }
+
+    /**
+     * "I bought it" (292): the goal's money goes back to the accounts it came from and is spent from them there, as an
+     * expense named after the goal, so every balance and net worth stay right. The goal leaves the list. Returns its undo,
+     * or null when it was bought already (a double tap).
+     */
+    suspend fun buyGoal(id: Long): (suspend () -> Unit)? {
+        val goal = db.goals().find(id) ?: return null
+        val added = db.txns().forGoal(id).first()
+        val zone = java.time.ZoneId.systemDefault()
+        val spend = app.burrow.money.domain.goalSpend(
+            added.filter { it.status == TxnStatus.POSTED }.sortedWith(compareBy({ it.at }, { it.id })).map { app.burrow.money.domain.GoalMoney(it.accountId, it.amount, java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate()) }, goal.target,
+        )
+        val currencies = money.accounts.first().associate { it.account.id to it.account.currency }
+        val other = db.categories().all().first().filter { it.kind == CategoryKind.EXPENSE }.let { l -> l.firstOrNull { it.icon == "category" } ?: l.firstOrNull() }
+        val category = money.usualCategoryFor(goal.name, TxnType.EXPENSE) ?: other?.id
+        val now = System.currentTimeMillis()
+        val ids = db.withTransaction {
+            // Read again here: of two taps, the second waits for the first and finds the goal gone.
+            if (added.isEmpty() || db.goals().find(id)?.archived != false) return@withTransaction null
+            db.txns().deleteIds(added.map { it.id })
+            db.goals().archive(id)
+            spend.map { (account, amount) ->
+                money.save(
+                    TxnEntity(
+                        type = TxnType.EXPENSE, amount = amount, currency = currencies[account] ?: added.first().currency, baseAmount = amount, accountId = account,
+                        categoryId = category, payee = goal.name, at = now, createdAt = now, updatedAt = now,
+                    ),
+                )
+            }
+        } ?: return null
+        return {
+            db.withTransaction {
+                db.txns().deleteIds(ids)
+                added.forEach { db.txns().upsert(it) }
+                db.goals().upsert(goal)
+            }
+        }
+    }
 
     /**
      * Deleting a goal gives its money back: its Add money transfers go, so each account has again what
@@ -389,7 +433,7 @@ class PlanRepository(
         val id = money.save(
             TxnEntity(
                 type = TxnType.TRANSFER, amount = amount, currency = account.currency, baseAmount = amount, accountId = fromAccountId,
-                goalId = goalId, at = now, isSample = goal.isSample, createdAt = now, updatedAt = now,
+                goalId = goalId, at = now, createdAt = now, updatedAt = now,
             ),
         )
         val saved = goals.first().firstOrNull { it.goal.id == goalId }?.saved ?: 0

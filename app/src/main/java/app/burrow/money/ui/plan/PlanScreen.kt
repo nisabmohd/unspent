@@ -45,7 +45,7 @@ import app.burrow.money.ui.DateText
 import app.burrow.money.ui.LocalMoney
 import app.burrow.money.ui.components.AddFab
 import app.burrow.money.ui.components.AmountTrailing
-import app.burrow.money.ui.components.BurrowButton
+import app.burrow.money.ui.components.UnspentButton
 import app.burrow.money.ui.components.ButtonKind
 import app.burrow.money.ui.components.CenterHeader
 import app.burrow.money.ui.components.EmptyState
@@ -57,7 +57,6 @@ import androidx.compose.foundation.layout.Spacer
 import app.burrow.money.ui.components.ListRow
 import app.burrow.money.ui.components.LocalSnackbar
 import app.burrow.money.ui.components.Note
-import app.burrow.money.ui.components.NoteKind
 import app.burrow.money.ui.components.RingPercent
 import app.burrow.money.ui.components.SectionHeader
 import app.burrow.money.ui.components.TabScreen
@@ -68,7 +67,7 @@ import app.burrow.money.ui.pickers.CategoryCircle
 import app.burrow.money.ui.pickers.CategorySheet
 import app.burrow.money.ui.rememberDateText
 import app.burrow.money.ui.shortName
-import app.burrow.money.ui.theme.BurrowType
+import app.burrow.money.ui.theme.UnspentType
 import app.burrow.money.ui.theme.Shapes
 import app.burrow.money.ui.theme.Size
 import app.burrow.money.ui.theme.Space
@@ -149,7 +148,7 @@ private fun BillsSection(
             shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_event_upcoming_regular)) },
             title = stringResource(R.string.nothing_coming_up),
             line = stringResource(R.string.nothing_coming_up_line),
-            button = { BurrowButton(stringResource(R.string.add_bill), onAddBill, kind = ButtonKind.TONAL) },
+            button = { UnspentButton(stringResource(R.string.add_bill), onAddBill, kind = ButtonKind.TONAL) },
         )
         return
     }
@@ -186,7 +185,7 @@ private fun BillsSection(
             }
         }
         item(key = "hint", contentType = "hint") {
-            Text(stringResource(R.string.swipe_hint), style = BurrowType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(start = Space.headingInset, top = Space.block))
+            Text(stringResource(R.string.swipe_hint), style = UnspentType.body, color = c.onSurfaceVariant, modifier = Modifier.padding(start = Space.headingInset, top = Space.block))
         }
         if (s.subsCount > 0 || s.emiMonthly > 0) {
             item(key = "h-every", contentType = "header") { SectionHeader(stringResource(R.string.every_month)) }
@@ -285,7 +284,7 @@ private fun BudgetsSection(s: BudgetsState, vm: PlanViewModel, padding: PaddingV
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_donut_large_regular)) },
                     title = stringResource(R.string.no_budget),
                     line = stringResource(R.string.no_budget_line),
-                    button = { BurrowButton(stringResource(R.string.set_budget), { edit = BudgetEdit(null, month, money.digitsUnit() * 30_000) }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.set_budget), { edit = BudgetEdit(null, month, money.digitsUnit() * 30_000) }, kind = ButtonKind.TONAL) },
                 )
             } else {
                 Column(Modifier.clickable { onBudget(null) }) {
@@ -308,7 +307,7 @@ private fun BudgetsSection(s: BudgetsState, vm: PlanViewModel, padding: PaddingV
                     shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_donut_large_regular)) },
                     title = stringResource(R.string.no_category_budgets),
                     line = stringResource(R.string.no_category_budgets_line),
-                    button = { BurrowButton(stringResource(R.string.add_category_budget), { pickCategory = true }, kind = ButtonKind.TONAL) },
+                    button = { UnspentButton(stringResource(R.string.add_category_budget), { pickCategory = true }, kind = ButtonKind.TONAL) },
                     top = Space.block,
                 ) else BudgetRows(s.lines) { onBudget(it) }
             }
@@ -375,7 +374,7 @@ fun BudgetEditSheet(e: BudgetEdit, onDismiss: () -> Unit, onSave: (Long, Boolean
                 ListRow(
                     stringResource(R.string.carry_over), 0, 1, supporting = stringResource(R.string.carry_over_line),
                     lead = { app.burrow.money.ui.components.IconCircle(painterResource(R.drawable.ic_redo_duotone)) },
-                    trailing = { app.burrow.money.ui.components.BurrowSwitch(carry, { carry = it }) },
+                    trailing = { app.burrow.money.ui.components.UnspentSwitch(carry, { carry = it }) },
                 )
             }
         },
@@ -397,7 +396,7 @@ private fun GoalsSection(s: GoalsState, padding: PaddingValues, onAddGoal: () ->
             shape = { app.burrow.money.ui.components.Ghost(painterResource(R.drawable.ic_flag_regular)) },
             title = stringResource(R.string.no_goals),
             line = stringResource(R.string.no_goals_line),
-            button = { BurrowButton(stringResource(R.string.add_goal), onAddGoal, kind = ButtonKind.TONAL) },
+            button = { UnspentButton(stringResource(R.string.add_goal), onAddGoal, kind = ButtonKind.TONAL) },
         )
         return
     }

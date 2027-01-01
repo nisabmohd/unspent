@@ -6,13 +6,12 @@ the store shots with tools/store_shots.py.
 
 Raw shots go to build/shots/ (store_shots.py's names: today, capture, review, activity, bills, insights,
 rules, today-dark); the README's extra shots (category search, Backup › Google Drive) go to docs/screenshots/.
-Then: release/phone-screenshots/ and fastlane's phoneScreenshots/1–8.png are rebuilt from the raw shots.
-Light only, except the one dark Today the store asks for. Installs a fresh foss debug build (sample data);
+Then: release/phone-screenshots/, fastlane's phoneScreenshots/1–8.png and the feature graphic are rebuilt from them.
+Light only, except the one dark Today the store asks for. Installs a fresh foss debug build and adds the made-up month (debug only);
 the Drive shot installs the play debug build over it. Build both first:
   ./gradlew :app:assembleFossDebug :app:assemblePlayDebug
 """
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -24,7 +23,6 @@ import smoke  # noqa: E402  (its helpers: fresh_install, finish_welcome, recover
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW = os.path.join(ROOT, "build", "shots")
 DOCS = os.path.join(ROOT, "docs", "screenshots")
-FASTLANE = os.path.join(ROOT, "fastlane", "metadata", "android", "en-US", "images", "phoneScreenshots")
 PLAY_APK = os.path.join(ROOT, "app/build/outputs/apk/play/debug/app-play-debug.apk")
 
 
@@ -62,7 +60,7 @@ def sms(body, sender="HDFCBK"):
 
 
 def today():
-    # The store shot (user, 12 Nov): no sample note, and the net worth as the main box. The sample month becomes
+    # The store shot (user, 12 Nov): the net worth as the main box. The made-up month becomes
     # "real" (debug-only KEEP_SAMPLES), the app restarts to read it, and Customise › Today › Top card is set to Balance.
     d.shell(f"am broadcast -a app.burrow.money.debug.KEEP_SAMPLES -p {d.PACKAGE}")
     time.sleep(1.5)
@@ -81,18 +79,17 @@ def today():
 
 
 def capture():
-    # The capture notification as it pops up over Today (heads-up): only Burrow's own notification
+    # The capture notification as it pops up over Today (heads-up): only Unspent's own notification
     # shows. The pulled-down shade also showed the emulator's "Serial console enabled" notice.
+    # To retake it alone, run "today capture": `today` sets the balance hero this shot shows.
     d.nav("Today")
     d.adb("emu", "sms", "send", "HDFCBK", "Rs.240.00 debited from A/c XX1234 to VPA thirdwave@okicici. UPI Ref 4821.")
-    for _ in range(10):  # until it shows, while it is still up (a few seconds)
-        if d.exists("240", contains=True, timeout=1):
-            break
+    time.sleep(1.2)  # the pop-up stays a few seconds, and a UI dump doesn't list it: go by time (shot waits 1.2 s more)
     shot(os.path.join(RAW, "capture.png"))
 
 
 def review():
-    # Two CheckCards (44): a new payee under a payee Burrow knows by its word (Swiggy: Food, ready to save).
+    # Two CheckCards (44): a new payee under a payee Unspent knows by its word (Swiggy: Food, ready to save).
     sms("Rs.180.00 debited from A/c XX1234 on 20-10-26 to VPA chaayos.paytm@hdfc. UPI Ref 629184001.")
     sms("Rs.320.00 debited from A/c XX1234 on 20-10-26 to VPA swiggy.food@icici. UPI Ref 629184002.")
     smoke.recover()
@@ -127,7 +124,7 @@ def rules():
     d.tap("Auto-capture")
     if d.exists("not understood", contains=True, timeout=4):
         d.tap("not understood", contains=True)
-        # Review opens on Not understood (116): CheckCards with what Burrow read and "Is this right?".
+        # Review opens on Not understood (116): CheckCards with what Unspent read and "Is this right?".
         time.sleep(1.5)
         shot(os.path.join(RAW, "rules.png"))
     else:
@@ -184,9 +181,8 @@ SHOTS = [today, capture, review, activity, bills, insights, rules, today_dark, c
 def frame():
     """Store shots from the raw ones: release/phone-screenshots/, then fastlane's 1–8.png."""
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "store_shots.py"), RAW], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "feature_graphic.py"), RAW], check=True)
     out = os.path.join(ROOT, "release", "phone-screenshots")
-    for i, name in enumerate(sorted(os.listdir(out)), start=1):
-        shutil.copy(os.path.join(out, name), os.path.join(FASTLANE, f"{i}.png"))
     # The README shows the store shots and these raw ones; keep one copy of each.
     print("framed", len(os.listdir(out)), "store shots")
 
@@ -195,6 +191,8 @@ def main(words):
     picked = [s for s in SHOTS if not words or any(w in s.__name__ for w in words)]
     smoke.fresh_install()
     smoke.finish_welcome()
+    time.sleep(2)
+    smoke.samples(True)
     demo_bar()
     try:
         capture_on()
